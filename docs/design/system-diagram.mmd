@@ -1,15 +1,14 @@
-flowchart TD
-    I["Input: equipment, requests, notes, loan updates"]
-    L["Expo app logic: validate inputs and submit actions"]
-    A["External service: Supabase Auth"]
-    S["Supabase API: permission and status checks"]
-    D["Data: users, equipment, loans, notes"]
-    O["Output: availability, loan status, confirmations, errors"]
-    I -->|"User action and details"| L
-    L -->|"Sign-in request"| A
-    A -->|"Authenticated session"| L
-    L -->|"Read or update request"| S
-    S -->|"Authorized reads and writes"| D
-    D -->|"Stored records"| S
-    S -->|"Results or errors"| L
-    L -->|"Updated information"| O
+flowchart LR
+  U["Borrower, lender, or staff"]
+  E["Expo Go app"]
+  A["Supabase Auth"]
+  R["Supabase Data API"]
+  D["Postgres records"]
+  U -->|"Account details, requests, and actions"| E
+  E -->|"Email and password"| A
+  A -->|"Session token"| E
+  A -->|"Signup trigger creates profile"| D
+  E -->|"Token with reads or writes"| R
+  R <-->|"Row policies and loan transition function"| D
+  R -->|"Saved records or errors"| E
+  E -->|"Availability, decisions, and loan status"| U

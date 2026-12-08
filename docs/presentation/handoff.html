@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handoff · MTEC 3200</title>
+<style>
+* { box-sizing: border-box; }
+:root { color-scheme: light; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; background: #132b25; color: #142b25; }
+body { margin: 0; }
+main { display: grid; place-items: center; min-height: calc(100dvh - 62px); }
+.slide { width: min(100vw, calc((100dvh - 62px) * 16 / 9)); background: #f1f5ee; aspect-ratio: 16/9; container-type: inline-size; }
+.slide[hidden] { display: none; }
+.content { display: grid; grid-auto-rows: min-content; align-content: center; height: 100%; padding: 5% 6%; gap: 2.4cqw; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 9cqw; letter-spacing: -.05em; }
+h2 { font-size: 5.1cqw; line-height: 1.06; letter-spacing: -.04em; }
+h3 { font-size: 2.7cqw; line-height: 1.14; }
+p { font-size: 2.7cqw; line-height: 1.32; max-width: 35ch; color: #475e52; }
+small { display: block; font-size: 1.55cqw; line-height: 1.35; color: #475e52; }
+a { color: inherit; }
+.split { display: grid; grid-template-columns: 44% 56%; height: 100%; }
+.split .content { padding: 9% 10%; background: #143d33; color: #f0f7ee; }
+.split p, .split small { color: #d2e7d6; }
+.split img { width: 100%; height: 100%; object-fit: cover; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 6cqw; }
+.pair section { border-top: 1px solid #91ad9d; padding-top: 1.65cqw; }
+.pair p { margin-top: .8cqw; font-size: 2.35cqw; }
+.metric { display: block; font-weight: 700; font-size: 12cqw; line-height: .9; color: #184b3b; margin-bottom: 1cqw; }
+.diagram { display: block; width: auto; height: 34cqw; max-width: 100%; object-fit: contain; object-position: left center; }
+nav { display: flex; justify-content: center; align-items: center; gap: 12px; height: 62px; color: white; }
+button { background: #dcebdd; border: 0; border-radius: 6px; padding: 8px 12px; color: #142b25; font: inherit; min-height: 40px; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible { outline: 3px solid #f4cd70; outline-offset: 3px; }
+output { min-width: 56px; text-align: center; }
+@page { size: 13.333in 7.5in; margin: 0; }
+@media print {
+  body, main { display: block; }
+  nav { display: none; }
+  .slide, .slide[hidden] { display: block; width: 100%; break-after: page; print-color-adjust: exact; }
+  .slide:last-child { break-after: auto; }
+}
+</style>
+</head>
+<body>
+<main id="deck">
+  <section class="slide" aria-label="Cover">
+    <div class="split">
+      <div class="content">
+        <h1>Handoff</h1>
+        <p>Borrow and lend campus equipment.</p>
+        <small>Harvey Rayhanson Chowdhury<br>MTEC 3200 · December 15, 2026</small>
+      </div>
+      <img src="../../assets/campus-handoff.jpg" alt="Illustration of a camera being passed across a checkout counter">
+    </div>
+  </section>
+  <section class="slide" aria-label="Problem and participant experience" hidden>
+    <div class="content">
+      <h2>A camera request meant a return trip</h2>
+      <p>A photography student needed a camera for an assignment. The professor was unavailable during her visit, so she returned the next day.</p>
+      <small>Participant P5 · Interview paraphrase</small>
+    </div>
+  </section>
+  <section class="slide" aria-label="Research and findings" hidden>
+    <div class="content">
+      <h2>Seven campus interviews</h2>
+      <div class="pair">
+        <section><span class="metric">7</span><h3>People interviewed</h3><p>Six were outside my social circle.</p></section>
+        <section><h3>Loans depended on who was available</h3><p>Students sometimes waited for equipment. Club officers could lose track of who had an item.</p></section>
+      </div>
+    </div>
+  </section>
+  <section class="slide" aria-label="Design decision and live demo" hidden>
+    <div class="content">
+      <h2>Approval and pickup are separate</h2>
+      <div class="pair">
+        <section><h3>Why I changed it</h3><p>P5 wanted to request a camera before visiting. She also suggested a note for coordinating pickup.</p></section>
+        <section><h3>What to watch in the demo</h3><p>Request a camera, approve it with pickup details, record collection, then report and confirm the return.</p></section>
+      </div>
+    </div>
+  </section>
+  <section class="slide" aria-label="Data flow" hidden>
+    <div class="content">
+      <h2>How a request is saved</h2>
+      <img class="diagram" src="../system-diagram.png" alt="Handoff users enter data in Expo Go. Supabase authenticates users, checks data permissions, stores records in Postgres, and returns the result to the app.">
+      <small>The app sends the signed-in request, the database checks permission and saves it, then My activity reads the stored record.</small>
+    </div>
+  </section>
+  <section class="slide" aria-label="Next steps" hidden>
+    <div class="content">
+      <h2>What I’d test next</h2>
+      <div class="pair">
+        <section><h3>First-time pickup</h3><p>Watch a borrower find the pickup location after a lender approves a real request.</p></section>
+        <section><h3>Staff handoff</h3><p>See whether lab staff can identify the right camera and recognize when a reported return still needs confirmation.</p></section>
+      </div>
+    </div>
+  </section>
+</main>
+<nav aria-label="Presentation controls">
+  <button id="previous" type="button">Previous</button>
+  <output id="position" aria-live="polite"></output>
+  <button id="next" type="button">Next</button>
+  <button id="fullscreen" type="button">Fullscreen</button>
+</nav>
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+const controls = {
+  previous: document.querySelector('#previous'),
+  next: document.querySelector('#next'),
+  position: document.querySelector('#position'),
+  fullscreen: document.querySelector('#fullscreen'),
+};
+let current = 0;
+function show(index) {
+  current = Math.max(0, Math.min(slides.length - 1, index));
+  slides.forEach((slide, position) => { slide.hidden = position !== current; });
+  controls.previous.disabled = current === 0;
+  controls.next.disabled = current === slides.length - 1;
+  controls.position.value = `${current + 1} / ${slides.length}`;
+}
+controls.previous.addEventListener('click', () => show(current - 1));
+controls.next.addEventListener('click', () => show(current + 1));
+controls.fullscreen.disabled = !document.fullscreenEnabled;
+controls.fullscreen.addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const forward = ['ArrowRight', 'PageDown'].includes(event.key);
+  const backward = ['ArrowLeft', 'PageUp'].includes(event.key);
+  if (forward || backward) {
+    event.preventDefault();
+    show(current + (forward ? 1 : -1));
+  }
+});
+show(0);
+</script>
+</body>
+</html>

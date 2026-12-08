@@ -68,3 +68,11 @@ Harvey shared a classmate's paraphrased walkthrough. The classmate described the
 **Assistance:** ChatGPT reviewed the assignment and the Miro slides, built and linked the eight screens using fictional records, updated the context files, and drafted the code trace for the Send request flow.
 
 **Checks:** The sample camera request, approval, collection, return report, receipt confirmation, and equipment listing were checked in Expo Go on an iPhone. Local checks covered decline, invalid or duplicate requests, role rules, and listing validation.
+
+## December 8, 2026 — Class 14 testing and design revisions
+
+**Input:** Harvey reported that participants found the app functional and the screens bland. He requested borrower and lender signup, clearer buttons, and illustrations.
+
+**Changes:** Added account-type selection and a database signup trigger. Refined the shared control styles and added camera handoff artwork. Updated the system diagram, code trace, participant test file, and final slides.
+
+**Checks:** Reviewed the live Class 14 assignment and Miro slides. The hosted SQL check exercised role creation, lender ownership, and request through confirmed return with rollback-only fixtures. Participant feedback is recorded as Harvey's shared summary.

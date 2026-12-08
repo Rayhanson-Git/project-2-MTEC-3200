@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { DatabaseError, readHandoff, registerBorrower, signIn, writeHandoff, type Session } from '../lib/supabase';
+import { DatabaseError, readHandoff, registerAccount, signIn, writeHandoff, type Session, type SignupAccount } from '../lib/supabase';
 import { demoReducer, type DemoEvent, type DemoState } from './demo';
 
 const initialState: DemoState = { route: { page: 'home' }, equipment: [], loans: [], nextId: 1 };
@@ -54,9 +54,9 @@ export function useHandoff() {
       'Could not sign in. Check your connection and try again.');
   }
 
-  function createAccount(name: string, email: string, password: string, showSignIn: () => void) {
+  function createAccount(email: string, password: string, signup: SignupAccount, showSignIn: () => void) {
     perform(async () => {
-      const account = await registerBorrower(name, email, password);
+      const account = await registerAccount(email, password, signup);
       if (account) {
         await openSession(account);
       } else {

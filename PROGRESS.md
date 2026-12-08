@@ -30,3 +30,13 @@
 
 - Added borrower account creation from the sign-in screen after the demo login blocked the phone test. The database migration assigns the borrower role during signup. Existing lender and staff accounts continue to use sign-in.
 - TypeScript checks and iOS and Android bundle exports passed. Live signup and the Class 13 persistence check on the phone still need verification.
+- The signup form now asks for email and password. New accounts get a default Borrower display name. TypeScript and the iOS bundle passed.
+- Turned off Confirm email in the hosted Handoff project and verified after a dashboard reload that email confirmation was off and new signups were still enabled. Live signup and the phone restart check are pending.
+
+### Class 14 final revision
+
+- Harvey reported that participants found the working app functional and wanted a less bland interface. The shared feedback and resulting changes are in `docs/prototype-test.md`.
+- Added self-service borrower and lender signup. Lenders enter the name shown on their listings. Applied the hosted signup migration and verified role creation, listing ownership, and request through confirmed return with a temporary database test that rolled back all fixtures.
+- Updated primary and secondary buttons, account-role controls, status labels, empty states, and the camera handoff artwork. Shortened two placeholders after checking the layout at phone sizes.
+- TypeScript and the iOS and Android builds passed. Browser previews using the React Native screen components measured seven screens at 320 and 390 px without horizontal overflow. A phone run of the revised UI remains to be recorded.
+- Updated the system diagram and data-flow trace. Prepared and verified six final slides in the browser. The Class 14 closeout lists the remaining participant documentation and demo recording.

@@ -1,8 +1,10 @@
 # Handoff database schema
 
-This schema supports the Class 13 Expo prototype. Borrowers, lenders, and authorized staff use the same equipment and loan records. An equipment request stays in one `loans` row as it moves through approval, collection, and return.
+This schema supports the Handoff Expo app. Borrowers, lenders, and authorized staff use the same equipment and loan records. An equipment request stays in one `loans` row as it moves through approval, collection, and return.
 
 ## Accounts and staff access
+
+The signup trigger in [account-signup.sql](supabase/account-signup.sql) inserts the requested borrower or lender profile when Supabase Auth creates an email account. A lender supplies a listing name. Signup cannot assign staff access. Existing profile roles and display names are preserved.
 
 ### `profiles`
 

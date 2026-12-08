@@ -34,6 +34,10 @@ What surprised me was that flexible loans often worked well. P3 returned a lapto
 
 Expo and React Native, running on a phone in Expo Go. Borrowing involves advance requests, in-person handoffs, and follow-up while away from a desk. Expo can support the same flow across those settings. The prior design selects Supabase Auth and Database for accounts and shared records. [Platform decision](docs/platform-decision.md)
 
+## Account setup
+
+Borrowers sign up with an email and password. Lenders also enter the name shown on their equipment listings. Lenders can manage their own equipment and requests. Staff access is assigned separately.
+
 ## Core flow
 
 1. A student selects a camera, adds an optional note or expected return arrangement, and submits a request.

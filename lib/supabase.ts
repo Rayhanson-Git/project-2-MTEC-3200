@@ -41,9 +41,19 @@ export async function signIn(email: string, password: string): Promise<Session> 
   return { token: response.access_token, userId: response.user.id };
 }
 
-export async function registerBorrower(name: string, email: string, password: string): Promise<Session | undefined> {
+export type SignupAccount = { role: 'borrower' } | { role: 'lender'; name: string };
+
+export async function registerAccount(email: string, password: string, account: SignupAccount): Promise<Session | undefined> {
   const response = await call<{ access_token?: string; user?: { id: string } }>('/auth/v1/signup', {
-    method: 'POST', body: { email: email.trim(), password, data: { handoff_borrower_name: name.trim() } },
+    method: 'POST',
+    body: {
+      email: email.trim(),
+      password,
+      data: {
+        handoff_signup_role: account.role,
+        ...(account.role === 'lender' ? { handoff_signup_name: account.name.trim() } : {}),
+      },
+    },
   });
   if (response.access_token && response.user) return { token: response.access_token, userId: response.user.id };
 }

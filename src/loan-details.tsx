@@ -1,7 +1,7 @@
 import { useState, type Dispatch } from 'react';
 import { Text } from 'react-native';
 import { allowedLoanActions, statusText, type DemoEvent, type Equipment, type Loan, type Role } from './demo';
-import { Action, Card, Field, Heading, styles } from './ui';
+import { Action, Card, Field, Heading, StatusTag, styles } from './ui';
 
 export function LoanDetails({ item, loan, role, dispatch }: {
   item: Equipment;
@@ -16,7 +16,8 @@ export function LoanDetails({ item, loan, role, dispatch }: {
     <>
       <Heading title={item.name} detail={item.lender} />
       <Card>
-        <Text style={styles.status}>{status.title}</Text>
+        <StatusTag label={status.title} tone={loan.status === 'approved' ? 'positive'
+          : loan.status === 'returned' || loan.status === 'declined' ? 'closed' : 'waiting'} />
         <Text style={styles.body}>{status.detail}</Text>
         {loan.pickupLocation && (
           <>
@@ -33,10 +34,7 @@ export function LoanDetails({ item, loan, role, dispatch }: {
         <Card>
           {role === 'borrower' && <Field label="Update or return note (optional)" value={note} change={setNote} />}
           {actions.map(({ action, label }) => (
-            <Action key={action} label={label} secondary={action === 'stillUsing'} run={() => {
-              dispatch({ type: 'updateLoan', action, note });
-              setNote('');
-            }} />
+            <Action key={action} label={label} secondary={action === 'stillUsing'} run={() => dispatch({ type: 'updateLoan', action, note })} />
           ))}
         </Card>
       )}
