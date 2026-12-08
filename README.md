@@ -6,7 +6,7 @@ Request campus equipment, coordinate pickup, and keep loan status clear.
 
 **Platform:** Expo / React Native, with Supabase for shared storage and authentication.  
 **Stage:** Class 12 UI sprint. All eight screens run in Expo Go with sample data.  
-**Class materials:** [Code trace](docs/code-trace.md) · [Class 11 home screenshot](docs/expo-go-home.png).
+**Class materials:** [Class 12 Expo Go walkthrough](docs/Handoff_Class12_Expo_Go_Walkthrough.mp4) · [Code trace](docs/code-trace.md) · [Class 11 home screenshot](docs/expo-go-home.png).
 
 Handoff is the selected product name. Earlier research and sketches use **Campus Equipment Lending**, and the first design commit used the working title **CampusLend**.
 
