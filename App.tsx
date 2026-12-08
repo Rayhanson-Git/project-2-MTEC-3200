@@ -1,14 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  BackHandler, KeyboardAvoidingView, Platform, ScrollView, StatusBar, Text,
+  BackHandler, KeyboardAvoidingView, Platform, ScrollView, StatusBar, Text, TextInput,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { ActivityScreen, EquipmentScreen, RequestScreen } from './src/borrower';
 import { backRoute, type Route } from './src/demo';
-import { useLocalDemo } from './src/use-local-demo';
 import { DeskScreen, ListingScreen, ReviewScreen } from './src/lending';
 import { LoanDetails } from './src/loan-details';
 import { Action, Card, Heading, TextAction, styles } from './src/ui';
+import { supabaseConfigured } from './lib/supabase';
+import { useHandoff } from './src/use-handoff';
 
 const backLabels = {
   home: 'Back to home',
@@ -17,8 +18,30 @@ const backLabels = {
   desk: 'Back to desk',
 };
 
+function SignIn({ logIn, busy }: { logIn: (email: string, password: string) => void; busy: boolean }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  function submit() {
+    if (!busy && email.trim() && password) logIn(email, password);
+  }
+  return (
+    <>
+      <Heading title="Handoff" detail="Sign in to view your equipment requests and handoffs." />
+      <Card>
+        <Text style={styles.label}>Email</Text>
+        <TextInput accessibilityLabel="Email" autoCapitalize="none" autoCorrect={false}
+          keyboardType="email-address" autoComplete="email" style={styles.input} value={email} onChangeText={setEmail} />
+        <Text style={styles.label}>Password</Text>
+        <TextInput accessibilityLabel="Password" secureTextEntry autoComplete="current-password"
+          style={styles.input} value={password} onChangeText={setPassword} onSubmitEditing={submit} />
+        <Action label={busy ? 'Signing in…' : 'Sign in'} run={submit} />
+      </Card>
+    </>
+  );
+}
+
 export default function App() {
-  const { state, dispatch, loadStatus, retry, saving } = useLocalDemo();
+  const { state, profile, busy, dispatch, logIn, refresh, signOut } = useHandoff();
   const { route, equipment, loans, feedback } = state;
   const back = backRoute(route);
   const open = (next: Route) => dispatch({ type: 'navigate', route: next });
@@ -32,28 +55,24 @@ export default function App() {
       return true;
     });
     return () => subscription.remove();
-  }, [route]);
+  }, [route, dispatch]);
 
   function renderPage() {
-    if (loadStatus === 'loading') return <Heading title="Opening Handoff" detail="Loading saved records." />;
-    if (loadStatus === 'failed') return (
-      <>
-        <Heading title="Couldn't load saved records" detail="Your saved data is kept on this phone." />
-        <Action label="Try again" run={retry} />
-      </>
-    );
+    if (!supabaseConfigured) return <Heading title="Handoff" detail="Add the Supabase project configuration and restart Expo." />;
+    if (!profile) return <SignIn logIn={logIn} busy={busy} />;
+    const role = profile.role;
 
     switch (route.page) {
       case 'home':
         return (
           <>
-            <Heading title="Handoff" detail="Borrow or lend campus equipment." />
+            <Heading title="Handoff" detail={`Signed in as ${profile.display_name}.`} />
             <Card>
-              <Action label="Borrow equipment" run={() => open({ page: 'equipment' })} />
-              <TextAction label="Lend equipment" run={() => open({ page: 'desk', role: 'lender' })} />
-              <TextAction label="Staff handoffs" run={() => open({ page: 'desk', role: 'staff' })} />
+              {role === 'borrower' && <Action label="Borrow equipment" run={() => open({ page: 'equipment' })} />}
+              {role === 'lender' && <Action label="Lend equipment" run={() => open({ page: 'desk', role })} />}
+              {role === 'staff' && <Action label="Staff handoffs" run={() => open({ page: 'desk', role })} />}
+              <TextAction label="Sign out" run={() => { if (!busy) signOut(); }} />
             </Card>
-            <Text style={styles.body}>Records are saved on this phone.</Text>
           </>
         );
       case 'equipment':
@@ -66,7 +85,8 @@ export default function App() {
       case 'activity':
         return <ActivityScreen equipment={equipment} loans={loans} open={open} />;
       case 'desk':
-        return <DeskScreen equipment={equipment} loans={loans} role={route.role} open={open} />;
+        return <DeskScreen equipment={role === 'lender' ? equipment.filter(item => item.lenderId === profile.id) : equipment}
+          loans={loans} role={route.role} open={open} />;
       case 'review':
       case 'loan': {
         const loan = loans.find(record => record.id === route.loanId);
@@ -92,7 +112,7 @@ export default function App() {
         <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView key={JSON.stringify(route)} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
             {back && <TextAction label={backLabels[back.page]} run={() => open(back)} />}
-            {saving && <Text accessibilityLiveRegion="polite" style={styles.feedback}>Saving…</Text>}
+            {profile && <TextAction label={busy ? 'Working…' : 'Refresh records'} run={refresh} />}
             {feedback && (
               <Text accessibilityLiveRegion="polite" accessibilityRole={feedback.error ? 'alert' : undefined}
                 style={[styles.feedback, feedback.error && styles.notice]}>{feedback.text}</Text>

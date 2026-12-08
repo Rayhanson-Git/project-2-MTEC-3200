@@ -4,8 +4,8 @@ Request campus equipment, coordinate pickup, and keep loan status clear.
 
 **MTEC3200 Project 2 · Solo project by Harvey Rayhanson Chowdhury**
 
-**Platform:** Expo / React Native, with AsyncStorage for on-device persistence.  
-**Stage:** Class 13 data sprint. Save and reopen equipment and loans on one phone.  
+**Platform:** Expo / React Native, with Supabase for shared storage and authentication.  
+**Stage:** Class 13 data sprint. The Expo app reads and saves shared records in Supabase.  
 **Class materials:** [Class 12 Expo Go walkthrough](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4) · [Code trace](docs/code-trace.md) · [Class 11 home screenshot](docs/testing/expo-go-home.png).
 
 Handoff is the selected product name. Earlier research and sketches use **Campus Equipment Lending**, and the first design commit used the working title **CampusLend**.
@@ -16,7 +16,8 @@ Handoff is the selected product name. Earlier research and sketches use **Campus
 Handoff/
 ├── App.tsx, index.ts       Expo entry point, screen routing, and shared state
 ├── src/                   Screens, shared controls, and loan transitions
-├── lib/                   On-device storage and first-launch records
+├── lib/                   Supabase connection and fictional reference records
+├── supabase/              Database setup and demo seed SQL
 ├── docs/
 │   ├── research/          Stakeholder map and interview script
 │   │   ├── interviews/   Interview notes for P1–P7
@@ -30,7 +31,7 @@ Handoff/
 │   └── wireframes.jpg, code-trace.md
 ├── README.md              Project overview and course materials
 ├── app.json, package.json, tsconfig.json
-├── DATABASE-SCHEMA.md     On-device record format
+├── DATABASE-SCHEMA.md     Table definitions and restart check
 ├── PRD.md                 Product requirements and milestones
 ├── PROGRESS.md            Build and verification log
 └── AGENTS.md              Project guidance
@@ -40,9 +41,11 @@ Use [Project documents](#project-documents) for direct links to the course mater
 
 ## Run locally
 
-Use Node.js 22.13 or newer. Run `npm install`, then `npm start` in the repository root and open the project in the matching version of Expo Go. Use `npm run typecheck` to check the source. On first launch, Handoff saves fictional starting records to the phone. After that, the demo loads the saved records. See the [restart check](DATABASE-SCHEMA.md#expo-go-restart-check).
+Use Node.js 22.13 or newer. Run `npm install`. Put your Supabase project URL and publishable key in `.env.local` at the repository root, then run `npm start` and open the project in the matching version of Expo Go. The Expo variables are `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Keep database credentials and demo passwords out of the repository. Use `npm run typecheck` to check the source.
 
-From **Home**, tap **Borrow equipment**, **View camera**, and **Send request**. See the request in **My activity**. Return home and choose **Lend equipment** to review it. Approval shows the pickup location. A lender or staff member records collection. After the borrower reports the return, staff can use **Confirm receipt** to close the loan. Use **Add equipment** or an existing listing’s **Edit** action from the lending desk to visit the listing screen.
+For a new project, apply [the schema](supabase/schema.sql) once in the Supabase SQL Editor. Create four fictional demo users in Supabase Authentication, replace the four demo Auth UUIDs in [the seed script](supabase/seed.sql), then run it once. The [database schema](DATABASE-SCHEMA.md) describes the roles, stored records, and restart check.
+
+Sign in with the borrower demo account. From **Home**, tap **Borrow equipment**, **View camera**, and **Send request**. See the request in **My activity**. Sign out and sign in with the Photography Lab lender account to review the request from **Lend equipment**. The borrower can reopen the approval to see the pickup location. A lender or authorized staff member records collection. After the borrower reports a return, staff can use **Confirm receipt**. Use **Add equipment** or a listing’s **Edit** action from the lender’s desk to manage listings. **Refresh records** loads changes made through other accounts.
 
 [Product requirements](PRD.md) · [Project instructions](AGENTS.md) · [Build progress](PROGRESS.md)
 
@@ -66,7 +69,7 @@ Handoff is a native app where students request equipment and campus lenders coor
 | Lender | Add equipment and availability, approve or reject requests, add notes, and confirm returns |
 | Authorized staff | Check an approval, record a physical handover, and confirm receipt when authorized by the lender |
 
-Lenders enter their own equipment in the demo. Borrower, lender, and staff views on that phone use the same saved records.
+Lenders enter their own equipment. Supabase holds the shared records so updates can reach the people involved across devices.
 
 ## Borrowing workflow
 
@@ -95,9 +98,11 @@ Feedback from P5 and P4 led to clearer pickup arrangements, staff-assisted hando
 
 [Initial storyboard](docs/design/storyboard-initial.png) · [Feedback and documented changes](docs/storyboard-feedback.md)
 
-## Prototype storage
+## Shared storage
 
-The Expo app saves equipment, loan status, and notes to AsyncStorage. The three role views show the same local records. The [earlier shared-system design](docs/system-diagram.png) is retained as part of the course design work.
+![Handoff proposed system diagram](docs/system-diagram.png)
+
+The Expo app submits signed-in actions to Supabase. Database policies limit who can read each loan, and the database checks roles and allowed status changes before saving. The app reads saved results from Supabase.
 
 [System diagram source](docs/design/system-diagram.mmd) · [Platform decision](docs/platform-decision.md)
 

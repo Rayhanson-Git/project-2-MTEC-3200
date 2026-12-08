@@ -1,5 +1,3 @@
-import { sampleEquipment, sampleLoans } from '../lib/sample-data';
-
 export type Role = 'borrower' | 'lender' | 'staff';
 type DeskRole = Exclude<Role, 'borrower'>;
 export type Status = 'pending' | 'approved' | 'declined' | 'onLoan' | 'returnReported' | 'returned';
@@ -8,8 +6,10 @@ export type Equipment = {
   id: string;
   name: string;
   lender: string;
+  lenderId?: string;
   pickupLocation: string;
   available: boolean;
+  reserved?: boolean;
 };
 
 export type Loan = {
@@ -68,13 +68,6 @@ export type DemoEvent =
   | { type: 'updateLoan'; action: LoanAction; note: string }
   | { type: 'saveListing'; listing: Listing };
 
-export const initialDemo: DemoState = {
-  route: { page: 'home' },
-  equipment: sampleEquipment,
-  loans: sampleLoans,
-  nextId: 1,
-};
-
 type BackRoute = Extract<Route, { page: 'desk' }> | { page: 'home' | 'equipment' | 'activity' };
 
 export function backRoute(route: Route): BackRoute | undefined {
@@ -93,7 +86,7 @@ export function backRoute(route: Route): BackRoute | undefined {
 }
 
 export function equipmentAvailability(item: Equipment, loans: Loan[]) {
-  if (loans.some(loan => loan.equipmentId === item.id
+  if (item.reserved || loans.some(loan => loan.equipmentId === item.id
     && (loan.status === 'approved' || loan.status === 'onLoan' || loan.status === 'returnReported'))) {
     return 'Reserved or on loan';
   }

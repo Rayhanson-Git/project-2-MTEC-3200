@@ -21,6 +21,7 @@
 
 ## December 8, 2026 — Class 13
 
-- Chose an on-device Expo Go prototype. The borrower, lender, and staff screens use a single saved collection on the phone.
-- Added AsyncStorage loading and saving for equipment and loan actions. The first launch saves fictional records, and later launches open the device's saved records.
-- Updated the database schema to describe the stored records and the Expo Go restart check. Device restart verification is pending.
+- Deployed five tables, access policies, and loan actions to Supabase. Created four fictional Auth accounts and seeded three equipment listings, three loans, and their notes.
+- Connected the Expo screens to Supabase Auth and the Data API. The same request can be opened by the borrower and the assigned lender.
+- TypeScript and both native bundle exports passed. A live API check using the Expo client module saved a camera request, then signed in again after a browser reload to retrieve it. The assigned lender could access it, an unrelated lender was denied, and the confirmed return persisted.
+- The physical Expo Go restart walkthrough is pending. iPhone Mirroring timed out while connecting.
