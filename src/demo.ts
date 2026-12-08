@@ -1,0 +1,224 @@
+import { sampleEquipment, sampleLoans } from '../lib/sample-data';
+
+export type Role = 'borrower' | 'lender' | 'staff';
+type DeskRole = Exclude<Role, 'borrower'>;
+export type Status = 'pending' | 'approved' | 'declined' | 'onLoan' | 'returnReported' | 'returned';
+
+export type Equipment = {
+  id: string;
+  name: string;
+  lender: string;
+  pickupLocation: string;
+  available: boolean;
+};
+
+export type Loan = {
+  id: string;
+  equipmentId: string;
+  status: Status;
+  expectedReturn?: string;
+  requestNote?: string;
+  decisionNote?: string;
+  pickupLocation?: string;
+  usageNote?: string;
+  returnNote?: string;
+};
+
+export type Route =
+  | { page: 'home' | 'equipment' | 'activity' }
+  | { page: 'request'; itemId: string }
+  | { page: 'desk'; role: DeskRole }
+  | { page: 'review'; loanId: string }
+  | { page: 'loan'; loanId: string; role: Role }
+  | { page: 'listing'; itemId?: string };
+
+type LoanAction = 'collect' | 'stillUsing' | 'reportReturn' | 'confirmReturn';
+
+const loanActions = {
+  collect: { label: 'Record collection', from: 'approved', to: 'onLoan' },
+  stillUsing: { label: 'Still using', from: 'onLoan', to: 'onLoan' },
+  reportReturn: { label: 'Report return', from: 'onLoan', to: 'returnReported' },
+  confirmReturn: { label: 'Confirm receipt', from: 'returnReported', to: 'returned' },
+} as const;
+
+export const statusText: Record<Status, { title: string; detail: string }> = {
+  pending: { title: 'Waiting for approval', detail: 'The lender is reviewing your request.' },
+  approved: { title: 'Approved', detail: 'Ready for pickup.' },
+  declined: { title: 'Declined', detail: 'The lender declined this request.' },
+  onLoan: { title: 'On loan', detail: 'The equipment has been collected.' },
+  returnReported: { title: 'Return reported', detail: 'Waiting for the lending desk to confirm receipt.' },
+  returned: { title: 'Return confirmed', detail: 'The loan is closed.' },
+};
+
+type Listing = Pick<Equipment, 'name' | 'pickupLocation' | 'available'>;
+type Feedback = { text: string; error?: boolean };
+
+export type DemoState = {
+  route: Route;
+  equipment: Equipment[];
+  loans: Loan[];
+  nextId: number;
+  feedback?: Feedback;
+};
+
+export type DemoEvent =
+  | { type: 'navigate'; route: Route }
+  | { type: 'request'; expectedReturn: string; requestNote: string }
+  | { type: 'decide'; decision: 'approved' | 'declined'; note: string }
+  | { type: 'updateLoan'; action: LoanAction; note: string }
+  | { type: 'saveListing'; listing: Listing };
+
+export const initialDemo: DemoState = {
+  route: { page: 'home' },
+  equipment: sampleEquipment,
+  loans: sampleLoans,
+  nextId: 1,
+};
+
+type BackRoute = Extract<Route, { page: 'desk' }> | { page: 'home' | 'equipment' | 'activity' };
+
+export function backRoute(route: Route): BackRoute | undefined {
+  switch (route.page) {
+    case 'home': return undefined;
+    case 'equipment':
+    case 'desk': return { page: 'home' };
+    case 'activity':
+    case 'request': return { page: 'equipment' };
+    case 'review':
+    case 'listing': return { page: 'desk', role: 'lender' };
+    case 'loan': return route.role === 'borrower'
+      ? { page: 'activity' }
+      : { page: 'desk', role: route.role };
+  }
+}
+
+export function equipmentAvailability(item: Equipment, loans: Loan[]) {
+  if (loans.some(loan => loan.equipmentId === item.id
+    && (loan.status === 'approved' || loan.status === 'onLoan' || loan.status === 'returnReported'))) {
+    return 'Reserved or on loan';
+  }
+  return item.available ? 'Available' : 'Unavailable';
+}
+
+export function borrowerRequestIssue(item: Equipment, loans: Loan[]) {
+  if (loans.some(loan => loan.equipmentId === item.id && loan.status === 'pending')) {
+    return 'You already have a request waiting for approval.';
+  }
+  if (equipmentAvailability(item, loans) !== 'Available') {
+    return 'This item is currently unavailable for requests.';
+  }
+}
+
+export function deskLoans(role: DeskRole, loans: Loan[]) {
+  return loans.filter(loan =>
+    loan.status === 'approved' || loan.status === 'onLoan' || loan.status === 'returnReported'
+      || (role === 'lender' && loan.status === 'pending'));
+}
+
+export function allowedLoanActions(role: Role, status: Status) {
+  const actions: LoanAction[] = role === 'borrower'
+    ? ['stillUsing', 'reportReturn']
+    : ['collect', 'confirmReturn'];
+
+  return actions.filter(action => loanActions[action].from === status)
+    .map(action => ({ action, label: loanActions[action].label }));
+}
+
+function fail(state: DemoState, text: string): DemoState {
+  return { ...state, feedback: { text, error: true } };
+}
+
+function updateLoan(state: DemoState, loan: Loan, route: Route, text: string): DemoState {
+  return {
+    ...state, route,
+    loans: state.loans.map(record => record.id === loan.id ? loan : record),
+    feedback: { text },
+  };
+}
+
+export function demoReducer(state: DemoState, event: DemoEvent): DemoState {
+  const { route } = state;
+  switch (event.type) {
+    case 'navigate':
+      return { ...state, route: event.route, feedback: undefined };
+
+    case 'request': {
+      if (route.page !== 'request') return state;
+      const item = state.equipment.find(equipment => equipment.id === route.itemId);
+      if (!item) return fail(state, 'This equipment record could not be found.');
+      const issue = borrowerRequestIssue(item, state.loans);
+      if (issue) return fail(state, issue);
+      const loan: Loan = {
+        id: `demo-${state.nextId}`,
+        equipmentId: item.id,
+        status: 'pending',
+        expectedReturn: event.expectedReturn.trim(),
+        requestNote: event.requestNote.trim(),
+      };
+      return {
+        ...state, route: { page: 'activity' },
+        loans: [loan, ...state.loans], nextId: state.nextId + 1,
+        feedback: { text: 'Request sent' },
+      };
+    }
+
+    case 'decide': {
+      if (route.page !== 'review') return state;
+      const loan = state.loans.find(record => record.id === route.loanId);
+      const item = state.equipment.find(equipment => equipment.id === loan?.equipmentId);
+      if (!loan || !item || loan.status !== 'pending') {
+        return fail(state, 'This request is no longer waiting for a decision.');
+      }
+      if (event.decision === 'approved' && equipmentAvailability(item, state.loans) !== 'Available') {
+        return fail(state, 'This item is unavailable for approval. You can decline with a note.');
+      }
+      return updateLoan(state, {
+        ...loan,
+        status: event.decision,
+        decisionNote: event.note.trim(),
+        pickupLocation: event.decision === 'approved' ? item.pickupLocation : undefined,
+      }, { page: 'loan', loanId: loan.id, role: 'lender' },
+      event.decision === 'approved' ? 'Request approved' : 'Request declined');
+    }
+
+    case 'updateLoan': {
+      if (route.page !== 'loan') return state;
+      const loan = state.loans.find(record => record.id === route.loanId);
+      if (!loan || !allowedLoanActions(route.role, loan.status).some(option => option.action === event.action)) {
+        return fail(state, 'This action is unavailable for this loan.');
+      }
+      const updated = { ...loan, status: loanActions[event.action].to };
+      if (event.action === 'stillUsing') {
+        updated.usageNote = event.note.trim() || 'The borrower is still using the equipment.';
+      }
+      if (event.action === 'reportReturn') updated.returnNote = event.note.trim();
+      return updateLoan(state, updated, route,
+        event.action === 'stillUsing' ? 'Update sent' : statusText[updated.status].title);
+    }
+
+    case 'saveListing': {
+      if (route.page !== 'listing') return state;
+      const { name, pickupLocation, available } = event.listing;
+      if (!name.trim() || !pickupLocation.trim()) {
+        return fail(state, 'Enter an equipment name and pickup location.');
+      }
+      const existing = state.equipment.find(item => item.id === route.itemId);
+      if (route.itemId && !existing) return fail(state, 'This listing could not be found.');
+      const item: Equipment = {
+        id: existing?.id ?? `item-${state.nextId}`,
+        lender: existing?.lender ?? 'Campus Lending Desk',
+        name: name.trim(),
+        pickupLocation: pickupLocation.trim(),
+        available,
+      };
+      return {
+        ...state, route: { page: 'desk', role: 'lender' },
+        equipment: existing
+          ? state.equipment.map(record => record.id === existing.id ? item : record)
+          : [...state.equipment, item],
+        nextId: existing ? state.nextId : state.nextId + 1,
+        feedback: { text: 'Equipment saved' },
+      };
+    }
+  }
+}

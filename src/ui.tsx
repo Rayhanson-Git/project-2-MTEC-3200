@@ -19,21 +19,29 @@ export function Card({ children }: { children: ReactNode }) {
   return <View style={styles.card}>{children}</View>;
 }
 
-export function Action({ label, run, secondary = false, disabled = false }: {
+export function Action({ label, spokenLabel, run, secondary = false }: {
   label: string;
   run: () => void;
   secondary?: boolean;
-  disabled?: boolean;
+  spokenLabel?: string;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityLabel={spokenLabel}
       onPress={run}
-      style={({ pressed }) => [styles.button, secondary && styles.secondary, (pressed || disabled) && styles.dim]}
+      style={({ pressed }) => [styles.button, secondary && styles.secondary, pressed && styles.dim]}
     >
       <Text style={[styles.buttonLabel, secondary && styles.secondaryLabel]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function TextAction({ label, run }: { label: string; run: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={run}
+      style={({ pressed }) => [styles.textButton, pressed && styles.dim]}>
+      <Text style={styles.secondaryLabel}>{label}</Text>
     </Pressable>
   );
 }
@@ -77,6 +85,8 @@ export const styles = StyleSheet.create({
   dim: { opacity: 0.58 },
   field: { gap: 6 },
   input: { color: ink, backgroundColor: '#fbfcf9', borderWidth: 1, borderColor: '#bfcfc3', borderRadius: 10, minHeight: 48, padding: 12, fontSize: 16 },
-  roles: { gap: 9 },
-  notice: { color: '#872e25', fontSize: 15, lineHeight: 21 },
+  textButton: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingEnd: 16 },
+  checkRow: { flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 44 },
+  feedback: { color: teal, fontSize: 16, fontWeight: '700', lineHeight: 23 },
+  notice: { color: '#872e25' },
 });

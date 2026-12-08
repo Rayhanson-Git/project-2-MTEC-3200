@@ -8,7 +8,7 @@ Handoff is an Expo prototype for campus equipment requests, pickup, and return. 
 
 - Expo and React Native with TypeScript. The target is Expo Go.
 - React Native primitives and `react-native-safe-area-context` for layout.
-- Supabase Auth and Database are the planned shared services. The Class 11 scaffold has no persistence yet.
+- Supabase Auth and Database are the planned shared services. The Class 12 demo uses session-only sample data.
 
 ## Commands
 
@@ -19,7 +19,8 @@ Handoff is an Expo prototype for campus equipment requests, pickup, and return. 
 
 ## Project structure
 
-- `App.tsx` is the root screen for the Class 11 scaffold. `src/` holds shared UI and later application logic.
+- `App.tsx` holds the native routes and the shared session state. Screen components and UI controls live in `src/`.
+- `src/demo.ts` handles sample request and loan transitions. `lib/sample-data.ts` contains the fictional starting records.
 - `docs/` holds research, design, and testing evidence. Edit a course document when the task calls for it.
 - `.github/skills/build-screen/` describes how to build an individual screen from the wireframes.
 

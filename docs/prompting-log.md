@@ -60,3 +60,11 @@
 ### Class 11 walkthrough follow-up
 
 Harvey shared a classmate's paraphrased walkthrough. The classmate described the expected request path and said he needed to scan the page before it felt clear where to tap. I organized the notes in the format used for the storyboard feedback, simplified the wireframe controls, and matched the Expo home screen labels to the revision.
+
+## December 7, 2026 — Class 12 UI sprint
+
+**Request:** Continue from Class 11 using the same process. Keep the revised wireframes and work through Class 12.
+
+**Assistance:** ChatGPT reviewed the assignment and the Miro slides, built and linked the eight screens using fictional records, updated the context files, and drafted the code trace for the Send request flow.
+
+**Checks:** The sample camera request, approval, collection, return report, receipt confirmation, and equipment listing were checked in Expo Go on an iPhone. Local checks covered decline, invalid or duplicate requests, role rules, and listing validation.

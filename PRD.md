@@ -46,7 +46,7 @@ Expo and React Native, running on a phone in Expo Go. Borrowing involves advance
 
 | Screen | Role | Purpose | Visible elements | Main action | Leads to |
 | --- | --- | --- | --- | --- | --- |
-| Home | All | Enter the phone prototype | Handoff, short purpose, role choices | Choose role | Equipment or Lending desk |
+| Home | All | Enter the phone prototype | Handoff, short purpose, role choices | Borrow equipment | Equipment or Lending desk |
 | Equipment | Borrower | Find an item | Equipment list, lab, availability, My activity | View item | Item and request |
 | Item and request | Borrower | Request the item | Item, lender, availability, optional return arrangement and note | Send request | My activity |
 | My activity | Borrower | Check decisions and active loans | Own equipment requests and current status | View request | Loan details |
@@ -76,6 +76,8 @@ Expo and React Native, running on a phone in Expo Go. Borrowing involves advance
 
 ## Technical requirements
 
+Class 12 demonstrates the eight screens on one phone with fictional sample records. Role selection presents the borrower, lender, and staff views of the same in-memory state. Restarting restores the sample records. Class 13 adds shared storage and sign-in.
+
 - Accept an equipment request or an action on a phone, validate it, then store and retrieve the result.
 - Run in Expo Go with Expo Go-compatible dependencies.
 - Show loading, empty, unavailable, declined, and failed-save states.
@@ -86,7 +88,7 @@ Expo and React Native, running on a phone in Expo Go. Borrowing involves advance
 
 - An outside tester can request a camera and identify the pickup instructions without assistance.
 - An authorized tester can record handover and distinguish reported return from confirmed receipt.
-- A saved request and status can be retrieved after a restart on the target platform.
+- After Class 13 storage is connected, a saved request and status can be retrieved after a restart.
 - The design log connects at least one wireframe revision to something observed during a prototype test.
 
 ## Milestones
