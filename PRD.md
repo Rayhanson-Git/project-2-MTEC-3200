@@ -32,7 +32,7 @@ What surprised me was that flexible loans often worked well. P3 returned a lapto
 
 ## Platform
 
-Expo and React Native, running on a phone in Expo Go. Borrowing involves advance requests, in-person handoffs, and follow-up while away from a desk. Expo can support the same flow across those settings. The prior design selects Supabase Auth and Database for accounts and shared records. [Platform decision](docs/platform-decision.md)
+Expo and React Native, running on a phone in Expo Go. Borrowing involves advance requests, in-person handoffs, and follow-up while away from a desk. Expo can support the same flow across those settings. The Class 13 prototype stores equipment and loans on one phone. Borrower, lender, and staff are demo views of the same local records. [Earlier platform decision](docs/platform-decision.md)
 
 ## Core flow
 
@@ -59,7 +59,7 @@ Expo and React Native, running on a phone in Expo Go. Borrowing involves advance
 
 ## Features
 
-**MVP** includes lender-managed listings, advance requests, decisions, pickup notes, separate collection recording, loan status, an optional in-use update, return reports, and receipt confirmation. A loan can use an agreed return date or a flexible arrangement. Shared records should be accessible only to the people involved.
+**MVP** includes lender-managed listings, advance requests, decisions, pickup notes, separate collection recording, loan status, an optional in-use update, return reports, and receipt confirmation. A loan can use an agreed return date or a flexible arrangement. The prototype demonstrates the role-specific actions with fictional data.
 
 **Nice to have** includes photos, QR scanning, advanced search, and push notifications.
 
@@ -76,13 +76,13 @@ Expo and React Native, running on a phone in Expo Go. Borrowing involves advance
 
 ## Technical requirements
 
-Class 12 demonstrates the eight screens on one phone with fictional sample records. Role selection presents the borrower, lender, and staff views of the same in-memory state. Restarting restores the sample records. Class 13 adds shared storage and sign-in.
+Class 12 demonstrates the eight screens on one phone with fictional sample records. Role selection presents the borrower, lender, and staff views of the same in-memory state. Restarting restores the sample records. Class 13 restores records from AsyncStorage after restart and saves each successful equipment or loan change on the phone.
 
 - Accept an equipment request or an action on a phone, validate it, then store and retrieve the result.
 - Run in Expo Go with Expo Go-compatible dependencies.
 - Show loading, empty, unavailable, declined, and failed-save states.
-- Enforce role and status rules before changing a shared loan. Collection follows approval, and receipt confirmation follows a reported return.
-- Keep shared storage and authorization aligned with the Class 10 platform decision. Any one-device demonstration must be identified as local.
+- Enforce role and status rules before changing a local loan. Collection follows approval, and receipt confirmation follows a reported return.
+- Show that each role is a view in the local demo. Separate accounts and cross-device updates are outside this sprint.
 
 ## Success criteria
 

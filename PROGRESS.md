@@ -18,3 +18,9 @@
 - Built the eight revised wireframe screens. The camera request can move through lender approval, physical collection, the borrower’s return report, and staff receipt. Lenders can add or edit listings from the lending desk.
 - Verified all eight screens on an iPhone running Expo Go, including the sample camera flow and saving an equipment listing. TypeScript checks and iOS and Android bundle exports passed. Local checks also covered duplicate requests, declines, wrong-role actions, listing validation, and toggling availability.
 - Added the [Send request code trace](docs/code-trace.md). The [Expo Go walkthrough](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4) shows all eight screens and the camera loan from request through return confirmation.
+
+## December 8, 2026 — Class 13
+
+- Chose an on-device Expo Go prototype. The borrower, lender, and staff screens use a single saved collection on the phone.
+- Added AsyncStorage loading and saving for equipment and loan actions. The first launch saves fictional records, and later launches open the device's saved records.
+- Updated the database schema to describe the stored records and the Expo Go restart check. Device restart verification is pending.

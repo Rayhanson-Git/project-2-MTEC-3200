@@ -1,10 +1,11 @@
-import { useEffect, useReducer } from 'react';
+import { useEffect } from 'react';
 import {
   BackHandler, KeyboardAvoidingView, Platform, ScrollView, StatusBar, Text,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { ActivityScreen, EquipmentScreen, RequestScreen } from './src/borrower';
-import { backRoute, demoReducer, initialDemo, type Route } from './src/demo';
+import { backRoute, type Route } from './src/demo';
+import { useLocalDemo } from './src/use-local-demo';
 import { DeskScreen, ListingScreen, ReviewScreen } from './src/lending';
 import { LoanDetails } from './src/loan-details';
 import { Action, Card, Heading, TextAction, styles } from './src/ui';
@@ -17,7 +18,7 @@ const backLabels = {
 };
 
 export default function App() {
-  const [state, dispatch] = useReducer(demoReducer, initialDemo);
+  const { state, dispatch, loadStatus, retry, saving } = useLocalDemo();
   const { route, equipment, loans, feedback } = state;
   const back = backRoute(route);
   const open = (next: Route) => dispatch({ type: 'navigate', route: next });
@@ -34,6 +35,14 @@ export default function App() {
   }, [route]);
 
   function renderPage() {
+    if (loadStatus === 'loading') return <Heading title="Opening Handoff" detail="Loading saved records." />;
+    if (loadStatus === 'failed') return (
+      <>
+        <Heading title="Couldn't load saved records" detail="Your saved data is kept on this phone." />
+        <Action label="Try again" run={retry} />
+      </>
+    );
+
     switch (route.page) {
       case 'home':
         return (
@@ -44,7 +53,7 @@ export default function App() {
               <TextAction label="Lend equipment" run={() => open({ page: 'desk', role: 'lender' })} />
               <TextAction label="Staff handoffs" run={() => open({ page: 'desk', role: 'staff' })} />
             </Card>
-            <Text style={styles.body}>Demo with sample equipment</Text>
+            <Text style={styles.body}>Records are saved on this phone.</Text>
           </>
         );
       case 'equipment':
@@ -83,6 +92,7 @@ export default function App() {
         <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView key={JSON.stringify(route)} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
             {back && <TextAction label={backLabels[back.page]} run={() => open(back)} />}
+            {saving && <Text accessibilityLiveRegion="polite" style={styles.feedback}>Saving…</Text>}
             {feedback && (
               <Text accessibilityLiveRegion="polite" accessibilityRole={feedback.error ? 'alert' : undefined}
                 style={[styles.feedback, feedback.error && styles.notice]}>{feedback.text}</Text>
