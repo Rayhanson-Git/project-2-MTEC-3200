@@ -6,9 +6,36 @@ Request campus equipment, coordinate pickup, and keep loan status clear.
 
 **Platform:** Expo / React Native, with Supabase for shared storage and authentication.  
 **Stage:** Class 12 UI sprint. All eight screens run in Expo Go with sample data.  
-**Class materials:** [Class 12 Expo Go walkthrough](docs/Handoff_Class12_Expo_Go_Walkthrough.mp4) · [Code trace](docs/code-trace.md) · [Class 11 home screenshot](docs/expo-go-home.png).
+**Class materials:** [Class 12 Expo Go walkthrough](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4) · [Code trace](docs/code-trace.md) · [Class 11 home screenshot](docs/testing/expo-go-home.png).
 
 Handoff is the selected product name. Earlier research and sketches use **Campus Equipment Lending**, and the first design commit used the working title **CampusLend**.
+
+## Repository structure
+
+```text
+Handoff/
+├── App.tsx, index.ts       Expo entry point, screen routing, and shared state
+├── src/                   Screens, shared controls, and loan transitions
+├── lib/                   Sample equipment and loan records
+├── docs/
+│   ├── research/          Stakeholder map and interview script
+│   │   ├── interviews/   Interview notes for P1–P7
+│   │   ├── synthesis/    Affinity wall, journey map, and research synthesis
+│   │   └── comparison/   Product comparison and existing system diagram
+│   ├── design/            Early concepts and design source files
+│   ├── testing/           Prototype feedback, screenshots, and Expo Go recording
+│   ├── process/           Prompting log
+│   ├── storyboard.png, storyboard-feedback.md
+│   ├── mvp.md, platform-decision.md, system-diagram.png
+│   └── wireframes.jpg, code-trace.md
+├── README.md              Project overview and course materials
+├── app.json, package.json, tsconfig.json
+├── PRD.md                 Product requirements and milestones
+├── PROGRESS.md            Build and verification log
+└── AGENTS.md              Project guidance
+```
+
+Use [Project documents](#project-documents) for direct links to the course materials.
 
 ## Run locally
 
@@ -26,7 +53,7 @@ Successful informal loans are part of the evidence. The aim is to make coordinat
 
 **How might we help students and campus equipment lenders coordinate access and understand current loan status while preserving the ease and flexibility of informal borrowing?**
 
-[Research synthesis](docs/synthesis.md)
+[Research synthesis](docs/research/synthesis/synthesis.md)
 
 ## What we are designing
 
@@ -65,7 +92,7 @@ The first panel begins with P5's camera-access difficulty. The later panels show
 
 Feedback from P5 and P4 led to clearer pickup arrangements, staff-assisted handover, and short pickup and return notes. P5's note-section suggestion followed a question from the interviewer.
 
-[Initial storyboard](docs/storyboard-initial.png) · [Feedback and documented changes](docs/storyboard-feedback.md)
+[Initial storyboard](docs/design/storyboard-initial.png) · [Feedback and documented changes](docs/storyboard-feedback.md)
 
 ## Planned system
 
@@ -73,9 +100,9 @@ Feedback from P5 and P4 led to clearer pickup arrangements, staff-assisted hando
 
 The Expo app will submit signed-in actions to Supabase. Backend rules will check access and allowed status changes before shared records are updated. The app will show saved results, empty states, and errors.
 
-[System diagram source](docs/system-diagram.mmd) · [Platform decision](docs/platform-decision.md)
+[System diagram source](docs/design/system-diagram.mmd) · [Platform decision](docs/platform-decision.md)
 
-This diagrams our proposed product. The [Snipe-IT analysis](docs/comparative-analysis.md) is a separate study of an existing product.
+This diagrams our proposed product. The [Snipe-IT analysis](docs/research/comparison/comparative-analysis.md) is a separate study of an existing product.
 
 ## Research foundation
 
@@ -83,13 +110,13 @@ Seven participants were interviewed, six outside my social circle. P1-P3 took pa
 
 | Participant | Role | Experience |
 | --- | --- | --- |
-| [P1](docs/P1_2026-11-10.md) | Data Science Club president | Lending an ESP board and arranging a laptop loan |
-| [P2](docs/P2_2026-11-10.md) | Data Science Club treasurer | Equipment visibility between officers |
-| [P3](docs/P3_2026-11-10.md) | Data Science Club member | Borrowing and returning a laptop |
-| [P4](docs/P4_2026-11-11.md) | Faculty and lab lender | Same-day laptop loan and personal notes |
-| [P5](docs/P5_2026-11-11.md) | Photography Club student | Camera borrowing and access to the lender |
-| [P6](docs/P6_2026-11-11.md) | Gaming Club manager | Informal sharing through Discord and in person |
-| [P7](docs/P7_2026-11-11.md) | Student borrower | Webcam and keyboard loan for a hand-tracking project |
+| [P1](docs/research/interviews/P1_2026-11-10.md) | Data Science Club president | Lending an ESP board and arranging a laptop loan |
+| [P2](docs/research/interviews/P2_2026-11-10.md) | Data Science Club treasurer | Equipment visibility between officers |
+| [P3](docs/research/interviews/P3_2026-11-10.md) | Data Science Club member | Borrowing and returning a laptop |
+| [P4](docs/research/interviews/P4_2026-11-11.md) | Faculty and lab lender | Same-day laptop loan and personal notes |
+| [P5](docs/research/interviews/P5_2026-11-11.md) | Photography Club student | Camera borrowing and access to the lender |
+| [P6](docs/research/interviews/P6_2026-11-11.md) | Gaming Club manager | Informal sharing through Discord and in person |
+| [P7](docs/research/interviews/P7_2026-11-11.md) | Student borrower | Webcam and keyboard loan for a hand-tracking project |
 
 The journey map follows P5's delayed request. It is separate from her successful same-day camera loan.
 
@@ -97,12 +124,12 @@ The journey map follows P5's delayed request. It is separate from her successful
 
 | Area | Materials |
 | --- | --- |
-| Research preparation | [Stakeholder map](docs/stakeholder_map.png), [interview script](docs/interview_script.md) |
-| Synthesis | [Affinity wall](docs/affinity-wall.png), [journey map](docs/journey-map.png), [synthesis and HMW](docs/synthesis.md) |
-| Comparison | [Discord, Cheqroom, and Snipe-IT](docs/comparative-analysis.md), [existing-product diagram](docs/existing-product-system-diagram.png) |
-| Ideation | [Eight-idea sheet](docs/crazy-8s.png), [concept selection](docs/ideation.md) |
+| Research preparation | [Stakeholder map](docs/research/stakeholder_map.png), [interview script](docs/research/interview_script.md) |
+| Synthesis | [Affinity wall](docs/research/synthesis/affinity-wall.png), [journey map](docs/research/synthesis/journey-map.png), [synthesis and HMW](docs/research/synthesis/synthesis.md) |
+| Comparison | [Discord, Cheqroom, and Snipe-IT](docs/research/comparison/comparative-analysis.md), [existing-product diagram](docs/research/comparison/existing-product-system-diagram.png) |
+| Ideation | [Eight-idea sheet](docs/design/crazy-8s.png), [concept selection](docs/design/ideation.md) |
 | Design | [Storyboard](docs/storyboard.png), [feedback and revisions](docs/storyboard-feedback.md), [MVP](docs/mvp.md) |
 | Platform and architecture | [Platform decision](docs/platform-decision.md), [proposed-product diagram](docs/system-diagram.png) |
-| Class 11 | [Wireframes](docs/wireframes.jpg), [design notes](docs/wireframe-notes.md), [walkthrough task](docs/prototype-test.md) |
-| Class 12 | [Code trace](docs/code-trace.md), [build and verification](PROGRESS.md#december-7-2026--class-12) |
-| Process | [Prompting log](docs/prompting-log.md) |
+| Class 11 | [Wireframes](docs/wireframes.jpg), [design notes](docs/testing/wireframe-notes.md), [walkthrough task](docs/testing/prototype-test.md) |
+| Class 12 | [Code trace](docs/code-trace.md), [Expo Go walkthrough](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4), [build and verification](PROGRESS.md#december-7-2026--class-12) |
+| Process | [Prompting log](docs/process/prompting-log.md) |

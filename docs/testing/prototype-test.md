@@ -28,4 +28,4 @@ You need a camera from the Photography Lab for an assignment. Walk through how y
 
 He found the borrowing path, but the next action took more scanning than expected. I made **Borrow equipment** the strongest action on the home screen, followed by **View camera** and **Send request** on their own screens. I moved secondary navigation out of the main action area and added a clear confirmation and approval status to the activity screen.
 
-[Revised wireframes](wireframes.jpg)
+[Revised wireframes](../wireframes.jpg)

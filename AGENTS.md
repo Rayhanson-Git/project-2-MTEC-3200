@@ -21,7 +21,7 @@ Handoff is an Expo prototype for campus equipment requests, pickup, and return. 
 
 - `App.tsx` holds the native routes and the shared session state. Screen components and UI controls live in `src/`.
 - `src/demo.ts` handles sample request and loan transitions. `lib/sample-data.ts` contains the fictional starting records.
-- `docs/` holds research, design, and testing evidence. Edit a course document when the task calls for it.
+- `docs/` holds course deliverables. Supporting materials are grouped in `docs/research/`, `docs/design/`, `docs/testing/`, and `docs/process/`. Use the structure map in `README.md` to find them.
 - `.github/skills/build-screen/` describes how to build an individual screen from the wireframes.
 
 ## Working rules

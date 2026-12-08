@@ -1,6 +1,6 @@
 # Storyboard Feedback
 
-**Storyboard shown:** [Initial storyboard](storyboard-initial.png).  
+**Storyboard shown:** [Initial storyboard](design/storyboard-initial.png).  
 **Documentation:** Reconstructed from my recollection of a short call. Responses are paraphrases, not verified quotations. Separate answers and reactions were not captured for every question or panel.
 
 ## Participant 1: P5
@@ -18,7 +18,7 @@ P5 described requesting equipment in an app, having a teacher approve it, collec
 
 **2. When was the last time something like panel 1 happened to you?**
 
-No separate answer was captured during this follow-up. Her [initial interview](P5_2026-11-11.md) describes the delayed camera request used for panel 1. A date for that original incident was not established.
+No separate answer was captured during this follow-up. Her [initial interview](research/interviews/P5_2026-11-11.md) describes the delayed camera request used for panel 1. A date for that original incident was not established.
 
 **3. What would you do at panel 4?**
 
