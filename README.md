@@ -5,10 +5,16 @@ Request campus equipment, coordinate pickup, and keep loan status clear.
 **MTEC3200 Project 2 · Solo project by Harvey Rayhanson Chowdhury**
 
 **Platform:** Expo / React Native, with Supabase for shared storage and authentication.  
-**Stage:** Research and design. Native implementation has not started.  
-**Demo:** Expo Go link and screen recording will be added after implementation.
+**Stage:** Class 11 home screen scaffold and wireframe draft.  
+**Demo:** Expo Go screenshot and demo recording pending.
 
 Handoff is the selected product name. Earlier research and sketches use **Campus Equipment Lending**, and the first design commit used the working title **CampusLend**.
+
+## Run locally
+
+Use Node.js 22.13 or newer. Run `npm install`, then `npm start` in the repository root and open the project in the matching version of Expo Go. The current home screen opens a demo role selector. Use `npm run typecheck` to check the source.
+
+[Product requirements](PRD.md) · [Project instructions](AGENTS.md) · [Build progress](PROGRESS.md)
 
 ## The problem
 
@@ -95,4 +101,5 @@ The journey map follows P5's delayed request. It is separate from her successful
 | Ideation | [Eight-idea sheet](docs/crazy-8s.png), [concept selection](docs/ideation.md) |
 | Design | [Storyboard](docs/storyboard.png), [feedback and revisions](docs/storyboard-feedback.md), [MVP](docs/mvp.md) |
 | Platform and architecture | [Platform decision](docs/platform-decision.md), [proposed-product diagram](docs/system-diagram.png) |
+| Class 11 | [Wireframes](docs/wireframes.jpg), [design notes](docs/wireframe-notes.md), [walkthrough task](docs/prototype-test.md) |
 | Process | [Prompting log](docs/prompting-log.md) |

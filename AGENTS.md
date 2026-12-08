@@ -1,19 +1,40 @@
 # Handoff Project Instructions
 
-## Project
+## Project overview
 
-Handoff is a mobile campus equipment lending prototype. Read `PRD.md` and `PROGRESS.md` before changing a screen or workflow. Use the research and wireframes under `docs/` for context.
+Handoff is an Expo prototype for campus equipment requests, pickup, and return. Read `PRD.md` and `PROGRESS.md` before starting a task. For each class, review Professor Dora's assignment page, slides, attachments, templates, and any recording before building.
 
-## Stack and commands
+## Tech stack
 
-- Expo, React Native, TypeScript, and Expo Go.
-- Install packages with `npm install`. Start Expo with `npm start`.
-- Run `npm run typecheck` to check types.
-- Keep screen layouts and data access separate. Use the Expo-compatible versions of native modules.
+- Expo and React Native with TypeScript. The target is Expo Go.
+- React Native primitives and `react-native-safe-area-context` for layout.
+- Supabase Auth and Database are the planned shared services. The Class 11 scaffold has no persistence yet.
 
-## Implementation
+## Commands
 
-- Use clear status labels. Approval, physical collection, reported return, and confirmed return are distinct events.
-- Keep flexible returns and lender-managed inventory. Store notes on their request or loan.
-- Keep participant identities out of test fixtures. Never commit credentials.
-- Use accessible labels and visible feedback for failed saves. Update `PROGRESS.md` after milestones and maintain the course prompting log.
+- Install packages with `npm install`. Use `npx expo install` for Expo-compatible native dependencies.
+- Start the app with `npm start`.
+- Check types with `npm run typecheck`.
+- Export a native bundle with `npx expo export --platform ios` or `npx expo export --platform android`. Verify the prototype on a phone separately.
+
+## Project structure
+
+- `App.tsx` is the root screen for the Class 11 scaffold. `src/` holds shared UI and later application logic.
+- `docs/` holds research, design, and testing evidence. Edit a course document when the task calls for it.
+- `.github/skills/build-screen/` describes how to build an individual screen from the wireframes.
+
+## Working rules
+
+- Work on one screen or feature at a time. Check it against the spec and report which files changed and why.
+- Use features from the PRD. Keep participant identities and account credentials out of source control. Keep project configuration secrets in `.env.local`.
+- Use mobile-first layouts with clear labels, touch targets, and visible errors.
+- Add a dated entry to `PROGRESS.md` after code changes. Keep the prompting log factual and distinguish participant observations from developer checks.
+
+## Native rules
+
+- Use Expo Go-compatible libraries. The course demo must run in Expo Go without custom native code or a paid developer account.
+- Keep storage details out of screens and use readable names and short comments for non-obvious behavior.
+
+## Out of scope
+
+Full chat, payments, penalties, smart lockers, campus-wide imports, and app store release.

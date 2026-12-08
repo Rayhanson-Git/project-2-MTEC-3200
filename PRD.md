@@ -1,39 +1,109 @@
 # Handoff Product Requirements
 
-## Overview
+## Summary
 
-Handoff helps students request campus equipment and helps lenders coordinate pickup and return. Students can see the current status before making a trip. Lenders own their equipment listings and can arrange handoff with authorized staff.
+Handoff is a native app for borrowing campus equipment. Students can request equipment before visiting, and campus lenders and staff can coordinate pickup, track a loan, and confirm its return.
 
-## Target users
+## Problem
 
-- Student borrowers who need equipment for a class or club activity.
-- Campus lenders who manage equipment in a lab, department, or club.
-- Authorized staff who can record a handover or return on a lender's behalf.
+Students and campus equipment lenders sometimes have difficulty coordinating access and establishing who currently holds an item because requests and loan information depend on individual availability, memory, and scattered records. This can lead to searching, waiting, or additional follow-up, even when equipment is eventually returned.
 
-## Design evidence
+**How might we help students and campus equipment lenders coordinate access and understand current loan status while preserving the ease and flexibility of informal borrowing?**
 
-P5's delayed camera request motivates requesting before a visit. P4 and P5 suggested staff-assisted handover. P5 also suggested short notes to explain pickup or return. See [storyboard feedback](docs/storyboard-feedback.md) for the actual sessions.
+## Research
+
+Seven participants described borrowing or lending campus equipment. Six were outside my social circle. Three club participants joined one shared discussion. Their shared examples count once.
+
+- P5 needed a camera for a class assignment and had to wait until the next day to reach the lender and receive it. P7 independently wanted a way to ask before visiting.
+- P2 described officers being unaware of what others had lent. P6's club used Discord, which recorded some requests without recording who handed over or received equipment.
+- P4 and P5 suggested another staff member could help with pickup. P5 also suggested a short note for pickup and return arrangements after I asked about notes.
+
+What surprised me was that flexible loans often worked well. P3 returned a laptop without a fixed date, and P7 returned equipment within the period agreed with the lender. Handoff should give people visibility while leaving the timing to each lender and borrower.
+
+[Research synthesis](docs/synthesis.md) · [Journey map](docs/journey-map.png) · [Comparative analysis](docs/comparative-analysis.md) · [Storyboard feedback](docs/storyboard-feedback.md)
+
+## Users
+
+| Role | Who they are | Goal | Context |
+| --- | --- | --- | --- |
+| Borrower | Student working on a class or club project | Request equipment and know where and when to pick it up or return it | Uses a phone before visiting the lab and again at pickup or return |
+| Lender | Faculty advisor, club officer, or lab equipment manager | List equipment, review requests, and see what is out | Uses a phone while coordinating from a lab, office, or club |
+| Authorized staff | Staff member designated by the lender | Verify the arrangement and record the physical handover or check the item back in | Uses a phone at the collection or return location |
+
+## Platform
+
+Expo and React Native, running on a phone in Expo Go. Borrowing involves advance requests, in-person handoffs, and follow-up while away from a desk. Expo can support the same flow across those settings. The prior design selects Supabase Auth and Database for accounts and shared records. [Platform decision](docs/platform-decision.md)
+
+## Core flow
+
+1. A student selects a camera, adds an optional note or expected return arrangement, and submits a request.
+2. The lender approves with pickup instructions or declines with a decision note.
+3. The borrower checks where to go. The lender or authorized staff records collection after handing over the camera.
+4. The borrower reports having returned the camera and may add a location note.
+5. The lender or authorized staff confirms physical receipt, which closes the loan.
+
+## Screens
+
+| Screen | Role | Purpose | Visible elements | Main action | Leads to |
+| --- | --- | --- | --- | --- | --- |
+| Home | All | Enter the phone prototype | Handoff, short purpose, role choices | Choose role | Equipment or Lending desk |
+| Equipment | Borrower | Find an item | Equipment list, lab, availability, My activity | View item | Item and request |
+| Item and request | Borrower | Request the item | Item, lender, availability, optional return arrangement and note | Send request | My activity |
+| My activity | Borrower | Check decisions and active loans | Own equipment requests and current status | View request | Loan details |
+| Review request | Lender | Make a decision | Requested item, proposed return, decision or pickup note | Decide request | Loan details |
+| Loan details | Allowed roles | See status and the next eligible action | Current status, pickup or return instructions, notes | Take the next eligible action for the role and status | Updated loan details |
+| Lending desk | Lender or staff | Find a pending request or open handoff | Requests and handoffs, lender's equipment list where allowed | Open a record | Review request or Loan details |
+| Equipment listing | Lender | Manage availability | Name, pickup location, availability | Save equipment | Lending desk |
+
+[Wireframes](docs/wireframes.jpg)
+
+## Features
+
+**MVP** includes lender-managed listings, advance requests, decisions, pickup notes, separate collection recording, loan status, an optional in-use update, return reports, and receipt confirmation. A loan can use an agreed return date or a flexible arrangement. Shared records should be accessible only to the people involved.
+
+**Nice to have** includes photos, QR scanning, advanced search, and push notifications.
+
+**Out of scope** includes full chat, payments, penalties, smart lockers, campus-wide imports, and app store release.
+
+## Data
+
+| Record | Fields |
+| --- | --- |
+| Account and role | Account ID, borrower or lender role, and any lender-authorized staff access |
+| Equipment | Name, lender, default pickup location, availability |
+| Request and loan | Equipment, borrower, current stage, return arrangement, decision, relevant timestamps |
+| Note | Parent request or loan, author, short text, time |
+
+## Technical requirements
+
+- Accept an equipment request or an action on a phone, validate it, then store and retrieve the result.
+- Run in Expo Go with Expo Go-compatible dependencies.
+- Show loading, empty, unavailable, declined, and failed-save states.
+- Enforce role and status rules before changing a shared loan. Collection follows approval, and receipt confirmation follows a reported return.
+- Keep shared storage and authorization aligned with the Class 10 platform decision. Any one-device demonstration must be identified as local.
+
+## Success criteria
+
+- An outside tester can request a camera and identify the pickup instructions without assistance.
+- An authorized tester can record handover and distinguish reported return from confirmed receipt.
+- A saved request and status can be retrieved after a restart on the target platform.
+- The design log connects at least one wireframe revision to something observed during a prototype test.
 
 ## Milestones
 
-| Milestone | Acceptance check |
-| --- | --- |
-| Class 11 — Wireframes and setup | Map the request and handoff from each role, revise after a paper walkthrough, and show the home screen in Expo Go. |
-| Class 12 — UI | Each wireframed screen works with sample data. A borrower can request a camera, a lender can decide, and pickup and return are visible as distinct steps. |
-| Class 13 — Stored data | The same flow reads and writes stored records. A submitted request and its status can be reopened after restart. |
-| Class 14 — Test and fix | Observe a borrower and a lender or staff member using the prototype. Record behavior, fix observed issues, and recheck the affected steps. |
+| Milestone | What gets built | Done when |
+| --- | --- | --- |
+| Class 11 — Home | Rough screens, paper walkthrough, context files, and Expo home | A test informs the revised wireframes and the home opens in Expo Go |
+| Class 12 — UI | Every wireframed screen, with sample data | The request-to-return flow can be walked through and recorded in Expo Go |
+| Class 13 — Data | Stored records connected to the screens | An item or loan change survives restart and is visible in Expo Go |
+| Class 14 — Testing | Usability sessions and confirmed fixes | Observed issues and resulting changes are documented |
 
-## Prototype scope
+## Assumptions and risks
 
-- Borrower views available equipment, requests an item, reads the decision and pickup instructions, adds an in-use note, and reports a return.
-- Lender adds and updates listings, marks items unavailable, approves or declines requests, and adds pickup instructions. A loan may have an agreed date or a flexible return.
-- Lender or authorized staff records actual collection and confirms receipt after the borrower reports a return.
-- The UI shows empty, unavailable, rejected, and failed-save states. Only one active handoff can reserve an item.
-
-Expo and React Native target Expo Go. For the first runnable prototype, roles share a SQLite database on one device. Account authentication, authorization across devices, and Supabase sync are required for a shared campus pilot. Use fictional test records for the local demo.
+The riskiest assumption is that borrowers, lenders, and staff will update the same record at the right moments. Adoption could suffer if staff need extra effort to find the right request. Participants may also interpret approval as collection or a return report as final confirmation.
 
 ## Open questions
 
-- Can a student find pickup instructions and explain whether the equipment is already collected?
-- Can a lender tell that a reported return still needs receipt confirmation?
-- What role should be allowed to use each pickup location in a campus pilot?
+- Can a first-time borrower find pickup instructions without being directed?
+- Can staff quickly identify which camera is ready to hand over?
+- Is a prepared pickup location practical for the participating lab?

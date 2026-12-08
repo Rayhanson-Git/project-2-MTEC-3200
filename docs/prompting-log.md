@@ -48,3 +48,11 @@
 **Assistance:** ChatGPT refreshed the eight-idea sheet and revised storyboard using the previously generated images and the agreed concepts as references. The refreshed images use Handoff branding; panel 2 now describes the native app. The eight alternatives and the request, approval, collection, return-report, and receipt-confirmation sequence remain intact.
 
 **Checks:** All eight ideas and all six storyboard panels were checked for readability and consistency. The storyboard still distinguishes P5's actual access difficulty from the proposed experience. The original sketch is not a required upload in this package. No new participant feedback, timed session, or working-app test is claimed. The rendered images are AI-generated refinements; the originals were not supplied in this chat for direct tracing.
+
+## December 7, 2026 — Class 11 wireframes and setup
+
+**Request:** Continue Handoff using Professor Dora’s Class 11 materials. Review each class’s complete materials before building.
+
+**Assistance:** ChatGPT drafted the wireframes and Expo home scaffold, then checked the original Class 11 page, the Miro deck, and the PRD and AGENTS templates. The context files and wireframe draft were aligned to those materials and the paper walkthrough task was prepared.
+
+**Verification:** The wireframes carry forward storyboard feedback. The paper walkthrough and Expo Go screenshot are pending.
