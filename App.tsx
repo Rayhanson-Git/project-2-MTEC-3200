@@ -18,30 +18,64 @@ const backLabels = {
   desk: 'Back to desk',
 };
 
-function SignIn({ logIn, busy }: { logIn: (email: string, password: string) => void; busy: boolean }) {
+function SignIn({ logIn, createAccount, busy }: {
+  logIn: (email: string, password: string) => void;
+  createAccount: (name: string, email: string, password: string, showSignIn: () => void) => void;
+  busy: boolean;
+}) {
+  const [registering, setRegistering] = useState(false);
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  function submit() {
-    if (!busy && email.trim() && password) logIn(email, password);
+  const [error, setError] = useState('');
+
+  function switchMode(next: boolean) {
+    setRegistering(next);
+    setPassword('');
+    setError('');
   }
+
+  function submit() {
+    if (busy) return;
+    if (registering && !name.trim()) return setError('Enter your name.');
+    if (!email.trim() || !password) return setError('Enter your email and password.');
+    if (registering && password.length < 8) return setError('Use at least 8 characters for your password.');
+    setError('');
+    if (registering) createAccount(name, email, password, () => switchMode(false));
+    else logIn(email, password);
+  }
+
   return (
     <>
-      <Heading title="Handoff" detail="Sign in to view your equipment requests and handoffs." />
+      <Heading title={registering ? 'Create a borrower account' : 'Handoff'}
+        detail={registering ? undefined : 'Sign in to view your equipment requests and handoffs.'} />
       <Card>
+        {registering && (
+          <>
+            <Text style={styles.label}>Name</Text>
+            <TextInput accessibilityLabel="Name" autoComplete="name" maxLength={80}
+              style={styles.input} value={name} onChangeText={setName} />
+          </>
+        )}
         <Text style={styles.label}>Email</Text>
         <TextInput accessibilityLabel="Email" autoCapitalize="none" autoCorrect={false}
           keyboardType="email-address" autoComplete="email" style={styles.input} value={email} onChangeText={setEmail} />
-        <Text style={styles.label}>Password</Text>
-        <TextInput accessibilityLabel="Password" secureTextEntry autoComplete="current-password"
+        <Text style={styles.label}>{registering ? 'Password (at least 8 characters)' : 'Password'}</Text>
+        <TextInput accessibilityLabel="Password" secureTextEntry autoCapitalize="none"
+          autoComplete={registering ? 'new-password' : 'current-password'}
           style={styles.input} value={password} onChangeText={setPassword} onSubmitEditing={submit} />
-        <Action label={busy ? 'Signing in…' : 'Sign in'} run={submit} />
+        {error ? <Text accessibilityRole="alert" style={[styles.feedback, styles.notice]}>{error}</Text> : null}
+        <Action label={registering ? (busy ? 'Creating account…' : 'Create account') : (busy ? 'Signing in…' : 'Sign in')}
+          run={submit} />
+        <TextAction label={registering ? 'Back to sign in' : 'Create an account'}
+          run={() => { if (!busy) switchMode(!registering); }} />
       </Card>
     </>
   );
 }
 
 export default function App() {
-  const { state, profile, busy, dispatch, logIn, refresh, signOut } = useHandoff();
+  const { state, profile, busy, dispatch, logIn, createAccount, refresh, signOut } = useHandoff();
   const { route, equipment, loans, feedback } = state;
   const back = backRoute(route);
   const open = (next: Route) => dispatch({ type: 'navigate', route: next });
@@ -59,7 +93,7 @@ export default function App() {
 
   function renderPage() {
     if (!supabaseConfigured) return <Heading title="Handoff" detail="Add the Supabase project configuration and restart Expo." />;
-    if (!profile) return <SignIn logIn={logIn} busy={busy} />;
+    if (!profile) return <SignIn logIn={logIn} createAccount={createAccount} busy={busy} />;
     const role = profile.role;
 
     switch (route.page) {

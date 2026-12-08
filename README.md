@@ -45,6 +45,8 @@ Use Node.js 22.13 or newer. Run `npm install`. Put your Supabase project URL and
 
 For a new project, apply [the schema](supabase/schema.sql) once in the Supabase SQL Editor. Create four fictional demo users in Supabase Authentication, replace the four demo Auth UUIDs in [the seed script](supabase/seed.sql), then run it once. The [database schema](DATABASE-SCHEMA.md) describes the roles, stored records, and restart check.
 
+To enable self-service signup, apply [the borrower signup migration](supabase/borrower-signup.sql) to the project and enable email signup in Supabase Auth. If email confirmation is enabled, configure confirmation email delivery for testers. In Expo Go, tap **Create an account** and enter a name, email, and password. New accounts can borrow equipment. Lender and staff roles are assigned separately.
+
 Sign in with the borrower demo account. From **Home**, tap **Borrow equipment**, **View camera**, and **Send request**. See the request in **My activity**. Sign out and sign in with the Photography Lab lender account to review the request from **Lend equipment**. The borrower can reopen the approval to see the pickup location. A lender or authorized staff member records collection. After the borrower reports a return, staff can use **Confirm receipt**. Use **Add equipment** or a listing’s **Edit** action from the lender’s desk to manage listings. **Refresh records** loads changes made through other accounts.
 
 [Product requirements](PRD.md) · [Project instructions](AGENTS.md) · [Build progress](PROGRESS.md)

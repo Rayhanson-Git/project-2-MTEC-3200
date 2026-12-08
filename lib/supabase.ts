@@ -41,6 +41,13 @@ export async function signIn(email: string, password: string): Promise<Session> 
   return { token: response.access_token, userId: response.user.id };
 }
 
+export async function registerBorrower(name: string, email: string, password: string): Promise<Session | undefined> {
+  const response = await call<{ access_token?: string; user?: { id: string } }>('/auth/v1/signup', {
+    method: 'POST', body: { email: email.trim(), password, data: { handoff_borrower_name: name.trim() } },
+  });
+  if (response.access_token && response.user) return { token: response.access_token, userId: response.user.id };
+}
+
 export async function readHandoff(session: Session) {
   const [profiles, catalog, rows] = await Promise.all([
     call<Profile[]>(`/rest/v1/profiles?id=eq.${encodeURIComponent(session.userId)}&select=id,role,display_name`, { session }),
@@ -48,7 +55,7 @@ export async function readHandoff(session: Session) {
     call<LoanRow[]>('/rest/v1/loans?select=id,equipment_id,status,expected_return,pickup_location,loan_notes(kind,body,created_at,id)&order=created_at.desc,id.desc', { session }),
   ]);
   const profile = profiles[0];
-  if (!profile) throw new Error('This account has no Handoff role. Ask the lending desk to assign one.');
+  if (!profile) throw new DatabaseError('This account has no Handoff role. Ask the lending desk for help.', 403);
   const equipment: Equipment[] = catalog.map(item => ({
     id: item.id, lenderId: item.lender_id, name: item.name, lender: item.lender,
     pickupLocation: item.pickup_location, available: item.available, reserved: item.reserved,

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { DatabaseError, readHandoff, signIn, writeHandoff, type Session } from '../lib/supabase';
+import { DatabaseError, readHandoff, registerBorrower, signIn, writeHandoff, type Session } from '../lib/supabase';
 import { demoReducer, type DemoEvent, type DemoState } from './demo';
 
 const initialState: DemoState = { route: { page: 'home' }, equipment: [], loans: [], nextId: 1 };
@@ -42,14 +42,28 @@ export function useHandoff() {
     });
   }
 
+  async function openSession(account: Session) {
+    const { profile: assignedRole, equipment, loans } = await readHandoff(account);
+    session.current = account;
+    setProfile(assignedRole);
+    show({ ...initialState, equipment, loans });
+  }
+
   function logIn(email: string, password: string) {
+    perform(async () => openSession(await signIn(email, password)),
+      'Could not sign in. Check your connection and try again.');
+  }
+
+  function createAccount(name: string, email: string, password: string, showSignIn: () => void) {
     perform(async () => {
-      const account = await signIn(email, password);
-      const { profile: assignedRole, equipment, loans } = await readHandoff(account);
-      session.current = account;
-      setProfile(assignedRole);
-      show({ ...initialState, equipment, loans });
-    }, 'Could not open Handoff. Check your connection and your assigned account.');
+      const account = await registerBorrower(name, email, password);
+      if (account) {
+        await openSession(account);
+      } else {
+        showSignIn();
+        show({ ...initialState, feedback: { text: 'Check your email for a confirmation link, then sign in here.' } });
+      }
+    }, 'Could not finish account setup. Check your email or try signing in.');
   }
 
   function refresh() {
@@ -88,5 +102,5 @@ export function useHandoff() {
     }, 'Could not confirm that the change saved. Refresh before trying again.');
   }
 
-  return { state, profile, busy, dispatch, logIn, refresh, signOut };
+  return { state, profile, busy, dispatch, logIn, createAccount, refresh, signOut };
 }

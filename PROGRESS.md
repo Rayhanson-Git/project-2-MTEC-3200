@@ -25,3 +25,8 @@
 - Connected the Expo screens to Supabase Auth and the Data API. The same request can be opened by the borrower and the assigned lender.
 - TypeScript and both native bundle exports passed. A live API check using the Expo client module saved a camera request, then signed in again after a browser reload to retrieve it. The assigned lender could access it, an unrelated lender was denied, and the confirmed return persisted.
 - The physical Expo Go restart walkthrough is pending. iPhone Mirroring timed out while connecting.
+
+## December 8, 2026 — Class 14 testing
+
+- Added borrower account creation from the sign-in screen after the demo login blocked the phone test. The database migration assigns the borrower role during signup. Existing lender and staff accounts continue to use sign-in.
+- TypeScript checks and iOS and Android bundle exports passed. Live signup and the Class 13 persistence check on the phone still need verification.
