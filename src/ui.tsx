@@ -1,27 +1,42 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Icon, type IconName } from './icons';
 
-export const ink = '#142b25';
-export const teal = '#174b3e';
-export const muted = '#50645a';
-export const paper = '#f1f5ee';
+export const colors = {
+  background: '#0B1713',
+  surface: '#13261F',
+  raised: '#1A3027',
+  line: '#345043',
+  text: '#F5F7EE',
+  muted: '#B2C6B8',
+  accent: '#F4C477',
+  accentPressed: '#E1AD57',
+  onAccent: '#241C0E',
+  mint: '#BDE7CB',
+  danger: '#FFD0C5',
+};
 
 export function Heading({ title, detail }: { title: string; detail?: string }) {
   return (
     <View style={styles.heading}>
       <Text accessibilityRole="header" style={styles.title}>{title}</Text>
-      {detail ? <Text style={styles.body}>{detail}</Text> : null}
+      {detail && <Text style={styles.body}>{detail}</Text>}
     </View>
   );
+}
+
+export function SectionHeading({ children }: { children: ReactNode }) {
+  return <Text accessibilityRole="header" style={styles.sectionHeading}>{children}</Text>;
 }
 
 export function Card({ children }: { children: ReactNode }) {
   return <View style={styles.card}>{children}</View>;
 }
 
-export function Action({ label, spokenLabel, run, secondary = false, disabled = false }: {
+export function Action({ label, spokenLabel, icon, run, secondary = false, disabled = false }: {
   label: string;
   run: () => void;
+  icon?: IconName;
   secondary?: boolean;
   spokenLabel?: string;
   disabled?: boolean;
@@ -39,6 +54,7 @@ export function Action({ label, spokenLabel, run, secondary = false, disabled = 
         disabled && styles.dim,
       ]}
     >
+      {icon && <Icon name={icon} color={secondary ? colors.mint : colors.onAccent} size={20} />}
       <Text style={[styles.buttonLabel, secondary && styles.secondaryLabel]}>{label}</Text>
     </Pressable>
   );
@@ -53,9 +69,10 @@ export function TextAction({ label, run, disabled = false }: { label: string; ru
   );
 }
 
-export function RoleOption({ label, detail, selected, disabled, run }: {
+export function RoleOption({ label, detail, icon, selected, disabled, run }: {
   label: string;
   detail: string;
+  icon: IconName;
   selected: boolean;
   disabled: boolean;
   run: () => void;
@@ -64,104 +81,131 @@ export function RoleOption({ label, detail, selected, disabled, run }: {
     <Pressable accessibilityRole="radio" accessibilityLabel={label} accessibilityHint={detail}
       accessibilityState={{ checked: selected, disabled }} disabled={disabled} onPress={run}
       style={({ pressed }) => [styles.roleOption, selected && styles.roleSelected, pressed && styles.secondaryPressed]}>
-      <View style={[styles.radio, selected && styles.radioSelected]}>
-        {selected && <View style={styles.radioDot} />}
-      </View>
-      <View style={styles.roleCopy}>
+      <Icon name={icon} color={selected ? colors.accent : colors.mint} />
+      <View style={styles.rowCopy}>
         <Text style={styles.label}>{label}</Text>
         <Text style={styles.caption}>{detail}</Text>
+      </View>
+      <View style={[styles.radio, selected && styles.radioSelected]}>
+        {selected && <View style={styles.radioDot} />}
       </View>
     </Pressable>
   );
 }
 
-export function StatusTag({ label, tone = 'neutral' }: {
-  label: string; tone?: 'neutral' | 'positive' | 'waiting' | 'closed';
+type Tone = 'neutral' | 'positive' | 'waiting' | 'closed';
+
+export function StatusTag({ label, tone = 'neutral' }: { label: string; tone?: Tone }) {
+  const color = tone === 'waiting' ? colors.accent : tone === 'positive' ? colors.mint : colors.muted;
+  return (
+    <View style={[styles.statusTag, tone === 'positive' && styles.positiveTag, tone === 'waiting' && styles.waitingTag]}>
+      <View style={[styles.tagDot, { backgroundColor: color }]} />
+      <Text style={[styles.tagLabel, { color }]}>{label}</Text>
+    </View>
+  );
+}
+
+export function RecordRow({ title, detail, badge, tone, icon, action, run }: {
+  title: string;
+  detail?: string;
+  badge?: string;
+  tone?: Tone;
+  icon: IconName;
+  action: string;
+  run: () => void;
 }) {
   return (
-    <View style={[styles.statusTag, tone === 'positive' && styles.positiveTag,
-      tone === 'waiting' && styles.waitingTag, tone === 'closed' && styles.closedTag]}>
-      <Text style={[styles.caption, styles.tagLabel]}>{label}</Text>
-    </View>
+    <Pressable accessibilityRole="button" accessibilityLabel={[action, title, detail, badge].filter(Boolean).join(', ')}
+      onPress={run} style={({ pressed }) => [styles.record, pressed && styles.secondaryPressed]}>
+      <View style={styles.recordIcon}><Icon name={icon} color={colors.accent} size={24} /></View>
+      <View style={styles.rowCopy}>
+        <Text style={styles.section}>{title}</Text>
+        {detail && <Text style={styles.caption}>{detail}</Text>}
+        {badge && <StatusTag label={badge} tone={tone} />}
+      </View>
+      <Icon name="arrow" color={colors.muted} size={19} />
+    </Pressable>
   );
 }
 
 export function EmptyState({ title, detail }: { title: string; detail: string }) {
   return (
     <View style={styles.empty}>
-      <Text style={styles.label}>{title}</Text>
-      <Text style={styles.body}>{detail}</Text>
+      <View style={styles.recordIcon}><Icon name="equipment" color={colors.mint} /></View>
+      <View style={styles.rowCopy}>
+        <Text style={styles.label}>{title}</Text>
+        <Text style={styles.body}>{detail}</Text>
+      </View>
     </View>
   );
 }
 
-export function Field({ label, value, change, hint }: {
+export function Field({ label, value, change, hint, multiline = false }: {
   label: string;
   value: string;
   change: (next: string) => void;
   hint?: string;
+  multiline?: boolean;
 }) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput
-        accessibilityLabel={label}
-        placeholder={hint}
-        placeholderTextColor={muted}
-        style={styles.input}
-        value={value}
-        onChangeText={change}
-        maxLength={240}
-      />
+      <TextInput accessibilityLabel={label} placeholder={hint} placeholderTextColor={colors.muted}
+        style={[styles.input, multiline && styles.multiline]} value={value} onChangeText={change}
+        multiline={multiline} maxLength={240} />
     </View>
   );
 }
 
 export const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: paper },
-  page: { width: '100%', maxWidth: 580, alignSelf: 'center', padding: 20, paddingBottom: 38, gap: 14 },
-  heading: { gap: 5, marginVertical: 3 },
-  title: { color: ink, fontSize: 34, lineHeight: 39, fontWeight: '800', letterSpacing: -1 },
-  section: { color: ink, fontSize: 20, lineHeight: 25, fontWeight: '700' },
-  label: { color: ink, fontSize: 15, fontWeight: '700' },
-  body: { color: muted, fontSize: 15, lineHeight: 22 },
-  caption: { color: muted, fontSize: 14, lineHeight: 19 },
-  status: { color: teal, fontSize: 14, fontWeight: '800' },
-  statusTag: { alignSelf: 'flex-start', backgroundColor: '#e8ede7', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 6 },
-  positiveTag: { backgroundColor: '#d8ebd3' },
-  waitingTag: { backgroundColor: '#f4e6bf' },
-  closedTag: { backgroundColor: '#e9e5e3' },
-  tagLabel: { color: ink, fontWeight: '700' },
-  card: { backgroundColor: '#fbfdf9', borderColor: '#d8e3d8', borderWidth: 1, borderRadius: 16, padding: 15, gap: 10 },
-  empty: { backgroundColor: '#e6eee4', borderRadius: 12, padding: 15, gap: 4 },
+  safe: { flex: 1, backgroundColor: colors.background },
+  page: { width: '100%', maxWidth: 590, alignSelf: 'center', paddingHorizontal: 18, paddingTop: 13, paddingBottom: 28, gap: 16 },
+  heading: { gap: 6, paddingVertical: 2 },
+  title: { color: colors.text, fontSize: 33, fontWeight: '800', letterSpacing: -1.2 },
+  section: { color: colors.text, fontSize: 17, fontWeight: '700', flexShrink: 1 },
+  sectionHeading: { color: colors.text, fontSize: 21, fontWeight: '800', letterSpacing: -0.35, marginTop: 7 },
+  label: { color: colors.text, fontSize: 15, fontWeight: '700' },
+  body: { color: colors.muted, fontSize: 15, lineHeight: 22, flexShrink: 1 },
+  caption: { color: colors.muted, fontSize: 13, lineHeight: 19, flexShrink: 1 },
+  status: { color: colors.accent, fontSize: 16, fontWeight: '800' },
+  statusTag: { maxWidth: '100%', alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#233B30', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
+  positiveTag: { backgroundColor: '#244638' },
+  waitingTag: { backgroundColor: '#3B2E1A' },
+  tagDot: { width: 6, height: 6, borderRadius: 3 },
+  tagLabel: { flexShrink: 1, fontSize: 12, lineHeight: 17, fontWeight: '700' },
+  card: { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 17, padding: 15, gap: 12 },
+  record: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 70, padding: 12, borderRadius: 13, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  recordIcon: { width: 43, height: 43, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.raised, borderRadius: 10 },
+  rowCopy: { flex: 1, minWidth: 0, gap: 4 },
+  empty: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderStyle: 'dashed', borderRadius: 13, padding: 12, gap: 11 },
   button: {
-    backgroundColor: teal, borderRadius: 11, minHeight: 49, justifyContent: 'center', alignItems: 'center',
-    borderWidth: 1, borderColor: '#143e34', paddingHorizontal: 13, paddingVertical: 10,
+    backgroundColor: colors.accent, borderRadius: 11, minHeight: 49, flexDirection: 'row', justifyContent: 'center',
+    alignItems: 'center', gap: 8, paddingHorizontal: 13, paddingVertical: 10,
   },
-  buttonPressed: { backgroundColor: '#10362d', transform: [{ scale: 0.985 }] },
-  buttonLabel: { color: '#fff', fontSize: 15, lineHeight: 20, fontWeight: '700', textAlign: 'center' },
-  secondary: { backgroundColor: '#e3ece2', borderColor: '#b9cdbf' },
-  secondaryPressed: { backgroundColor: '#d5e3d5' },
-  secondaryLabel: { color: teal },
+  buttonPressed: { backgroundColor: colors.accentPressed, transform: [{ scale: 0.985 }] },
+  buttonLabel: { color: colors.onAccent, fontSize: 15, fontWeight: '800', textAlign: 'center', flexShrink: 1 },
+  secondary: { backgroundColor: colors.raised, borderColor: colors.line, borderWidth: 1 },
+  secondaryPressed: { backgroundColor: '#263E32' },
+  secondaryLabel: { color: colors.mint },
   dim: { opacity: 0.6 },
-  field: { gap: 6, minWidth: 0 },
-  input: { color: ink, backgroundColor: '#f4f8f2', borderWidth: 1, borderColor: '#b9cabc', borderRadius: 9, minHeight: 48, padding: 11, fontSize: 16 },
-  toolbar: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 0, columnGap: 8 },
-  textButton: { alignSelf: 'flex-start', minHeight: 44, maxWidth: '100%', justifyContent: 'center', paddingVertical: 6, paddingHorizontal: 4 },
-  textButtonLabel: { color: teal, fontSize: 14, lineHeight: 20, fontWeight: '700' },
+  field: { gap: 7, minWidth: 0 },
+  input: { color: colors.text, backgroundColor: colors.background, borderWidth: 1, borderColor: '#557262', borderRadius: 9, minHeight: 49, padding: 11, fontSize: 16 },
+  multiline: { minHeight: 84, textAlignVertical: 'top', paddingTop: Platform.OS === 'ios' ? 12 : 11 },
+  toolbar: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  textButton: { alignSelf: 'flex-start', minHeight: 44, maxWidth: '100%', justifyContent: 'center', paddingVertical: 7, paddingHorizontal: 4 },
+  textButtonLabel: { color: colors.mint, fontSize: 14, lineHeight: 20, fontWeight: '700' },
   roleGroup: { gap: 8 },
   roleOption: {
-    flexDirection: 'row', alignItems: 'center', minHeight: 59, gap: 10, padding: 11,
-    borderWidth: 1, borderColor: '#c4d3c7', borderRadius: 11, backgroundColor: '#fbfdf9',
+    flexDirection: 'row', alignItems: 'center', minHeight: 60, gap: 11, padding: 12,
+    borderWidth: 1, borderColor: colors.line, borderRadius: 12, backgroundColor: colors.surface,
   },
-  roleSelected: { backgroundColor: '#e0ecdc', borderColor: '#508068' },
-  roleCopy: { flex: 1, gap: 2 },
-  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: '#718679', alignItems: 'center', justifyContent: 'center' },
-  radioSelected: { borderColor: teal },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: teal },
+  roleSelected: { backgroundColor: colors.raised, borderColor: colors.accent },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.muted, alignItems: 'center', justifyContent: 'center' },
+  radioSelected: { borderColor: colors.accent },
+  radioDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.accent },
   checkRow: { flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 44 },
-  feedback: { color: teal, fontSize: 15, fontWeight: '700', lineHeight: 21 },
-  banner: { backgroundColor: '#deedd9', padding: 12, borderRadius: 9 },
-  errorBanner: { backgroundColor: '#f8e5df', color: '#802e27' },
-  notice: { color: '#802e27' },
+  feedback: { color: colors.mint, fontSize: 15, fontWeight: '700', lineHeight: 21 },
+  banner: { backgroundColor: '#1A392C', padding: 12, borderRadius: 9 },
+  errorBanner: { backgroundColor: '#482721', color: colors.danger },
+  notice: { color: colors.danger },
 });

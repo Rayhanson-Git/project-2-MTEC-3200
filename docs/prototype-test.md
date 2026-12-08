@@ -34,7 +34,7 @@ He found the borrowing path, but the next action took more scanning than expecte
 
 Harvey reported that participants tested the working app. His summary of the feedback was that the app worked well but the screens looked bland and too simple. This is a shared paraphrase. Individual roles, test dates, steps, pauses, and quotes were not supplied.
 
-**Revision:** I gave Borrow equipment and My activity a clearer hierarchy, added distinct primary and secondary buttons, used readable status labels throughout the loan flow, and added an illustration of a camera handoff. The feedback described the visual experience, so I kept the existing request, pickup, and return sequence. Borrower and lender signup were added as a separate project decision.
+**Revision:** I gave Borrow equipment and My activity a clearer hierarchy, added distinct primary and secondary buttons, used readable status labels throughout the loan flow, and added an illustration of a camera handoff. After the first pass, Harvey reported that the image appeared clipped and the app still looked too similar. He selected a dark campus checkout direction with evergreen surfaces and amber tags. The second pass replaced the image with a full portrait, introduced borrower and lender navigation, and reshaped the home, listing, and loan screens. The feedback described the visual experience, so I kept the existing request, pickup, and return sequence. Borrower and lender signup were added as a separate project decision.
 
 ### Working-app task for recording or retesting
 

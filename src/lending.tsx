@@ -4,7 +4,7 @@ import {
   deskLoans, equipmentAvailability, statusText,
   type DemoEvent, type DemoState, type Equipment, type Loan, type Role, type Route,
 } from './demo';
-import { Action, Card, EmptyState, Field, Heading, StatusTag, styles } from './ui';
+import { Action, Card, EmptyState, Field, Heading, RecordRow, SectionHeading, styles } from './ui';
 
 type Open = (route: Route) => void;
 
@@ -16,55 +16,42 @@ export function DeskScreen({ equipment, loans, role, open }: Pick<DemoState, 'eq
   const past = loans.filter(loan => loan.status === 'returned' || loan.status === 'declined');
   return (
     <>
-      <Heading title={role === 'staff' ? 'Staff handoffs' : 'Lending desk'} />
-      {role === 'lender' && <Action label="Add equipment" run={() => open({ page: 'listing' })} />}
-      <Text accessibilityRole="header" style={styles.label}>
-        {role === 'staff' ? 'Pickups and returns' : 'Requests and handoffs'}
-      </Text>
+      <Heading title={role === 'staff' ? 'Staff handoffs' : 'Lending desk'}
+        detail={role === 'staff' ? 'Record pickups and confirm returns.' : 'Manage your inventory and loan requests.'} />
+      {role === 'lender' && <Action label="Add equipment" icon="plus" run={() => open({ page: 'listing' })} />}
+      <SectionHeading>{role === 'staff' ? 'Pickups and returns' : 'Requests and handoffs'}</SectionHeading>
       {queue.length === 0 && <EmptyState title="You’re caught up" detail="New requests and upcoming handoffs will appear here." />}
       {queue.map(loan => {
         const item = equipment.find(record => record.id === loan.equipmentId);
         if (!item) return null;
         return (
-          <Card key={loan.id}>
-            <Text style={styles.section}>{item.name}</Text>
-            <StatusTag label={statusText[loan.status].title} tone={loan.status === 'approved' ? 'positive' : 'waiting'} />
-            {loan.status === 'pending' ? (
-              <Action label="Review request" run={() => open({ page: 'review', loanId: loan.id })} />
-            ) : (
-              <Action label={`Open ${item.name.toLowerCase()} handoff`}
-                run={() => open({ page: 'loan', loanId: loan.id, role })} />
-            )}
-          </Card>
+          <RecordRow key={loan.id} title={item.name} badge={statusText[loan.status].title}
+            tone={loan.status === 'approved' ? 'positive' : 'waiting'} icon="activity"
+            action={loan.status === 'pending' ? 'Review request' : 'Open handoff'}
+            run={() => open(loan.status === 'pending' ? { page: 'review', loanId: loan.id }
+              : { page: 'loan', loanId: loan.id, role })} />
         );
       })}
       {role === 'lender' && (
         <>
-          <Text accessibilityRole="header" style={styles.label}>Your equipment</Text>
+          <SectionHeading>Your equipment</SectionHeading>
           {equipment.length === 0 && <EmptyState title="No equipment listed" detail="Add your first item to start accepting requests." />}
           {equipment.map(item => (
-            <Card key={item.id}>
-              <Text style={styles.section}>{item.name}</Text>
-              <Text style={styles.body}>{equipmentAvailability(item, loans)}</Text>
-              <Action label={`Edit ${item.name.toLowerCase()}`} secondary
-                run={() => open({ page: 'listing', itemId: item.id })} />
-            </Card>
+            <RecordRow key={item.id} title={item.name} detail={item.pickupLocation}
+              badge={equipmentAvailability(item, loans)} icon={/camera/i.test(item.name) ? 'camera' : 'equipment'}
+              action="Edit equipment" run={() => open({ page: 'listing', itemId: item.id })} />
           ))}
         </>
       )}
       {past.length > 0 && (
         <>
-          <Text accessibilityRole="header" style={styles.label}>Past handoffs</Text>
+          <SectionHeading>Past handoffs</SectionHeading>
           {past.map(loan => {
             const item = equipment.find(record => record.id === loan.equipmentId);
             if (!item) return null;
             return (
-              <Card key={loan.id}>
-                <Text style={styles.section}>{item.name}</Text>
-                <StatusTag label={statusText[loan.status].title} tone="closed" />
-                <Action label="View record" spokenLabel={`View past record for ${item.name}`} secondary
-                  run={() => open({ page: 'loan', loanId: loan.id, role })} />
-              </Card>
+              <RecordRow key={loan.id} title={item.name} icon="activity" badge={statusText[loan.status].title}
+                tone="closed" action="View past record" run={() => open({ page: 'loan', loanId: loan.id, role })} />
             );
           })}
         </>
@@ -81,15 +68,15 @@ export function ReviewScreen({ item, loan, dispatch }: {
   const [note, setNote] = useState('');
   return (
     <>
-      <Heading title="Review request" detail={`${item.name} · ${item.lender}`} />
+      <Heading title="Review request" detail={item.name} />
       <Card>
         <Text style={styles.label}>Return arrangement</Text>
         <Text style={styles.body}>{loan.expectedReturn || 'Flexible, to be agreed with the borrower.'}</Text>
         {loan.requestNote && <Text style={styles.body}>Borrower note: {loan.requestNote}</Text>}
         <Text style={styles.body}>Default pickup: {item.pickupLocation}</Text>
-        <Field label="Pickup or decision note (optional)" value={note} change={setNote} />
-        <Action label="Approve" run={() => dispatch({ type: 'decide', decision: 'approved', note })} />
-        <Action label="Decline" secondary run={() => dispatch({ type: 'decide', decision: 'declined', note })} />
+        <Field label="Pickup or decision note (optional)" value={note} change={setNote} multiline />
+        <Action label="Approve request" icon="arrow" run={() => dispatch({ type: 'decide', decision: 'approved', note })} />
+        <Action label="Decline request" secondary run={() => dispatch({ type: 'decide', decision: 'declined', note })} />
       </Card>
     </>
   );
@@ -103,7 +90,7 @@ export function ListingScreen({ item, dispatch }: { item?: Equipment; dispatch: 
     <>
       <Heading title={item ? "Edit equipment" : "Add equipment"} />
       <Card>
-        <Field label="Name" value={name} change={setName} />
+        <Field label="Equipment name" value={name} change={setName} />
         <Field label="Pickup location" value={pickupLocation} change={setPickupLocation} />
         <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: available }}
           onPress={() => setAvailable(value => !value)} style={styles.checkRow}>

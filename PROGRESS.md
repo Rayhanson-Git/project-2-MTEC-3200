@@ -40,3 +40,9 @@
 - Updated primary and secondary buttons, account-role controls, status labels, empty states, and the camera handoff artwork. Shortened two placeholders after checking the layout at phone sizes.
 - TypeScript and the iOS and Android builds passed. Browser previews using the React Native screen components measured seven screens at 320 and 390 px without horizontal overflow. A phone run of the revised UI remains to be recorded.
 - Updated the system diagram and data-flow trace. Prepared and verified six final slides in the browser. The Class 14 closeout lists the remaining participant documentation and demo recording.
+
+### Dark checkout desk redesign
+
+- Harvey chose dark evergreen surfaces and amber equipment tags after seeing that the first pass retained too much of the original layout. The artwork is now a 4:5 portrait and the app displays the full image.
+- Redesigned sign-in, account selection, the home dashboards, equipment and lender lists, request forms, and the loan progress view. Added a role-specific bottom navigation bar to the main screens. Signup and server-side loan rules remain the same.
+- TypeScript and both native exports passed. Browser previews of the screen components found no horizontal overflow at 320 and 390 px with default and larger text. A recording of the revised native app is still pending.

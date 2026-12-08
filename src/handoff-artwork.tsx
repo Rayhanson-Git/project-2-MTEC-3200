@@ -4,13 +4,13 @@ export function HandoffArtwork() {
   return (
     <Image
       accessible={false}
-      source={require('../assets/campus-handoff.jpg')}
-      resizeMode="cover"
+      source={require('../assets/campus-handoff-portrait.jpg')}
+      resizeMode="contain"
       style={styles.artwork}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  artwork: { width: '100%', aspectRatio: 2.12, borderRadius: 18, backgroundColor: '#123e34' },
+  artwork: { width: '100%', aspectRatio: 704 / 880, borderRadius: 18, backgroundColor: '#13261F' },
 });

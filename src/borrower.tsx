@@ -4,27 +4,21 @@ import {
   borrowerRequestIssue, equipmentAvailability, statusText,
   type DemoEvent, type DemoState, type Equipment, type Route,
 } from './demo';
-import { Action, Card, EmptyState, Field, Heading, StatusTag, styles } from './ui';
+import { Action, Card, EmptyState, Field, Heading, RecordRow, SectionHeading, StatusTag, styles } from './ui';
 
 type Open = (route: Route) => void;
 
 export function EquipmentScreen({ equipment, loans, open }: Pick<DemoState, 'equipment' | 'loans'> & { open: Open }) {
   return (
     <>
-      <Heading title="Borrow equipment" />
-      <Action label="My activity" secondary run={() => open({ page: 'activity' })} />
+      <Heading title="Equipment" detail="Browse gear from campus lending desks." />
+      {equipment.length > 0 && <SectionHeading>{equipment.length === 1 ? '1 listing' : `${equipment.length} listings`}</SectionHeading>}
       {equipment.length === 0 && <EmptyState title="No listings yet" detail="Check back after a lender adds equipment." />}
       {equipment.map(item => {
         const availability = equipmentAvailability(item, loans);
-        return (
-          <Card key={item.id}>
-            <Text style={styles.section}>{item.name}</Text>
-            <Text style={styles.body}>{item.lender}</Text>
-            <StatusTag label={availability} tone={availability === 'Available' ? 'positive' : 'neutral'} />
-            <Action secondary label={item.name === 'Mirrorless camera' ? 'View camera' : 'View equipment'}
-              spokenLabel={`View ${item.name}`} run={() => open({ page: 'request', itemId: item.id })} />
-          </Card>
-        );
+        return <RecordRow key={item.id} title={item.name} detail={item.lender} badge={availability}
+          tone={availability === 'Available' ? 'positive' : 'neutral'} icon={/camera/i.test(item.name) ? 'camera' : 'equipment'}
+          action="View equipment" run={() => open({ page: 'request', itemId: item.id })} />;
       })}
     </>
   );
@@ -38,46 +32,56 @@ export function RequestScreen({ item, loans, dispatch }: {
   const [expectedReturn, setExpectedReturn] = useState('');
   const [requestNote, setRequestNote] = useState('');
   const issue = borrowerRequestIssue(item, loans);
+  const availability = equipmentAvailability(item, loans);
   return (
     <>
-      <Heading
-        title={item.name === 'Mirrorless camera' ? 'Request a camera' : 'Request equipment'}
-        detail={`${item.name} · ${item.lender}`}
-      />
+      <Heading title={item.name} detail={item.lender} />
       <Card>
-        {issue ? <Text style={styles.body}>{issue}</Text> : (
-          <>
+        <StatusTag label={availability} tone={availability === 'Available' ? 'positive' : 'neutral'} />
+        <Text style={styles.label}>Pickup location</Text>
+        <Text style={styles.body}>{item.pickupLocation}</Text>
+      </Card>
+      {issue ? <EmptyState title="Request unavailable" detail={issue} /> : (
+        <>
+          <SectionHeading>Request details</SectionHeading>
+          <Card>
             <Field label="Expected return (optional)" value={expectedReturn}
               change={setExpectedReturn} hint="Friday afternoon" />
-            <Field label="Note to lender (optional)" value={requestNote} change={setRequestNote} />
-            <Action label="Send request"
-              run={() => dispatch({ type: 'request', expectedReturn, requestNote })} />
-          </>
-        )}
-      </Card>
+            <Field label="Note to lender (optional)" value={requestNote} change={setRequestNote} multiline />
+          </Card>
+          <Action label="Send request" icon="arrow" run={() => dispatch({ type: 'request', expectedReturn, requestNote })} />
+        </>
+      )}
     </>
   );
 }
 
 export function ActivityScreen({ equipment, loans, open }: Pick<DemoState, 'equipment' | 'loans'> & { open: Open }) {
+  const active = loans.filter(loan => loan.status !== 'returned' && loan.status !== 'declined');
+  const history = loans.filter(loan => loan.status === 'returned' || loan.status === 'declined');
   return (
     <>
-      <Heading title="My activity" />
+      <Heading title="My activity" detail="Track approvals, pickups, and returns." />
       {loans.length === 0 && <EmptyState title="No requests yet" detail="Choose an item to send your first request." />}
+      {[{ title: 'Active', records: active }, { title: 'Past requests', records: history }].map(group =>
+        group.records.length > 0 && (
+          <ActivityGroup key={group.title} title={group.title} loans={group.records} equipment={equipment} open={open} />
+        ))}
+    </>
+  );
+}
+
+function ActivityGroup({ title, equipment, loans, open }: Pick<DemoState, 'equipment' | 'loans'> & { title: string; open: Open }) {
+  return (
+    <>
+      <SectionHeading>{title}</SectionHeading>
       {loans.map(loan => {
         const item = equipment.find(record => record.id === loan.equipmentId);
         if (!item) return null;
         const past = loan.status === 'returned' || loan.status === 'declined';
-        const label = loan.status === 'pending' ? 'View request'
-          : past ? 'View past request' : 'View loan';
-        return (
-          <Card key={loan.id}>
-            <Text style={styles.section}>{item.name}</Text>
-            <StatusTag label={statusText[loan.status].title} tone={past ? 'closed' : loan.status === 'approved' ? 'positive' : 'waiting'} />
-            <Action label={label} spokenLabel={`${label}, ${item.name}, ${statusText[loan.status].title}`}
-              run={() => open({ page: 'loan', loanId: loan.id, role: 'borrower' })} secondary={past} />
-          </Card>
-        );
+        return <RecordRow key={loan.id} title={item.name} detail={item.lender} icon="activity" badge={statusText[loan.status].title}
+          tone={past ? 'closed' : loan.status === 'approved' ? 'positive' : 'waiting'} action="View request"
+          run={() => open({ page: 'loan', loanId: loan.id, role: 'borrower' })} />;
       })}
     </>
   );

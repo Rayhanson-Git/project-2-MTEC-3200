@@ -7,8 +7,9 @@ import { ActivityScreen, EquipmentScreen, RequestScreen } from './src/borrower';
 import { backRoute, type Route } from './src/demo';
 import { DeskScreen, ListingScreen, ReviewScreen } from './src/lending';
 import { LoanDetails } from './src/loan-details';
-import { Action, Card, Heading, RoleOption, TextAction, styles } from './src/ui';
-import { HandoffArtwork } from './src/handoff-artwork';
+import { Action, Card, Heading, RoleOption, TextAction, colors, styles } from './src/ui';
+import { HomeScreen, WelcomePanel } from './src/home';
+import { Navigation } from './src/navigation';
 import { supabaseConfigured, type SignupAccount } from './lib/supabase';
 import { useHandoff } from './src/use-handoff';
 
@@ -53,14 +54,14 @@ function SignIn({ logIn, createAccount, busy }: {
 
   return (
     <>
-      <Heading title={registering ? 'Create an account' : 'Handoff'}
-        detail={registering ? 'Choose how you’ll use Handoff.' : 'Borrow and lend campus equipment.'} />
-      {!registering && <HandoffArtwork />}
+      {registering
+        ? <Heading title="Create an account" detail="Choose how you’ll use Handoff." />
+        : <WelcomePanel />}
       {registering && (
         <View accessibilityRole="radiogroup" accessibilityLabel="Account type" style={styles.roleGroup}>
-          <RoleOption label="Borrow equipment" detail="Request gear and track your loans."
+          <RoleOption icon="equipment" label="Borrow equipment" detail="Request gear and track your loans."
             selected={role === 'borrower'} disabled={busy} run={() => { setRole('borrower'); setError(''); }} />
-          <RoleOption label="Lend equipment" detail="List gear and manage incoming requests."
+          <RoleOption icon="desk" label="Lend equipment" detail="List gear and manage incoming requests."
             selected={role === 'lender'} disabled={busy} run={() => { setRole('lender'); setError(''); }} />
         </View>
       )}
@@ -70,12 +71,12 @@ function SignIn({ logIn, createAccount, busy }: {
             <Text style={styles.label}>Lending name</Text>
             <TextInput accessibilityLabel="Lending name" accessibilityHint="This name appears on your listings."
               autoCapitalize="words" maxLength={80} editable={!busy} style={styles.input}
-              placeholder="Campus Photo Lab" value={lenderName} onChangeText={setLenderName} />
+              placeholder="Campus Photo Lab" placeholderTextColor={colors.muted} value={lenderName} onChangeText={setLenderName} />
           </>
         )}
         <Text style={styles.label}>Email</Text>
         <TextInput accessibilityLabel="Email" autoCapitalize="none" autoCorrect={false}
-          keyboardType="email-address" autoComplete="email" editable={!busy} style={styles.input} value={email} onChangeText={setEmail} />
+          keyboardType="email-address" autoComplete="email" maxLength={254} editable={!busy} style={styles.input} value={email} onChangeText={setEmail} />
         <Text style={styles.label}>{registering ? 'Password (at least 8 characters)' : 'Password'}</Text>
         <TextInput accessibilityLabel="Password" secureTextEntry autoCapitalize="none"
           autoComplete={registering ? 'new-password' : 'current-password'}
@@ -94,6 +95,7 @@ export default function App() {
   const { state, profile, busy, dispatch, logIn, createAccount, refresh, signOut } = useHandoff();
   const { route, equipment, loans, feedback } = state;
   const back = backRoute(route);
+  const topLevel = route.page === 'home' || route.page === 'equipment' || route.page === 'activity' || route.page === 'desk';
   const open = (next: Route) => dispatch({ type: 'navigate', route: next });
 
   useEffect(() => {
@@ -114,21 +116,7 @@ export default function App() {
 
     switch (route.page) {
       case 'home':
-        return (
-          <>
-            <Heading title="Handoff" detail={role === 'borrower' ? 'Find equipment and follow your requests.' : profile.display_name} />
-            <HandoffArtwork />
-            {role === 'borrower' && (
-              <>
-                <Action label="Borrow equipment" disabled={busy} run={() => open({ page: 'equipment' })} />
-                <Action label="My activity" secondary disabled={busy} run={() => open({ page: 'activity' })} />
-              </>
-            )}
-            {role === 'lender' && <Action label="Open lending desk" disabled={busy} run={() => open({ page: 'desk', role })} />}
-            {role === 'staff' && <Action label="Staff handoffs" disabled={busy} run={() => open({ page: 'desk', role })} />}
-            <TextAction label="Sign out" disabled={busy} run={() => signOut()} />
-          </>
-        );
+        return <HomeScreen profile={profile} equipment={equipment} loans={loans} busy={busy} open={open} signOut={() => signOut()} />;
       case 'equipment':
         return <EquipmentScreen equipment={equipment} loans={loans} open={open} />;
       case 'request': {
@@ -162,12 +150,12 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.safe}>
-        <StatusBar barStyle="dark-content" />
+        <StatusBar barStyle="light-content" />
         <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView key={JSON.stringify(route)} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
+          <ScrollView key={JSON.stringify(route)} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.page}>
             {profile && (back || route.page !== 'home') && (
               <View style={styles.toolbar}>
-                {back && <TextAction label={backLabels[back.page]} disabled={busy} run={() => open(back)} />}
+                {back && !topLevel && <TextAction label={backLabels[back.page]} disabled={busy} run={() => open(back)} />}
                 <TextAction label={busy ? 'Working…' : 'Refresh records'} disabled={busy} run={refresh} />
               </View>
             )}
@@ -177,6 +165,7 @@ export default function App() {
             )}
             {renderPage()}
           </ScrollView>
+          {profile && topLevel && <Navigation role={profile.role} page={route.page} disabled={busy} open={open} />}
         </KeyboardAvoidingView>
       </SafeAreaView>
     </SafeAreaProvider>

@@ -5,7 +5,7 @@ Request campus equipment, coordinate pickup, and keep loan status clear.
 **MTEC3200 Project 2 · Solo project by Harvey Rayhanson Chowdhury**
 
 **Platform:** Expo / React Native, with Supabase for shared storage and authentication.  
-**Stage:** Class 14 testing and polish. Borrower and lender signup are available in the Expo app.  
+**Stage:** Class 14 testing and redesign. The Expo app has borrower and lender signup, role-based navigation, and a dark checkout-desk theme.  
 **Demo and review:** [Run in Expo Go](#run-locally) · [Class 12 screen recording](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4) · [Class 14 closeout](docs/design/class-14-closeout.md) · [Participant notes](docs/prototype-test.md) · [Final slides](docs/presentation/handoff.html).
 
 Handoff is the selected product name. Earlier research and sketches use **Campus Equipment Lending**, and the first design commit used the working title **CampusLend**.
