@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Role, Route } from './demo';
 import { Icon, type IconName } from './icons';
 import { colors } from './ui';
+import { Reveal } from './motion';
 
 type Destination = { label: string; icon: IconName; route: Route };
 
@@ -30,6 +31,7 @@ export function Navigation({ role, page, disabled, open }: {
             accessibilityState={{ selected, disabled }} disabled={disabled}
             onPress={() => { if (!selected) open(destination.route); }}
             style={({ pressed }) => [styles.tab, selected && styles.selected, pressed && styles.pressed]}>
+            {selected && <Reveal style={styles.indicator} distance={3}><View style={styles.indicatorMark} /></Reveal>}
             <Icon name={destination.icon} color={selected ? colors.accent : colors.muted} />
             <Text style={[styles.label, selected && styles.selectedLabel]}>{destination.label}</Text>
           </Pressable>
@@ -47,6 +49,8 @@ const styles = StyleSheet.create({
   tab: { flex: 1, minWidth: 0, minHeight: 54, paddingHorizontal: 4, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', gap: 3, borderRadius: 9 },
   selected: { backgroundColor: colors.raised },
   pressed: { opacity: 0.76 },
+  indicator: { position: 'absolute', top: 1, left: 0, right: 0, alignItems: 'center' },
+  indicatorMark: { width: 16, height: 2, borderRadius: 1, backgroundColor: colors.accent },
   label: { fontSize: 12, fontWeight: '700', textAlign: 'center', color: colors.muted },
   selectedLabel: { color: colors.accent },
 });

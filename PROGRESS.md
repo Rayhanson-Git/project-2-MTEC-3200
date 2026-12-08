@@ -46,3 +46,9 @@
 - Harvey chose dark evergreen surfaces and amber equipment tags after seeing that the first pass retained too much of the original layout. The artwork is now a 4:5 portrait and the app displays the full image.
 - Redesigned sign-in, account selection, the home dashboards, equipment and lender lists, request forms, and the loan progress view. Added a role-specific bottom navigation bar to the main screens. Signup and server-side loan rules remain the same.
 - TypeScript and both native exports passed. Browser previews of the screen components found no horizontal overflow at 320 and 390 px with default and larger text. A recording of the revised native app is still pending.
+
+### iPhone layout correction and motion
+
+- Harvey’s Expo Go screenshots showed the portrait image extending past the viewport. Replaced the flexible image sizing with a bounded frame and an absolutely positioned image at matching numeric dimensions. The artwork is decorative and is skipped on very narrow screens and at larger text sizes.
+- Reworked the sign-in header and account form, moved the operational summary and main action to the top of the borrower and lender home screens, and added pressed-state animation, screen transitions, an animated tab indicator, and loan-state feedback. Animations respect the system Reduce Motion setting.
+- TypeScript, both native exports, the loan flow smoke check, and an isolated React Native Yoga layout check passed. The Yoga check covered 24 width, text-size, and inset combinations. Browser previews exercised signup validation and narrow-screen layouts. Visual verification on the physical iPhone and the revised Expo Go recording are pending.

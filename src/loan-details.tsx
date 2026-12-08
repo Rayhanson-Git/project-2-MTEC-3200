@@ -1,6 +1,7 @@
 import { useState, type Dispatch } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { allowedLoanActions, statusText, type DemoEvent, type Equipment, type Loan, type Role, type Status } from './demo';
+import { Reveal } from './motion';
 import { Action, Card, Field, Heading, SectionHeading, StatusTag, colors, styles } from './ui';
 
 const stages: { status: Status; label: string }[] = [
@@ -19,7 +20,9 @@ function LoanProgress({ status }: { status: Status }) {
       <Text accessibilityRole="header" style={styles.label}>Loan progress</Text>
       {stages.map((stage, index) => (
         <View key={stage.status} style={timeline.row}>
-          <View style={[timeline.marker, index <= current && timeline.reached, index === current && timeline.current]} />
+          {index === current
+            ? <Reveal key={status} distance={3}><View style={[timeline.marker, timeline.current]} /></Reveal>
+            : <View style={[timeline.marker, index < current && timeline.reached]} />}
           <Text style={[styles.body, index === current && timeline.currentLabel]}>{stage.label}</Text>
           {index === current && <Text style={timeline.now}>Current</Text>}
         </View>

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
-  BackHandler, KeyboardAvoidingView, Platform, ScrollView, StatusBar, Text, TextInput, View,
+  ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform, ScrollView, StatusBar, Text, TextInput, View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { ActivityScreen, EquipmentScreen, RequestScreen } from './src/borrower';
@@ -10,6 +10,7 @@ import { LoanDetails } from './src/loan-details';
 import { Action, Card, Heading, RoleOption, TextAction, colors, styles } from './src/ui';
 import { HomeScreen, WelcomePanel } from './src/home';
 import { Navigation } from './src/navigation';
+import { MotionProvider, Reveal } from './src/motion';
 import { supabaseConfigured, type SignupAccount } from './lib/supabase';
 import { useHandoff } from './src/use-handoff';
 
@@ -55,7 +56,7 @@ function SignIn({ logIn, createAccount, busy }: {
   return (
     <>
       {registering
-        ? <Heading title="Create an account" detail="Choose how you’ll use Handoff." />
+        ? <Reveal><Heading title="Create an account" detail="Choose how you’ll use Handoff." /></Reveal>
         : <WelcomePanel />}
       {registering && (
         <View accessibilityRole="radiogroup" accessibilityLabel="Account type" style={styles.roleGroup}>
@@ -66,18 +67,20 @@ function SignIn({ logIn, createAccount, busy }: {
         </View>
       )}
       <Card>
+        {!registering && <Text accessibilityRole="header" style={styles.section}>Sign in</Text>}
         {registering && role === 'lender' && (
-          <>
+          <Reveal style={styles.field} distance={4}>
             <Text style={styles.label}>Lending name</Text>
             <TextInput accessibilityLabel="Lending name" accessibilityHint="This name appears on your listings."
               autoCapitalize="words" maxLength={80} editable={!busy} style={styles.input}
               placeholder="Campus Photo Lab" placeholderTextColor={colors.muted} value={lenderName} onChangeText={setLenderName} />
-          </>
+          </Reveal>
         )}
         <Text style={styles.label}>Email</Text>
         <TextInput accessibilityLabel="Email" autoCapitalize="none" autoCorrect={false}
           keyboardType="email-address" autoComplete="email" maxLength={254} editable={!busy} style={styles.input} value={email} onChangeText={setEmail} />
-        <Text style={styles.label}>{registering ? 'Password (at least 8 characters)' : 'Password'}</Text>
+        <Text style={styles.label}>Password</Text>
+        {registering && <Text style={styles.caption}>Use at least 8 characters.</Text>}
         <TextInput accessibilityLabel="Password" secureTextEntry autoCapitalize="none"
           autoComplete={registering ? 'new-password' : 'current-password'}
           editable={!busy} style={styles.input} value={password} onChangeText={setPassword} onSubmitEditing={submit} />
@@ -92,6 +95,17 @@ function SignIn({ logIn, createAccount, busy }: {
 }
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <MotionProvider>
+        <HandoffApp />
+      </MotionProvider>
+    </SafeAreaProvider>
+  );
+}
+
+function HandoffApp() {
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const { state, profile, busy, dispatch, logIn, createAccount, refresh, signOut } = useHandoff();
   const { route, equipment, loans, feedback } = state;
   const back = backRoute(route);
@@ -108,6 +122,10 @@ export default function App() {
     });
     return () => subscription.remove();
   }, [route, dispatch]);
+
+  useEffect(() => {
+    if (feedback) scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [feedback]);
 
   function renderPage() {
     if (!supabaseConfigured) return <Heading title="Handoff" detail="Add the Supabase project configuration and restart Expo." />;
@@ -148,26 +166,34 @@ export default function App() {
   }
 
   return (
-    <SafeAreaProvider>
-      <SafeAreaView style={styles.safe}>
-        <StatusBar barStyle="light-content" />
-        <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView key={JSON.stringify(route)} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.page}>
-            {profile && (back || route.page !== 'home') && (
+    <SafeAreaView style={styles.safe}>
+      <StatusBar barStyle="light-content" />
+      <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView ref={scrollRef} key={JSON.stringify(route)} keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag" style={styles.scroll}>
+          <Reveal style={styles.page}>
+            {profile && route.page !== 'home' && (
               <View style={styles.toolbar}>
                 {back && !topLevel && <TextAction label={backLabels[back.page]} disabled={busy} run={() => open(back)} />}
-                <TextAction label={busy ? 'Working…' : 'Refresh records'} disabled={busy} run={refresh} />
+                {busy ? (
+                  <View accessibilityRole="progressbar" accessibilityLabel="Updating records" style={styles.loading}>
+                    <ActivityIndicator color={colors.accent} />
+                    <Text style={styles.caption}>Updating records</Text>
+                  </View>
+                ) : <TextAction label="Refresh records" run={refresh} />}
               </View>
             )}
             {feedback && (
-              <Text accessibilityLiveRegion="polite" accessibilityRole={feedback.error ? 'alert' : undefined}
-                style={[styles.feedback, styles.banner, feedback.error && styles.errorBanner]}>{feedback.text}</Text>
+              <Reveal key={feedback.text} distance={4}>
+                <Text accessibilityLiveRegion="polite" accessibilityRole={feedback.error ? 'alert' : 'status'}
+                  style={[styles.feedback, styles.banner, feedback.error && styles.errorBanner]}>{feedback.text}</Text>
+              </Reveal>
             )}
             {renderPage()}
-          </ScrollView>
-          {profile && topLevel && <Navigation role={profile.role} page={route.page} disabled={busy} open={open} />}
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </SafeAreaProvider>
+          </Reveal>
+        </ScrollView>
+        {profile && topLevel && <Navigation role={profile.role} page={route.page} disabled={busy} open={open} />}
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }

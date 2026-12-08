@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Icon, type IconName } from './icons';
+import { usePressMotion } from './motion';
 
 export const colors = {
   background: '#0B1713',
@@ -41,21 +42,19 @@ export function Action({ label, spokenLabel, icon, run, secondary = false, disab
   spokenLabel?: string;
   disabled?: boolean;
 }) {
+  const { scale, pressIn, pressOut } = usePressMotion();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={spokenLabel}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={run}
-      style={({ pressed }) => [
-        styles.button, secondary && styles.secondary,
-        pressed && (secondary ? styles.secondaryPressed : styles.buttonPressed),
-        disabled && styles.dim,
-      ]}
-    >
-      {icon && <Icon name={icon} color={secondary ? colors.mint : colors.onAccent} size={20} />}
-      <Text style={[styles.buttonLabel, secondary && styles.secondaryLabel]}>{label}</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={spokenLabel} accessibilityState={{ disabled }}
+      disabled={disabled} onPress={run} onPressIn={pressIn} onPressOut={pressOut}
+      style={[styles.button, disabled && styles.dim]}>
+      {({ pressed }) => (
+        <>
+          <Animated.View pointerEvents="none" style={[styles.buttonPlate, secondary && styles.secondary,
+            pressed && (secondary ? styles.secondaryPressed : styles.buttonPressed), { transform: [{ scale }] }]} />
+          {icon && <Icon name={icon} color={secondary ? colors.mint : colors.onAccent} size={20} />}
+          <Text style={[styles.buttonLabel, secondary && styles.secondaryLabel]}>{label}</Text>
+        </>
+      )}
     </Pressable>
   );
 }
@@ -159,7 +158,8 @@ export function Field({ label, value, change, hint, multiline = false }: {
 
 export const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  page: { width: '100%', maxWidth: 590, alignSelf: 'center', paddingHorizontal: 18, paddingTop: 13, paddingBottom: 28, gap: 16 },
+  scroll: { flex: 1 },
+  page: { width: '100%', maxWidth: 590, alignSelf: 'center', minWidth: 0, paddingHorizontal: 18, paddingTop: 13, paddingBottom: 28, gap: 16 },
   heading: { gap: 6, paddingVertical: 2 },
   title: { color: colors.text, fontSize: 33, fontWeight: '800', letterSpacing: -1.2 },
   section: { color: colors.text, fontSize: 17, fontWeight: '700', flexShrink: 1 },
@@ -179,10 +179,11 @@ export const styles = StyleSheet.create({
   rowCopy: { flex: 1, minWidth: 0, gap: 4 },
   empty: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderStyle: 'dashed', borderRadius: 13, padding: 12, gap: 11 },
   button: {
-    backgroundColor: colors.accent, borderRadius: 11, minHeight: 49, flexDirection: 'row', justifyContent: 'center',
+    minHeight: 50, flexDirection: 'row', justifyContent: 'center',
     alignItems: 'center', gap: 8, paddingHorizontal: 13, paddingVertical: 10,
   },
-  buttonPressed: { backgroundColor: colors.accentPressed, transform: [{ scale: 0.985 }] },
+  buttonPlate: { ...StyleSheet.absoluteFill, borderRadius: 11, backgroundColor: colors.accent },
+  buttonPressed: { backgroundColor: colors.accentPressed },
   buttonLabel: { color: colors.onAccent, fontSize: 15, fontWeight: '800', textAlign: 'center', flexShrink: 1 },
   secondary: { backgroundColor: colors.raised, borderColor: colors.line, borderWidth: 1 },
   secondaryPressed: { backgroundColor: '#263E32' },
@@ -191,8 +192,9 @@ export const styles = StyleSheet.create({
   field: { gap: 7, minWidth: 0 },
   input: { color: colors.text, backgroundColor: colors.background, borderWidth: 1, borderColor: '#557262', borderRadius: 9, minHeight: 49, padding: 11, fontSize: 16 },
   multiline: { minHeight: 84, textAlignVertical: 'top', paddingTop: Platform.OS === 'ios' ? 12 : 11 },
+  loading: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 8, flexShrink: 1 },
   toolbar: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  textButton: { alignSelf: 'flex-start', minHeight: 44, maxWidth: '100%', justifyContent: 'center', paddingVertical: 7, paddingHorizontal: 4 },
+  textButton: { alignSelf: 'flex-start', minHeight: 48, maxWidth: '100%', justifyContent: 'center', paddingVertical: 7, paddingHorizontal: 4 },
   textButtonLabel: { color: colors.mint, fontSize: 14, lineHeight: 20, fontWeight: '700' },
   roleGroup: { gap: 8 },
   roleOption: {
