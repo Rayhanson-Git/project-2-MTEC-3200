@@ -1,4 +1,4 @@
-# CampusLend
+# Handoff
 
 Request campus equipment, coordinate pickup, and keep loan status clear.
 
@@ -8,7 +8,7 @@ Request campus equipment, coordinate pickup, and keep loan status clear.
 **Stage:** Research and design. Native implementation has not started.  
 **Demo:** Expo Go link and screen recording will be added after implementation.
 
-CampusLend is the working product name. Earlier research and sketches use **Campus Equipment Lending**.
+Handoff is the selected product name. Earlier research and sketches use **Campus Equipment Lending**, and the first design commit used the working title **CampusLend**.
 
 ## The problem
 
@@ -22,7 +22,7 @@ Successful informal loans are part of the evidence. The aim is to make coordinat
 
 ## What we are designing
 
-CampusLend is a native app where students request equipment and campus lenders coordinate loans. Its core function is to keep requests, current loan status, and return updates visible to the people involved while allowing flexible borrowing arrangements.
+Handoff is a native app where students request equipment and campus lenders coordinate loans. Its core function is to keep requests, current loan status, and return updates visible to the people involved while allowing flexible borrowing arrangements.
 
 | Person | Planned actions |
 | --- | --- |
@@ -53,7 +53,7 @@ The MVP covers equipment listings, requests, decisions, short notes, collection 
 
 The first panel begins with P5's camera-access difficulty. The later panels show a proposed experience, rather than an event that happened or a tested app.
 
-![Revised equipment-lending storyboard](docs/storyboard.png)
+![Handoff revised equipment-lending storyboard](docs/storyboard.png)
 
 Feedback from P5 and P4 led to clearer pickup arrangements, staff-assisted handover, and short pickup and return notes. P5's note-section suggestion followed a question from the interviewer.
 
@@ -61,7 +61,7 @@ Feedback from P5 and P4 led to clearer pickup arrangements, staff-assisted hando
 
 ## Planned system
 
-![CampusLend proposed system diagram](docs/system-diagram.png)
+![Handoff proposed system diagram](docs/system-diagram.png)
 
 The Expo app will submit signed-in actions to Supabase. Backend rules will check access and allowed status changes before shared records are updated. The app will show saved results, empty states, and errors.
 

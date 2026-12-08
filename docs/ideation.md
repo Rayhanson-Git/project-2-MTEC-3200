@@ -23,7 +23,7 @@ How might we help students and campus equipment lenders coordinate access and un
 | 7. Pickup sessions | Offer known collection times with a shared loan register |
 | 8. Flexible check-in | Report ongoing use, readiness to return, or a return update |
 
-The sheet is an AI-generated exploration of the eight ideas. No timed sketch session is claimed.
+The submitted sheet is an AI-refined visualization of the eight ideas developed during ideation. I made my own sketches and clarified the concepts in discussion; the generated sheet presents those ideas clearly for the submission. The original sketch page is not included in this package. The session duration was not recorded.
 
 ## Selection
 
@@ -33,4 +33,4 @@ The selected direction connects advance requests, shared loan status, and flexib
 
 ## Concept
 
-CampusLend is a native app where students request equipment and campus lenders coordinate loans. Its core function is to keep requests, current loan status, and return updates visible to the people involved while allowing flexible borrowing arrangements.
+Handoff is a native app where students request equipment and campus lenders coordinate loans. Its core function is to keep requests, current loan status, and return updates visible to the people involved while allowing flexible borrowing arrangements.

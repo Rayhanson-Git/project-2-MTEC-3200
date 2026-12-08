@@ -27,3 +27,24 @@
 **Checks and revisions:** No timed sketch session is claimed. P5's real access difficulty is separate from the proposed storyboard sequence. The revised story adds pickup instructions, staff-assisted handover, a return note, and separate reported and confirmed return states. Missing question-level and panel-level feedback remains explicit. Positive reactions are not presented as working-app tests.
 
 **Repository update:** I explicitly requested publishing the work completed so far before the final Class 10 review-package assembly and check. The native app is planned, not implemented.
+
+## November 11, 2026 — Product Name and Final Class 10 Review
+
+**Tool:** ChatGPT.
+
+**My contribution:** I selected Handoff to replace the working name CampusLend. I clarified that the eight-idea exploration and storyboard had already been completed in the earlier chat and asked to continue from that stopping point.
+
+**Assistance:** ChatGPT checked the committed design work, prepared the Handoff naming update and refreshed system diagram, and assembled the final review package.
+
+**Checks:** The selected combination remains ideas 1, 4, and 8. The initial storyboard, P5/P4 feedback, revised storyboard, platform decision, MVP, and proposed system are already documented. The record does not establish a timed sketch session; no new session or participant response is claimed. Older research titles and the earlier working-name history are retained for traceability.
+
+
+## November 12, 2026 — Refined Submission Sketches
+
+**Tool:** ChatGPT image generation.
+
+**My contribution:** I clarified that I made my own sketches, with timing unknown, and that the submission should use the refined generated sketches rather than require uploading my original page. I requested new, improved sketches and retained Handoff as the product name.
+
+**Assistance:** ChatGPT refreshed the eight-idea sheet and revised storyboard using the previously generated images and the agreed concepts as references. The refreshed images use Handoff branding; panel 2 now describes the native app. The eight alternatives and the request, approval, collection, return-report, and receipt-confirmation sequence remain intact.
+
+**Checks:** All eight ideas and all six storyboard panels were checked for readability and consistency. The storyboard still distinguishes P5's actual access difficulty from the proposed experience. The original sketch is not a required upload in this package. No new participant feedback, timed session, or working-app test is claimed. The rendered images are AI-generated refinements; the originals were not supplied in this chat for direct tracing.
