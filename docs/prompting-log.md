@@ -56,3 +56,7 @@
 **Assistance:** ChatGPT drafted the wireframes and Expo home scaffold, then checked the original Class 11 page, the Miro deck, and the PRD and AGENTS templates. The context files and wireframe draft were aligned to those materials and the paper walkthrough task was prepared.
 
 **Verification:** The wireframes carry forward storyboard feedback. The paper walkthrough and Expo Go screenshot are pending.
+
+### Class 11 walkthrough follow-up
+
+Harvey shared a classmate's paraphrased walkthrough. The classmate described the expected request path and said he needed to scan the page before it felt clear where to tap. I organized the notes in the format used for the storyboard feedback, simplified the wireframe controls, and matched the Expo home screen labels to the revision.

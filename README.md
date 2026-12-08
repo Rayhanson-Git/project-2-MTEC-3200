@@ -5,7 +5,7 @@ Request campus equipment, coordinate pickup, and keep loan status clear.
 **MTEC3200 Project 2 · Solo project by Harvey Rayhanson Chowdhury**
 
 **Platform:** Expo / React Native, with Supabase for shared storage and authentication.  
-**Stage:** Class 11 home screen scaffold and wireframe draft.  
+**Stage:** Class 11 home screen scaffold and revised wireframes.  
 **Demo:** Expo Go screenshot and demo recording pending.
 
 Handoff is the selected product name. Earlier research and sketches use **Campus Equipment Lending**, and the first design commit used the working title **CampusLend**.

@@ -1,25 +1,31 @@
-# Handoff Wireframe Walkthrough
+# Wireframe Feedback
 
-**Status:** Test prepared. No observations recorded yet.
+**Prototype shown:** [Initial Class 11 Handoff wireframes](https://github.com/Rayhanson-Git/project-2-MTEC-3200/blob/c277a7fcc66455b61821c20e83d7899a4c1765ce/docs/wireframes.jpg).  
+**Documentation:** I summarized what a classmate said he would tap while looking at the sketches. The comments below are paraphrases.
 
-## Task to read aloud
+## Participant 1 (T1)
 
-You need to borrow a camera from the photography lab for an assignment. You want to know where to collect it before going to the lab. Use the sketches to arrange this and tell me where you would go.
+- **Who they are:** A classmate walking through the borrower side of Handoff.
+- **Format:** Static screen walkthrough.
 
-## Setup and observation
+### Task
 
-1. Ask for consent to use anonymous notes in the class project. Explain that you are testing the design, and ask the tester to think aloud.
-2. Show the first screen. When the tester points or taps, show the corresponding screen. After a request is sent, simulate the lender approval so the tester can look for pickup instructions.
-3. Let them explore without steering. If a control is outside the prototype, explain only that it does not work yet.
-4. Stop when they can tell you the correct pickup location or have been stuck for one minute. Ask what they expected and which part was confusing.
+You need a camera from the Photography Lab for an assignment. Walk through how you would request one and find out where to pick it up.
 
-## Session notes
+### Reactions by step
 
-| Field | Observation |
-| --- | --- |
-| Participant code, date, consent | Pending |
-| What they tried first | Pending |
-| Pauses or wrong taps | Pending |
-| What they said or expected | Pending |
-| Whether they found the pickup location and whether they needed help | Pending |
-| Wireframe change made from the observation | Pending |
+- **Home:** He said he would start with the campus equipment option.
+- **Equipment:** He would open the camera listing and choose the camera he wanted.
+- **Request:** He would send the request for that camera.
+- **My activity:** He would open the request he had just sent to check it.
+
+### Notes
+
+- **What was unclear?** He said parts felt a little vague. He needed to look over everything on the page before he felt ready to tap through.
+- **How far did he get?** He described the expected path from opening campus equipment through viewing his request. His response to the final pickup location was not recorded.
+
+## Summary
+
+He found the borrowing path, but the next action took more scanning than expected. I made **Borrow equipment** the strongest action on the home screen, followed by **View camera** and **Send request** on their own screens. I moved secondary navigation out of the main action area and added a clear confirmation and approval status to the activity screen.
+
+[Revised wireframes](wireframes.jpg)

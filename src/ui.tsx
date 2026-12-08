@@ -64,7 +64,6 @@ export const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: paper },
   page: { width: '100%', maxWidth: 620, alignSelf: 'center', padding: 22, paddingBottom: 42, gap: 16 },
   heading: { gap: 6 },
-  logo: { color: teal, fontSize: 17, fontWeight: '800', letterSpacing: 1.1 },
   title: { color: ink, fontSize: 38, lineHeight: 43, fontWeight: '800', letterSpacing: -1.5 },
   section: { color: ink, fontSize: 22, fontWeight: '700' },
   label: { color: ink, fontSize: 15, fontWeight: '700' },
