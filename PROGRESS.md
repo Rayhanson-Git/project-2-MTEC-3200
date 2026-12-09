@@ -65,3 +65,9 @@
 - Documented the two working-app reviews separately. The notes identify which feedback was shared and which came from the instructor. Exact test dates and individual task outcomes were not recorded.
 - Updated the system diagram and six-slide deck for the marketplace build. The slides use P2's documented interview quote. Added the reflection and placed the platform decision in the design directory.
 - Opened the current build’s sign-in screen on a physical iPhone using Expo Go and iPhone Mirroring. The Mac screen recorder did not produce a new video. The full recording and native photo picker check remain pending.
+
+### Final verification
+
+- Ran the current build in Expo Go on a physical iPhone. Verified borrower and lender signup, the equipment catalog, the lender listing fields, and selecting an image through the native picker. The selected image appeared as the draft cover.
+- Verified the hosted flow separately using fictional borrower, lender, and staff accounts. Published a listing with a test JPEG, read it back as a borrower, and completed request, approval, pickup, return report, and receipt confirmation. A fresh borrower session retrieved the returned loan and its notes. The fixture listing was marked unavailable and its uploaded image was removed.
+- Re-ran TypeScript and exported the iOS and Android bundles successfully. A new phone recording and a shareable Expo tunnel link remain open. The Mac recorder did not save a file, and the Expo tunnel hostname failed to resolve from this Mac session.
