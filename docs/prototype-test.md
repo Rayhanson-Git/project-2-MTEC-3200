@@ -30,13 +30,25 @@ He found the borrowing path, but the next action took more scanning than expecte
 
 [Revised wireframes](wireframes.jpg)
 
-## Class 14 working-app test
+## Class 14 working-app reviews
 
-Harvey reported that participants tested the working app. His summary of the feedback was that the app worked well but the screens looked bland and too simple. This is a shared paraphrase. Individual roles, test dates, steps, pauses, and quotes were not supplied.
+Two people tried the working Handoff prototype and gave me feedback afterward. The reviews below are paraphrases. I recorded them during the Class 14 closeout. The exact session dates and tap-by-tap observations were not captured.
 
-**Revision:** I gave Borrow equipment and My activity a clearer hierarchy, added distinct primary and secondary buttons, used readable status labels throughout the loan flow, and added an illustration of a camera handoff. After the first pass, Harvey reported that the image appeared clipped and the app still looked too similar. He selected a dark campus checkout direction with evergreen surfaces and amber tags. The second pass replaced the image with a full portrait, introduced borrower and lender navigation, and reshaped the home, listing, and loan screens. The feedback described the visual experience, so I kept the existing request, pickup, and return sequence. Borrower and lender signup were added as a separate project decision.
+### T2 · Friend
 
-### Working-app task for recording or retesting
+- **Activity and outcome:** Tried the working app and gave feedback afterward. I did not record the task they chose, where they paused or tapped, or whether they completed a specific loan.
+- **Feedback:** My overall takeaway from the two reviews was that the app worked, but the screens felt plain. I did not keep a separate quote or attribute that summary to either person individually.
+- **Change:** I made the main actions and loan statuses easier to spot, then redesigned the borrower and lender screens and gave each role its own navigation. I kept the request, pickup, and return sequence.
+
+### T3 · Instructor
+
+- **Activity and outcome:** Tried the working app and commented on what lenders should be able to include when posting equipment. I did not record individual taps, pauses, or whether a loan was completed.
+- **Feedback:** A lender should be able to add photos, a title, and a description, and the listing should show the lender’s account name. The browsing experience should feel familiar to someone who has used an online marketplace.
+- **Change:** I added lender-managed listings with photos, condition, description, and pickup details. The catalog shows the lender name, cover photo, and availability. Borrowers can search, open the listing, and request the item.
+
+[Marketplace listing reference](https://www.ebay.com/sellercenter/listings/create-listings) · [Library of Things borrowing reference](https://www.ramseylibrary.org/libraryofthings)
+
+### Borrowing task for a follow-up test
 
 You need to borrow a camera for a class assignment. Request one and find out where you will pick it up once it is approved.
 

@@ -52,3 +52,16 @@
 - Harvey’s Expo Go screenshots showed the portrait image extending past the viewport. Replaced the flexible image sizing with a bounded frame and an absolutely positioned image at matching numeric dimensions. The artwork is decorative and is skipped on very narrow screens and at larger text sizes.
 - Reworked the sign-in header and account form, moved the operational summary and main action to the top of the borrower and lender home screens, and added pressed-state animation, screen transitions, an animated tab indicator, and loan-state feedback. Animations respect the system Reduce Motion setting.
 - TypeScript, both native exports, the loan flow smoke check, and an isolated React Native Yoga layout check passed. The Yoga check covered 24 width, text-size, and inset combinations. Browser previews exercised signup validation and narrow-screen layouts. Visual verification on the physical iPhone and the revised Expo Go recording are pending.
+
+### Marketplace listings after professor feedback
+
+- Added lender listing titles, descriptions, condition, and up to four photos with a cover choice. The lender name comes from the signed-in account. Borrowers can search, filter by availability, view the photo gallery and pickup details, and submit a loan request.
+- Applied the hosted marketplace migration, including private Storage and revision checks for edits. Existing listings keep their existing content.
+- Hosted SQL checks verified listing metadata, revision changes, photo attachment rules and access by role. The live Storage check uploaded a synthetic JPEG, read it back byte for byte, confirmed an unrelated borrower could neither upload nor open the unattached photo, and removed the test file.
+- Verified TypeScript and both native bundle exports. The Expo Go system picker still needs a physical-phone walkthrough.
+
+### Project 2 final materials
+
+- Documented the two working-app reviews separately. The notes identify which feedback was shared and which came from the instructor. Exact test dates and individual task outcomes were not recorded.
+- Updated the system diagram and six-slide deck for the marketplace build. The slides use P2's documented interview quote. Added the reflection and placed the platform decision in the design directory.
+- Opened the current build’s sign-in screen on a physical iPhone using Expo Go and iPhone Mirroring. The Mac screen recorder did not produce a new video. The full recording and native photo picker check remain pending.

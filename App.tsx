@@ -5,8 +5,9 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { ActivityScreen, EquipmentScreen, RequestScreen } from './src/borrower';
 import { backRoute, type Route } from './src/demo';
-import { DeskScreen, ListingScreen, ReviewScreen } from './src/lending';
+import { DeskScreen, ReviewScreen } from './src/lending';
 import { LoanDetails } from './src/loan-details';
+import { ListingScreen } from './src/equipment-listing';
 import { Action, Card, Heading, RoleOption, TextAction, colors, styles } from './src/ui';
 import { HomeScreen, WelcomePanel } from './src/home';
 import { Navigation } from './src/navigation';
@@ -139,7 +140,7 @@ function HandoffApp() {
         return <EquipmentScreen equipment={equipment} loans={loans} open={open} />;
       case 'request': {
         const item = equipment.find(record => record.id === route.itemId);
-        if (item) return <RequestScreen item={item} loans={loans} dispatch={dispatch} />;
+        if (item) return <RequestScreen item={item} loans={loans} busy={busy} dispatch={dispatch} />;
         break;
       }
       case 'activity':
@@ -158,7 +159,7 @@ function HandoffApp() {
       }
       case 'listing': {
         const item = equipment.find(record => record.id === route.itemId);
-        if (!route.itemId || item) return <ListingScreen item={item} dispatch={dispatch} />;
+        if (!route.itemId || item) return <ListingScreen item={item} lenderName={profile.display_name} busy={busy} dispatch={dispatch} />;
         break;
       }
     }

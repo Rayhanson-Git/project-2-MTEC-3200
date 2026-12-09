@@ -76,3 +76,11 @@ Harvey shared a classmate's paraphrased walkthrough. The classmate described the
 **Changes:** Added account-type selection and a database signup trigger. Refined the shared control styles and added camera handoff artwork. Updated the system diagram, code trace, participant test file, and final slides.
 
 **Checks:** Reviewed the live Class 14 assignment and Miro slides. The hosted SQL check exercised role creation, lender ownership, and request through confirmed return with rollback-only fixtures. Participant feedback is recorded as Harvey's shared summary.
+
+## December 8, 2026 — Marketplace feedback and final materials
+
+**Input:** Harvey identified the working-app reviewers as a friend and his instructor. He relayed the instructor’s suggestion to make equipment listings feel like a marketplace, including photos, a title, a description, and the lender’s account name.
+
+**Changes:** The reviews were documented separately. The listing flow gained photos and more item details. The diagram, slides, and reflection were updated to explain the design and how the data is stored.
+
+**Checks:** The latest build opened in Expo Go on an iPhone. The new screen recording is pending.

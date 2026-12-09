@@ -1,5 +1,5 @@
 import { useState, type Dispatch } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 import {
   deskLoans, equipmentAvailability, statusText,
   type DemoEvent, type DemoState, type Equipment, type Loan, type Role, type Route,
@@ -77,29 +77,6 @@ export function ReviewScreen({ item, loan, dispatch }: {
         <Field label="Pickup or decision note (optional)" value={note} change={setNote} multiline />
         <Action label="Approve request" icon="arrow" run={() => dispatch({ type: 'decide', decision: 'approved', note })} />
         <Action label="Decline request" secondary run={() => dispatch({ type: 'decide', decision: 'declined', note })} />
-      </Card>
-    </>
-  );
-}
-
-export function ListingScreen({ item, dispatch }: { item?: Equipment; dispatch: Dispatch<DemoEvent> }) {
-  const [name, setName] = useState(item?.name ?? '');
-  const [pickupLocation, setPickupLocation] = useState(item?.pickupLocation ?? '');
-  const [available, setAvailable] = useState(item?.available ?? true);
-  return (
-    <>
-      <Heading title={item ? "Edit equipment" : "Add equipment"} />
-      <Card>
-        <Field label="Equipment name" value={name} change={setName} />
-        <Field label="Pickup location" value={pickupLocation} change={setPickupLocation} />
-        <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: available }}
-          onPress={() => setAvailable(value => !value)} style={styles.checkRow}>
-          <Text style={styles.status}>{available ? '✓' : '○'}</Text>
-          <Text style={styles.label}>Available for requests</Text>
-        </Pressable>
-        <Action label="Save equipment" run={() => dispatch({
-          type: 'saveListing', listing: { name, pickupLocation, available },
-        })} />
       </Card>
     </>
   );

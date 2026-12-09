@@ -139,19 +139,20 @@ export function EmptyState({ title, detail }: { title: string; detail: string })
   );
 }
 
-export function Field({ label, value, change, hint, multiline = false }: {
+export function Field({ label, value, change, hint, multiline = false, maxLength = 240 }: {
   label: string;
   value: string;
   change: (next: string) => void;
   hint?: string;
   multiline?: boolean;
+  maxLength?: number;
 }) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <TextInput accessibilityLabel={label} placeholder={hint} placeholderTextColor={colors.muted}
         style={[styles.input, multiline && styles.multiline]} value={value} onChangeText={change}
-        multiline={multiline} maxLength={240} />
+        multiline={multiline} maxLength={maxLength} />
     </View>
   );
 }

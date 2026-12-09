@@ -1,3 +1,5 @@
+import { maxListingDescriptionLength, maxListingPhotos, type EquipmentCondition, type Listing, type ListingPhoto } from './listing-data';
+
 export type Role = 'borrower' | 'lender' | 'staff';
 type DeskRole = Exclude<Role, 'borrower'>;
 export type Status = 'pending' | 'approved' | 'declined' | 'onLoan' | 'returnReported' | 'returned';
@@ -10,6 +12,10 @@ export type Equipment = {
   pickupLocation: string;
   available: boolean;
   reserved?: boolean;
+  description?: string;
+  condition?: EquipmentCondition;
+  photos?: ListingPhoto[];
+  listingRevision?: number;
 };
 
 export type Loan = {
@@ -50,7 +56,6 @@ export const statusText: Record<Status, { title: string; detail: string }> = {
   returned: { title: 'Return confirmed', detail: 'The loan is closed.' },
 };
 
-type Listing = Pick<Equipment, 'name' | 'pickupLocation' | 'available'>;
 type Feedback = { text: string; error?: boolean };
 
 export type DemoState = {
@@ -191,18 +196,25 @@ export function demoReducer(state: DemoState, event: DemoEvent): DemoState {
 
     case 'saveListing': {
       if (route.page !== 'listing') return state;
-      const { name, pickupLocation, available } = event.listing;
+      const { name, pickupLocation, available, description, condition, photos } = event.listing;
       if (!name.trim() || !pickupLocation.trim()) {
-        return fail(state, 'Enter an equipment name and pickup location.');
+        return fail(state, 'Enter a listing title and pickup location.');
+      }
+      if ((description?.trim().length ?? 0) > maxListingDescriptionLength || (photos?.length ?? 0) > maxListingPhotos) {
+        return fail(state, 'Use a shorter description or remove an extra photo.');
       }
       const existing = state.equipment.find(item => item.id === route.itemId);
       if (route.itemId && !existing) return fail(state, 'This listing could not be found.');
       const item: Equipment = {
+        ...existing,
         id: existing?.id ?? `item-${state.nextId}`,
         lender: existing?.lender ?? 'Campus Lending Desk',
         name: name.trim(),
         pickupLocation: pickupLocation.trim(),
         available,
+        description: description?.trim() ?? existing?.description,
+        condition: condition ?? existing?.condition,
+        photos: photos?.flatMap(entry => entry.kind === 'saved' ? [entry.photo] : []) ?? existing?.photos,
       };
       return {
         ...state, route: { page: 'desk', role: 'lender' },

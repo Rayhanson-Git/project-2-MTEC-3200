@@ -28,6 +28,7 @@ a { color: inherit; }
 .pair p { margin-top: .8cqw; font-size: 2.35cqw; }
 .metric { display: block; font-weight: 700; font-size: 12cqw; line-height: .9; color: #184b3b; margin-bottom: 1cqw; }
 .diagram { display: block; width: auto; height: 34cqw; max-width: 100%; object-fit: contain; object-position: left center; }
+blockquote { margin: 0; max-width: 29ch; font-size: 4cqw; line-height: 1.18; font-weight: 600; color: #184b3b; }
 nav { display: flex; justify-content: center; align-items: center; gap: 12px; height: 62px; color: white; }
 button { background: #dcebdd; border: 0; border-radius: 6px; padding: 8px 12px; color: #142b25; font: inherit; min-height: 40px; cursor: pointer; }
 button:disabled { opacity: .55; cursor: default; }
@@ -48,20 +49,13 @@ output { min-width: 56px; text-align: center; }
     <div class="split">
       <div class="content">
         <h1>Handoff</h1>
-        <p>Borrow and lend campus equipment.</p>
+        <p>Students and campus lenders need a clearer way to coordinate equipment loans and see who has an item.</p>
         <small>Harvey Rayhanson Chowdhury<br>MTEC 3200 · December 15, 2026</small>
       </div>
       <img src="../../assets/campus-handoff.jpg" alt="Illustration of a camera being passed across a checkout counter">
     </div>
   </section>
   <section class="slide" aria-label="Problem and participant experience" hidden>
-    <div class="content">
-      <h2>A camera request meant a return trip</h2>
-      <p>A photography student needed a camera for an assignment. The professor was unavailable during her visit, so she returned the next day.</p>
-      <small>Participant P5 · Interview paraphrase</small>
-    </div>
-  </section>
-  <section class="slide" aria-label="Research and findings" hidden>
     <div class="content">
       <h2>Seven campus interviews</h2>
       <div class="pair">
@@ -70,20 +64,27 @@ output { min-width: 56px; text-align: center; }
       </div>
     </div>
   </section>
-  <section class="slide" aria-label="Design decision and live demo" hidden>
+  <section class="slide" aria-label="Participant experience" hidden>
+    <div class="content">
+      <h2>Officers lost track of loans</h2>
+      <blockquote>“Not every officer knows which officer lent what to the other members.”</blockquote>
+      <small>Participant P2 · Data Science Club treasurer · Interview notes</small>
+    </div>
+  </section>
+  <section class="slide" aria-label="Design decisions and demo" hidden>
     <div class="content">
       <h2>Approval and pickup are separate</h2>
       <div class="pair">
-        <section><h3>Why I changed it</h3><p>P5 wanted to request a camera before visiting. She also suggested a note for coordinating pickup.</p></section>
-        <section><h3>What to watch in the demo</h3><p>Request a camera, approve it with pickup details, record collection, then report and confirm the return.</p></section>
+        <section><h3>Request before visiting</h3><p>P5 had to return the next day for a camera. Borrowers can now ask ahead and see pickup instructions after approval.</p></section>
+        <section><h3>Know what’s available</h3><p>Instructor feedback led to searchable listings with photos, item details, and the lender’s name.</p></section>
       </div>
     </div>
   </section>
   <section class="slide" aria-label="Data flow" hidden>
     <div class="content">
-      <h2>How a request is saved</h2>
-      <img class="diagram" src="../system-diagram.png" alt="Handoff users enter data in Expo Go. Supabase authenticates users, checks data permissions, stores records in Postgres, and returns the result to the app.">
-      <small>The app sends the signed-in request, the database checks permission and saves it, then My activity reads the stored record.</small>
+      <h2>Where listings and loans are saved</h2>
+      <img class="diagram" src="../system-diagram.png" alt="Expo Go uses Supabase Auth for sign-in, the Data API for Postgres records, and a private Storage bucket for listing photos.">
+      <small>Postgres stores the loan and the listing’s photo paths. Supabase Storage holds the JPEGs.</small>
     </div>
   </section>
   <section class="slide" aria-label="Next steps" hidden>

@@ -33,9 +33,17 @@ The signup trigger in [account-signup.sql](supabase/account-signup.sql) inserts 
 | `id` | `uuid` | Yes, generated | Primary key. Replaces the sample text ID. |
 | `lender_id` | `uuid` | Yes | References the lender's `profiles.id`. The lender's display name supplies the sample `lender` label. |
 | `name` | `text` | Yes | Name from the equipment listing. |
+| `description` | `text` | No, defaults to empty | What is included and any limitations, up to 1,200 characters. |
+| `condition` | `text` | No, defaults to unspecified | Optional condition shown in the item detail. |
+| `photo_paths` | `text[]` | No, defaults to empty | Ordered private Storage paths. The first is the cover photo. |
+| `listing_revision` | `integer` | Yes, managed by the database | Rejects an edit when a newer saved revision exists. |
 | `pickup_location` | `text` | Yes | Default pickup location (`pickupLocation`). |
 | `available` | `boolean` | Yes | Whether the lender makes the item available for requests. An approved, collected, or return-reported loan also reserves the item. |
 | `created_at` | `timestamptz` | Yes, generated | Time the listing was created. |
+
+### Listing photos
+
+The app resizes selected photos and converts them to JPEG before upload. The private `handoff-listing-photos` bucket accepts JPEGs up to 2 MB. Lenders can upload to their own folder. Signed-in users with a Handoff profile can view photos attached to a catalog listing. Unattached photos are accessible only to their uploader. An edit removes replaced files only after the listing saves, and the storage policy protects files that are still attached.
 
 ## Requests and loans
 

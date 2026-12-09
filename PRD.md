@@ -32,7 +32,7 @@ What surprised me was that flexible loans often worked well. P3 returned a lapto
 
 ## Platform
 
-Expo and React Native, running on a phone in Expo Go. Borrowing involves advance requests, in-person handoffs, and follow-up while away from a desk. Expo can support the same flow across those settings. The prior design selects Supabase Auth and Database for accounts and shared records. [Platform decision](docs/platform-decision.md)
+Expo and React Native, running on a phone in Expo Go. Borrowing involves advance requests, in-person handoffs, and follow-up while away from a desk. Expo can support the same flow across those settings. Supabase Auth and Postgres handle accounts and shared records. Supabase Storage holds listing photos. [Platform decision](docs/design/platform-decision.md)
 
 ## Account setup
 
@@ -57,7 +57,7 @@ Borrowers sign up with an email and password. Lenders also enter the name shown 
 | Review request | Lender | Make a decision | Requested item, proposed return, decision or pickup note | Decide request | Loan details |
 | Loan details | Allowed roles | See status and the next eligible action | Current status, pickup or return instructions, notes | Take the next eligible action for the role and status | Updated loan details |
 | Lending desk | Lender or staff | Find a pending request or open handoff | Requests and handoffs, lender's equipment list where allowed | Open a record | Review request or Loan details |
-| Equipment listing | Lender | Manage availability | Name, pickup location, availability | Save equipment | Lending desk |
+| Equipment listing | Lender | Publish equipment and manage availability | Title, description, condition, up to four photos, pickup location, availability | Save equipment | Lending desk |
 
 [Wireframes](docs/wireframes.jpg)
 
@@ -65,7 +65,9 @@ Borrowers sign up with an email and password. Lenders also enter the name shown 
 
 **MVP** includes lender-managed listings, advance requests, decisions, pickup notes, separate collection recording, loan status, an optional in-use update, return reports, and receipt confirmation. A loan can use an agreed return date or a flexible arrangement. Shared records should be accessible only to the people involved.
 
-**Nice to have** includes photos, QR scanning, advanced search, and push notifications.
+**Marketplace revision** includes searchable listings with a lender name, availability filter, description, condition, and up to four photos.
+
+**Nice to have** includes QR scanning, advanced search, and push notifications.
 
 **Out of scope** includes full chat, payments, penalties, smart lockers, campus-wide imports, and app store release.
 
@@ -74,7 +76,7 @@ Borrowers sign up with an email and password. Lenders also enter the name shown 
 | Record | Fields |
 | --- | --- |
 | Account and role | Account ID, borrower or lender role, and any lender-authorized staff access |
-| Equipment | Name, lender, default pickup location, availability |
+| Equipment | Title, lender, description, condition, ordered photo paths, default pickup location, availability |
 | Request and loan | Equipment, borrower, current stage, return arrangement, decision, relevant timestamps |
 | Note | Parent request or loan, author, short text, time |
 

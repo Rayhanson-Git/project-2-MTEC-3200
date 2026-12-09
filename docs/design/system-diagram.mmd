@@ -1,14 +1,14 @@
 flowchart LR
-  U["Borrower, lender, or staff"]
-  E["Expo Go app"]
-  A["Supabase Auth"]
-  R["Supabase Data API"]
-  D["Postgres records"]
-  U -->|"Account details, requests, and actions"| E
-  E -->|"Email and password"| A
-  A -->|"Session token"| E
-  A -->|"Signup trigger creates profile"| D
-  E -->|"Token with reads or writes"| R
-  R <-->|"Row policies and loan transition function"| D
-  R -->|"Saved records or errors"| E
-  E -->|"Availability, decisions, and loan status"| U
+  E["Handoff in Expo Go"]
+  subgraph S["Supabase"]
+    A["Auth"]
+    R["Data API"]
+    D["Postgres"]
+    P["Private photo bucket"]
+    R <-->|"Row policies and loan function"| D
+    A -.->|"Signup creates profile"| D
+  end
+  E <-->|"Credentials and session"| A
+  E <-->|"Catalog, loan actions, and photo paths"| R
+  E <-->|"JPEG uploads and authorized reads"| P
+  P -.->|"Photo access checks listing paths"| D

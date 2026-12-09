@@ -5,8 +5,9 @@ Request campus equipment, coordinate pickup, and keep loan status clear.
 **MTEC3200 Project 2 · Solo project by Harvey Rayhanson Chowdhury**
 
 **Platform:** Expo / React Native, with Supabase for shared storage and authentication.  
-**Stage:** Class 14 testing and redesign. The Expo app has borrower and lender signup, role-based navigation, and a dark checkout-desk theme.  
-**Demo and review:** [Run in Expo Go](#run-locally) · [Class 12 screen recording](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4) · [Class 14 closeout](docs/design/class-14-closeout.md) · [Participant notes](docs/prototype-test.md) · [Final slides](docs/presentation/handoff.html).
+**Stage:** Class 14 testing and marketplace revision. Lenders can publish listings with photos and borrowers can search equipment and request pickup.
+
+**Demo and review:** [Run in Expo Go](#run-locally) · [Class 12 screen recording](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4) · [Participant notes](docs/prototype-test.md) · [Final slides](docs/presentation/handoff.html) · [Reflection](docs/reflection.md).
 
 Handoff is the selected product name. Earlier research and sketches use **Campus Equipment Lending**, and the first design commit used the working title **CampusLend**.
 
@@ -24,12 +25,12 @@ Handoff/
 │   │   ├── interviews/   Interview notes for P1–P7
 │   │   ├── synthesis/    Affinity wall, journey map, and research synthesis
 │   │   └── comparison/   Product comparison and existing system diagram
-│   ├── design/            Early concepts and design source files
+│   ├── design/            Early concepts, platform decision, and diagram source
 │   ├── testing/           Prototype feedback, screenshots, and Expo Go recording
 │   ├── presentation/      Final demo slides
 │   ├── process/           Prompting log
 │   ├── storyboard.png, storyboard-feedback.md
-│   ├── mvp.md, platform-decision.md, system-diagram.png
+│   ├── mvp.md, reflection.md, system-diagram.png
 │   └── wireframes.jpg, code-trace.md
 ├── README.md              Project overview and course materials
 ├── app.json, package.json, tsconfig.json
@@ -45,11 +46,15 @@ Use [Project documents](#project-documents) for direct links to the course mater
 
 Use Node.js 22.13 or newer. Run `npm install`. Put your Supabase project URL and publishable key in `.env.local` at the repository root, then run `npm start` and open the project in the matching version of Expo Go. The Expo variables are `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Keep database credentials and demo passwords out of the repository. Use `npm run typecheck` to check the source.
 
+For a phone on another network, start Expo with `npm start -- --tunnel` and use the Expo Go URL or QR code shown in the terminal. That link is available while the development server is running.
+
 For a new project, apply [the schema](supabase/schema.sql) once in the Supabase SQL Editor. Create four fictional demo users in Supabase Authentication, replace the four demo Auth UUIDs in [the seed script](supabase/seed.sql), then run it once. The [database schema](DATABASE-SCHEMA.md) describes the roles, stored records, and restart check.
+
+Apply [the marketplace migration](supabase/marketplace-listings.sql) after the base schema. It adds listing descriptions, condition, and private photo storage. Existing listings keep their title and pickup location and work without photos.
 
 To enable self-service signup, apply [the account signup migration](supabase/account-signup.sql) to the project. In Supabase Auth, enable email signup and turn off **Confirm email** for immediate access. In Expo Go, tap **Create an account** and select **Borrow equipment** or **Lend equipment**. Enter an email and password. Lenders also enter the name shown on their listings. Staff access is assigned separately.
 
-Sign in with the borrower demo account. From **Home**, tap **Borrow equipment**, **View camera**, and **Send request**. See the request in **My activity**. Sign out and sign in with the Photography Lab lender account to review the request from **Open lending desk**. The borrower can reopen the approval to see the pickup location. A lender or authorized staff member records collection. After the borrower reports a return, staff can use **Confirm receipt**. Use **Add equipment** or a listing’s **Edit** action from the lender’s desk to manage listings. **Refresh records** loads changes made through other accounts.
+Sign in with the borrower demo account. From **Home**, tap **Browse equipment**, open a listing, and choose **Request to borrow**. Add an optional note or return arrangement and tap **Send request**. See the request in **My activity**. Sign out and sign in with the Photography Lab lender account to review the request from **Open lending desk**. The borrower can reopen the approval to see the pickup location. A lender or authorized staff member records collection. After the borrower reports a return, staff can use **Confirm receipt**. Use **Add equipment** from the lending desk to publish a title, pickup location, and up to four equipment photos. Add a description and condition if helpful. New listings show the signed-in lender’s name. Tap an existing listing to edit it. **Refresh records** loads changes made through other accounts.
 
 [Product requirements](PRD.md) · [Project instructions](AGENTS.md) · [Build progress](PROGRESS.md)
 
@@ -106,9 +111,9 @@ Feedback from P5 and P4 led to clearer pickup arrangements, staff-assisted hando
 
 ![Handoff system diagram](docs/system-diagram.png)
 
-The Expo app submits signed-in actions to Supabase. Database policies limit who can read each loan, and the database checks roles and allowed status changes before saving. The app reads saved results from Supabase.
+The Expo app submits signed-in actions to Supabase. Database policies limit who can read each loan, and the database checks roles and allowed status changes before saving. Listing fields and ordered photo paths live in Postgres. The JPEG files live in a private Supabase Storage bucket. The app reads those photos using the signed-in account’s permissions.
 
-[System diagram source](docs/design/system-diagram.mmd) · [Platform decision](docs/platform-decision.md)
+[System diagram source](docs/design/system-diagram.mmd) · [Platform decision](docs/design/platform-decision.md)
 
 This diagram shows the running app. The [Snipe-IT analysis](docs/research/comparison/comparative-analysis.md) is a separate study of an existing product.
 
@@ -137,7 +142,7 @@ The journey map follows P5's delayed request. It is separate from her successful
 | Comparison | [Discord, Cheqroom, and Snipe-IT](docs/research/comparison/comparative-analysis.md), [existing-product diagram](docs/research/comparison/existing-product-system-diagram.png) |
 | Ideation | [Eight-idea sheet](docs/design/crazy-8s.png), [concept selection](docs/design/ideation.md) |
 | Design | [Storyboard](docs/storyboard.png), [feedback and revisions](docs/storyboard-feedback.md), [MVP](docs/mvp.md) |
-| Platform and architecture | [Platform decision](docs/platform-decision.md), [proposed-product diagram](docs/system-diagram.png) |
+| Platform and architecture | [Platform decision](docs/design/platform-decision.md), [system diagram](docs/system-diagram.png) |
 | Class 11 | [Wireframes](docs/wireframes.jpg), [design notes](docs/testing/wireframe-notes.md), [walkthrough task](docs/testing/prototype-test.md) |
 | Class 12 | [Code trace](docs/code-trace.md), [Expo Go walkthrough](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4), [build and verification](PROGRESS.md#december-7-2026--class-12) |
 | Process | [Prompting log](docs/process/prompting-log.md) |
