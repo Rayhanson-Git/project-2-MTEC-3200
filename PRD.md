@@ -38,10 +38,12 @@ Expo and React Native, running on a phone in Expo Go. Borrowing involves advance
 
 Borrowers sign up with an email and password. Lenders also enter the name shown on their equipment listings. Lenders can manage their own equipment and requests. Staff access is assigned separately.
 
+The sign-in screen puts account creation above the sign-in fields. In the Account tab, signed-in users can edit their name, photo, campus affiliation, bio, and private contact details. Lender listings show their profile identity to signed-in Handoff members.
+
 ## Core flow
 
-1. A student selects a camera, adds an optional note or expected return arrangement, and submits a request.
-2. The lender approves with pickup instructions or declines with a decision note.
+1. A student selects a camera, chooses a proposed return date and time, and submits a request.
+2. The lender approves with a pickup location, date, time, and optional directions, or declines with an optional decision note.
 3. The borrower checks where to go. The lender or authorized staff records collection after handing over the camera.
 4. The borrower reports having returned the camera and may add a location note.
 5. The lender or authorized staff confirms physical receipt, which closes the loan.
@@ -51,21 +53,22 @@ Borrowers sign up with an email and password. Lenders also enter the name shown 
 | Screen | Role | Purpose | Visible elements | Main action | Leads to |
 | --- | --- | --- | --- | --- | --- |
 | Home | All | Enter the phone prototype | Handoff, short purpose, role choices | Borrow equipment | Equipment or Lending desk |
-| Equipment | Borrower | Find an item | Equipment list, lab, availability, My activity | View item | Item and request |
-| Item and request | Borrower | Request the item | Item, lender, availability, optional return arrangement and note | Send request | My activity |
+| Equipment | Borrower | Find an item | Grid and list views, photos, lender, department, pickup location, database search, category and availability filters | View item | Item and request |
+| Item and request | Borrower | Request the item | Item, lender, availability, return date and time | Send request | My activity |
 | My activity | Borrower | Check decisions and active loans | Own equipment requests and current status | View request | Loan details |
 | Review request | Lender | Make a decision | Requested item, proposed return, decision or pickup note | Decide request | Loan details |
 | Loan details | Allowed roles | See status and the next eligible action | Current status, pickup or return instructions, notes | Take the next eligible action for the role and status | Updated loan details |
 | Lending desk | Lender or staff | Find a pending request or open handoff | Requests and handoffs, lender's equipment list where allowed | Open a record | Review request or Loan details |
-| Equipment listing | Lender | Publish equipment and manage availability | Title, description, condition, up to four photos, pickup location, availability | Save equipment | Lending desk |
+| Equipment listing | Lender | Publish equipment and manage availability | Title, description, up to four photos, department, category, pickup location, availability | Save equipment | Lending desk |
+| Account | All signed-in roles | Manage profile and sign out | Photo, name, campus affiliation, bio, private contact details, and role | Edit profile | Profile editor or sign-in screen |
 
 [Wireframes](docs/wireframes.jpg)
 
 ## Features
 
-**MVP** includes lender-managed listings, advance requests, decisions, pickup notes, separate collection recording, loan status, an optional in-use update, return reports, and receipt confirmation. A loan can use an agreed return date or a flexible arrangement. Shared records should be accessible only to the people involved.
+**MVP** includes lender-managed listings, advance requests, decisions, pickup notes, separate collection recording, loan status, an optional in-use update, return reports, and receipt confirmation. New requests include a proposed return date and time. Legacy requests still show their existing return arrangement. Shared records should be accessible only to the people involved.
 
-**Marketplace revision** includes searchable listings with a lender name, availability filter, description, condition, and up to four photos.
+**Marketplace revision** includes searchable listings with a lender name, database search, grid and list views, an availability filter, description, and up to four photos.
 
 **Nice to have** includes QR scanning, advanced search, and push notifications.
 
@@ -76,7 +79,7 @@ Borrowers sign up with an email and password. Lenders also enter the name shown 
 | Record | Fields |
 | --- | --- |
 | Account and role | Account ID, borrower or lender role, and any lender-authorized staff access |
-| Equipment | Title, lender, description, condition, ordered photo paths, default pickup location, availability |
+| Equipment | Title, lender, department, category, description, ordered photo paths, default pickup location, availability |
 | Request and loan | Equipment, borrower, current stage, return arrangement, decision, relevant timestamps |
 | Note | Parent request or loan, author, short text, time |
 

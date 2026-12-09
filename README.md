@@ -7,7 +7,7 @@ Request campus equipment, coordinate pickup, and keep loan status clear.
 **Platform:** Expo / React Native, with Supabase for shared storage and authentication.  
 **Stage:** Class 14 testing and marketplace revision. Lenders can publish listings with photos and borrowers can search equipment and request pickup.
 
-**Demo and review:** [Run in Expo Go](#run-locally) · [Class 12 screen recording](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4) · [Participant notes](docs/prototype-test.md) · [Final slides](docs/presentation/handoff.html) · [Reflection](docs/reflection.md).
+**Demo and review:** [Open in Expo Go on the demo Wi-Fi](exp://192.168.0.204:8081) · [Run on another network](#run-locally) · [Class 12 screen recording](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4) · [Participant notes](docs/prototype-test.md) · [Final slides](docs/presentation/handoff.html) · [Reflection](docs/reflection.md) · [Rubric and change inventory](docs/design/submission-review.md).
 
 Handoff is the selected product name. Earlier research and sketches use **Campus Equipment Lending**, and the first design commit used the working title **CampusLend**.
 
@@ -52,9 +52,15 @@ For a new project, apply [the schema](supabase/schema.sql) once in the Supabase 
 
 Apply [the marketplace migration](supabase/marketplace-listings.sql) after the base schema. It adds listing descriptions, condition, and private photo storage. Existing listings keep their title and pickup location and work without photos.
 
+Apply [the catalog metadata migration](supabase/catalog-metadata.sql) after the marketplace migration to save departments and equipment categories. Existing listings can omit both fields. Then apply [the member profile migration](supabase/member-profiles.sql) for profile editing, private contacts, and avatar storage.
+
 To enable self-service signup, apply [the account signup migration](supabase/account-signup.sql) to the project. In Supabase Auth, enable email signup and turn off **Confirm email** for immediate access. In Expo Go, tap **Create an account** and select **Borrow equipment** or **Lend equipment**. Enter an email and password. Lenders also enter the name shown on their listings. Staff access is assigned separately.
 
-Sign in with the borrower demo account. From **Home**, tap **Browse equipment**, open a listing, and choose **Request to borrow**. Add an optional note or return arrangement and tap **Send request**. See the request in **My activity**. Sign out and sign in with the Photography Lab lender account to review the request from **Open lending desk**. The borrower can reopen the approval to see the pickup location. A lender or authorized staff member records collection. After the borrower reports a return, staff can use **Confirm receipt**. Use **Add equipment** from the lending desk to publish a title, pickup location, and up to four equipment photos. Add a description and condition if helpful. New listings show the signed-in lender’s name. Tap an existing listing to edit it. **Refresh records** loads changes made through other accounts.
+1. Sign in as a borrower. Open a photo listing from Home, or use **Search campus equipment** and switch between grid and list.
+2. Tap **Request to borrow**, choose a future return date and time, and send the request. Open **My activity** to see the pending loan.
+3. As the listing’s lender, open the lending desk. Approve with a location, pickup appointment, and optional directions, or decline. Refresh the borrower’s records to read the decision.
+4. At pickup, the lender or authorized staff records collection. The borrower reports the return. The lender or authorized staff confirms receipt.
+5. Lenders can add and edit equipment with a title, description, department, category, pickup location, and up to four photos. The first photo appears in the catalog and inventory. Members can edit their profile from **Account**. Contact email and phone are private.
 
 [Product requirements](PRD.md) · [Project instructions](AGENTS.md) · [Build progress](PROGRESS.md)
 
@@ -93,7 +99,7 @@ flowchart TD
     F -->|"Lender or authorized staff checks receipt"| G["Return confirmed and loan closed"]
 ```
 
-Approval and collection are separate. A reported return remains pending until receipt is confirmed. Return timing can be a specific agreement or a flexible arrangement. The app does not introduce universal penalties or lending deadlines.
+Approval and collection are separate. A reported return remains pending until receipt is confirmed. The borrower proposes a return time for each new request. The lender schedules pickup before that time. The app does not introduce universal penalties or lending deadlines.
 
 The MVP covers equipment listings, requests, decisions, short notes, collection records, return reporting, and shared loan status. [Full MVP scope](docs/mvp.md)
 

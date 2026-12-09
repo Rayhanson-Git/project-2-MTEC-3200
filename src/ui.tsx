@@ -1,20 +1,22 @@
 import type { ReactNode } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
 import { Icon, type IconName } from './icons';
 import { usePressMotion } from './motion';
 
 export const colors = {
-  background: '#0B1713',
-  surface: '#13261F',
-  raised: '#1A3027',
-  line: '#345043',
-  text: '#F5F7EE',
-  muted: '#B2C6B8',
-  accent: '#F4C477',
-  accentPressed: '#E1AD57',
-  onAccent: '#241C0E',
-  mint: '#BDE7CB',
-  danger: '#FFD0C5',
+  background: '#09131B',
+  surface: '#10262F',
+  raised: '#163B43',
+  line: '#355761',
+  text: '#F8EFE1',
+  muted: '#B8D0D2',
+  accent: '#F2DFC3',
+  accentPressed: '#DFC5A3',
+  onAccent: '#172429',
+  mint: '#A9E4D9',
+  danger: '#FFD3D5',
+  media: '#204651',
+  mediaAlt: '#283950',
 };
 
 export function Heading({ title, detail }: { title: string; detail?: string }) {
@@ -104,19 +106,20 @@ export function StatusTag({ label, tone = 'neutral' }: { label: string; tone?: T
   );
 }
 
-export function RecordRow({ title, detail, badge, tone, icon, action, run }: {
+export function RecordRow({ title, detail, badge, tone, icon, thumbnail, action, run }: {
   title: string;
   detail?: string;
   badge?: string;
   tone?: Tone;
   icon: IconName;
+  thumbnail?: ReactNode;
   action: string;
   run: () => void;
 }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={[action, title, detail, badge].filter(Boolean).join(', ')}
       onPress={run} style={({ pressed }) => [styles.record, pressed && styles.secondaryPressed]}>
-      <View style={styles.recordIcon}><Icon name={icon} color={colors.accent} size={24} /></View>
+      {thumbnail ?? <View style={styles.recordIcon}><Icon name={icon} color={colors.accent} size={24} /></View>}
       <View style={styles.rowCopy}>
         <Text style={styles.section}>{title}</Text>
         {detail && <Text style={styles.caption}>{detail}</Text>}
@@ -139,20 +142,23 @@ export function EmptyState({ title, detail }: { title: string; detail: string })
   );
 }
 
-export function Field({ label, value, change, hint, multiline = false, maxLength = 240 }: {
+export function Field({ label, value, change, hint, multiline = false, maxLength = 240, keyboardType }: {
   label: string;
   value: string;
   change: (next: string) => void;
   hint?: string;
   multiline?: boolean;
   maxLength?: number;
+  keyboardType?: KeyboardTypeOptions;
 }) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <TextInput accessibilityLabel={label} placeholder={hint} placeholderTextColor={colors.muted}
         style={[styles.input, multiline && styles.multiline]} value={value} onChangeText={change}
-        multiline={multiline} maxLength={maxLength} />
+        multiline={multiline} maxLength={maxLength} keyboardType={keyboardType}
+        autoCapitalize={keyboardType === 'email-address' ? 'none' : undefined}
+        autoCorrect={keyboardType === 'email-address' ? false : undefined} />
     </View>
   );
 }
@@ -162,16 +168,18 @@ export const styles = StyleSheet.create({
   scroll: { flex: 1 },
   page: { width: '100%', maxWidth: 590, alignSelf: 'center', minWidth: 0, paddingHorizontal: 18, paddingTop: 13, paddingBottom: 28, gap: 16 },
   heading: { gap: 6, paddingVertical: 2 },
-  title: { color: colors.text, fontSize: 33, fontWeight: '800', letterSpacing: -1.2 },
+  title: { color: colors.text, fontSize: 32, letterSpacing: -0.9,
+    ...Platform.select({ ios: { fontFamily: 'AvenirNext-DemiBold' }, android: { fontFamily: 'sans-serif-condensed', fontWeight: '700' },
+      default: { fontWeight: '800' } }) },
   section: { color: colors.text, fontSize: 17, fontWeight: '700', flexShrink: 1 },
   sectionHeading: { color: colors.text, fontSize: 21, fontWeight: '800', letterSpacing: -0.35, marginTop: 7 },
   label: { color: colors.text, fontSize: 15, fontWeight: '700' },
   body: { color: colors.muted, fontSize: 15, lineHeight: 22, flexShrink: 1 },
   caption: { color: colors.muted, fontSize: 13, lineHeight: 19, flexShrink: 1 },
   status: { color: colors.accent, fontSize: 16, fontWeight: '800' },
-  statusTag: { maxWidth: '100%', alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#233B30', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
-  positiveTag: { backgroundColor: '#244638' },
-  waitingTag: { backgroundColor: '#3B2E1A' },
+  statusTag: { maxWidth: '100%', alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#21333E', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
+  positiveTag: { backgroundColor: '#1F4548' },
+  waitingTag: { backgroundColor: '#44352D' },
   tagDot: { width: 6, height: 6, borderRadius: 3 },
   tagLabel: { flexShrink: 1, fontSize: 12, lineHeight: 17, fontWeight: '700' },
   card: { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 17, padding: 15, gap: 12 },
@@ -187,11 +195,11 @@ export const styles = StyleSheet.create({
   buttonPressed: { backgroundColor: colors.accentPressed },
   buttonLabel: { color: colors.onAccent, fontSize: 15, fontWeight: '800', textAlign: 'center', flexShrink: 1 },
   secondary: { backgroundColor: colors.raised, borderColor: colors.line, borderWidth: 1 },
-  secondaryPressed: { backgroundColor: '#263E32' },
+  secondaryPressed: { backgroundColor: '#28515B' },
   secondaryLabel: { color: colors.mint },
   dim: { opacity: 0.6 },
   field: { gap: 7, minWidth: 0 },
-  input: { color: colors.text, backgroundColor: colors.background, borderWidth: 1, borderColor: '#557262', borderRadius: 9, minHeight: 49, padding: 11, fontSize: 16 },
+  input: { color: colors.text, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line, borderRadius: 9, minHeight: 49, padding: 11, fontSize: 16 },
   multiline: { minHeight: 84, textAlignVertical: 'top', paddingTop: Platform.OS === 'ios' ? 12 : 11 },
   loading: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 8, flexShrink: 1 },
   toolbar: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
@@ -208,7 +216,7 @@ export const styles = StyleSheet.create({
   radioDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.accent },
   checkRow: { flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 44 },
   feedback: { color: colors.mint, fontSize: 15, fontWeight: '700', lineHeight: 21 },
-  banner: { backgroundColor: '#1A392C', padding: 12, borderRadius: 9 },
-  errorBanner: { backgroundColor: '#482721', color: colors.danger },
+  banner: { backgroundColor: colors.raised, padding: 12, borderRadius: 9 },
+  errorBanner: { backgroundColor: '#4B2934', color: colors.danger },
   notice: { color: colors.danger },
 });

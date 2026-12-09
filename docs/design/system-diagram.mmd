@@ -4,11 +4,11 @@ flowchart LR
     A["Auth"]
     R["Data API"]
     D["Postgres"]
-    P["Private photo bucket"]
+    P["Private listing and avatar buckets"]
     R <-->|"Row policies and loan function"| D
     A -.->|"Signup creates profile"| D
   end
   E <-->|"Credentials and session"| A
-  E <-->|"Catalog, loan actions, and photo paths"| R
+  E <-->|"Catalog, loan actions, profiles and private contacts"| R
   E <-->|"JPEG uploads and authorized reads"| P
-  P -.->|"Photo access checks listing paths"| D
+  P -.->|"Storage policies check access"| D

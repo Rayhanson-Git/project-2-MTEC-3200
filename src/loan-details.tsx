@@ -1,3 +1,4 @@
+import { formatSchedule } from './loan-schedule';
 import { useState, type Dispatch } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { allowedLoanActions, statusText, type DemoEvent, type Equipment, type Loan, type Role, type Status } from './demo';
@@ -53,8 +54,9 @@ export function LoanDetails({ item, loan, role, dispatch }: {
             <Text style={styles.body}>{loan.pickupLocation}</Text>
           </>
         )}
+        {loan.pickupAt && <Text style={styles.body}>Pickup time: {formatSchedule(loan.pickupAt)}</Text>}
         {loan.decisionNote && <Text style={styles.body}>{loan.decisionNote}</Text>}
-        {loan.expectedReturn && <Text style={styles.body}>Expected return: {loan.expectedReturn}</Text>}
+        {loan.expectedReturn && <Text style={styles.body}>Expected return: {formatSchedule(loan.expectedReturn)}</Text>}
         {loan.usageNote && <Text style={styles.body}>Borrower update: {loan.usageNote}</Text>}
         {loan.returnNote && <Text style={styles.body}>Return note: {loan.returnNote}</Text>}
       </Card>

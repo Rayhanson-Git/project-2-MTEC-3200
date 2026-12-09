@@ -1,4 +1,7 @@
-import { maxListingDescriptionLength, maxListingPhotos, type EquipmentCondition, type Listing, type ListingPhoto } from './listing-data';
+import type { MemberIdentity } from './member-profile';
+import { timestamp, type PickupSchedule } from './loan-schedule';
+import { maxListingDepartmentLength, maxListingDescriptionLength, maxListingPhotos,
+  type CatalogFilters, type EquipmentCategory, type Listing, type ListingPhoto } from './listing-data';
 
 export type Role = 'borrower' | 'lender' | 'staff';
 type DeskRole = Exclude<Role, 'borrower'>;
@@ -9,11 +12,13 @@ export type Equipment = {
   name: string;
   lender: string;
   lenderId?: string;
+  lenderProfile?: MemberIdentity;
+  department?: string;
+  category?: EquipmentCategory;
   pickupLocation: string;
   available: boolean;
   reserved?: boolean;
   description?: string;
-  condition?: EquipmentCondition;
   photos?: ListingPhoto[];
   listingRevision?: number;
 };
@@ -26,13 +31,17 @@ export type Loan = {
   requestNote?: string;
   decisionNote?: string;
   pickupLocation?: string;
+  pickupAt?: string;
   usageNote?: string;
   returnNote?: string;
 };
 
+type CatalogRoute = { page: 'equipment'; filters?: CatalogFilters; focusSearch?: boolean };
+
 export type Route =
-  | { page: 'home' | 'equipment' | 'activity' }
-  | { page: 'request'; itemId: string }
+  | { page: 'home' | 'activity' | 'account' }
+  | CatalogRoute
+  | { page: 'request'; itemId: string; fromHome?: boolean; filters?: CatalogFilters }
   | { page: 'desk'; role: DeskRole }
   | { page: 'review'; loanId: string }
   | { page: 'loan'; loanId: string; role: Role }
@@ -49,7 +58,7 @@ const loanActions = {
 
 export const statusText: Record<Status, { title: string; detail: string }> = {
   pending: { title: 'Waiting for approval', detail: 'The lender is reviewing your request.' },
-  approved: { title: 'Approved', detail: 'Ready for pickup.' },
+  approved: { title: 'Approved', detail: 'Check your pickup time and location.' },
   declined: { title: 'Declined', detail: 'The lender declined this request.' },
   onLoan: { title: 'On loan', detail: 'The equipment has been collected.' },
   returnReported: { title: 'Return reported', detail: 'Waiting for the lending desk to confirm receipt.' },
@@ -69,19 +78,21 @@ export type DemoState = {
 export type DemoEvent =
   | { type: 'navigate'; route: Route }
   | { type: 'request'; expectedReturn: string; requestNote: string }
-  | { type: 'decide'; decision: 'approved' | 'declined'; note: string }
+  | { type: 'decide'; decision: 'approved'; pickup: PickupSchedule }
+  | { type: 'decide'; decision: 'declined'; note: string }
   | { type: 'updateLoan'; action: LoanAction; note: string }
   | { type: 'saveListing'; listing: Listing };
 
-type BackRoute = Extract<Route, { page: 'desk' }> | { page: 'home' | 'equipment' | 'activity' };
+type BackRoute = Extract<Route, { page: 'desk' }> | CatalogRoute | { page: 'home' | 'activity' };
 
 export function backRoute(route: Route): BackRoute | undefined {
   switch (route.page) {
     case 'home': return undefined;
     case 'equipment':
+    case 'account':
     case 'desk': return { page: 'home' };
-    case 'activity':
-    case 'request': return { page: 'equipment' };
+    case 'activity': return { page: 'equipment' };
+    case 'request': return route.fromHome ? { page: 'home' } : { page: 'equipment', filters: route.filters };
     case 'review':
     case 'listing': return { page: 'desk', role: 'lender' };
     case 'loan': return route.role === 'borrower'
@@ -146,6 +157,7 @@ export function demoReducer(state: DemoState, event: DemoEvent): DemoState {
       if (!item) return fail(state, 'This equipment record could not be found.');
       const issue = borrowerRequestIssue(item, state.loans);
       if (issue) return fail(state, issue);
+      if ((timestamp(event.expectedReturn) ?? 0) <= Date.now()) return fail(state, 'Choose a future return date and time.');
       const loan: Loan = {
         id: `demo-${state.nextId}`,
         equipmentId: item.id,
@@ -167,14 +179,22 @@ export function demoReducer(state: DemoState, event: DemoEvent): DemoState {
       if (!loan || !item || loan.status !== 'pending') {
         return fail(state, 'This request is no longer waiting for a decision.');
       }
-      if (event.decision === 'approved' && equipmentAvailability(item, state.loans) !== 'Available') {
-        return fail(state, 'This item is unavailable for approval. You can decline with a note.');
+      if (event.decision === 'approved') {
+        if (equipmentAvailability(item, state.loans) !== 'Available') {
+          return fail(state, 'This item is unavailable for approval. You can decline with a note.');
+        }
+        const start = timestamp(event.pickup.at) ?? 0;
+        const end = timestamp(loan.expectedReturn);
+        if (!event.pickup.location.trim() || start <= Date.now() || (end !== undefined && start >= end)) {
+          return fail(state, 'Choose a pickup location and a future time before the proposed return.');
+        }
       }
       return updateLoan(state, {
         ...loan,
         status: event.decision,
-        decisionNote: event.note.trim(),
-        pickupLocation: event.decision === 'approved' ? item.pickupLocation : undefined,
+        decisionNote: event.decision === 'approved' ? event.pickup.instructions : event.note.trim(),
+        pickupLocation: event.decision === 'approved' ? event.pickup.location : undefined,
+        pickupAt: event.decision === 'approved' ? event.pickup.at : undefined,
       }, { page: 'loan', loanId: loan.id, role: 'lender' },
       event.decision === 'approved' ? 'Request approved' : 'Request declined');
     }
@@ -196,12 +216,15 @@ export function demoReducer(state: DemoState, event: DemoEvent): DemoState {
 
     case 'saveListing': {
       if (route.page !== 'listing') return state;
-      const { name, pickupLocation, available, description, condition, photos } = event.listing;
+      const { name, pickupLocation, available, description, department, category, photos } = event.listing;
       if (!name.trim() || !pickupLocation.trim()) {
         return fail(state, 'Enter a listing title and pickup location.');
       }
       if ((description?.trim().length ?? 0) > maxListingDescriptionLength || (photos?.length ?? 0) > maxListingPhotos) {
         return fail(state, 'Use a shorter description or remove an extra photo.');
+      }
+      if ((department?.trim().length ?? 0) > maxListingDepartmentLength) {
+        return fail(state, 'Shorten the department, lab, or club name.');
       }
       const existing = state.equipment.find(item => item.id === route.itemId);
       if (route.itemId && !existing) return fail(state, 'This listing could not be found.');
@@ -213,7 +236,8 @@ export function demoReducer(state: DemoState, event: DemoEvent): DemoState {
         pickupLocation: pickupLocation.trim(),
         available,
         description: description?.trim() ?? existing?.description,
-        condition: condition ?? existing?.condition,
+        department: department?.trim() ?? existing?.department,
+        category: category === undefined ? existing?.category : category ?? undefined,
         photos: photos?.flatMap(entry => entry.kind === 'saved' ? [entry.photo] : []) ?? existing?.photos,
       };
       return {

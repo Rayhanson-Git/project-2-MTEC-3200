@@ -4,6 +4,9 @@ This schema supports the Handoff Expo app. Borrowers, lenders, and authorized st
 
 ## Accounts and staff access
 
+Profiles store the display name, campus affiliation, bio, and a private Storage avatar path. Signed-in Handoff members can read lender profiles in the catalog. The `profile_contacts` table stores the contact email and phone and allows only the account owner to access them. The email used to sign in is separate. `save_member_profile` saves profile and contact edits together and checks the prior profile revision. The private `handoff-avatars` bucket accepts JPEGs up to 512 KB and protects the current avatar from removal until a replacement has been saved.
+
+
 The signup trigger in [account-signup.sql](supabase/account-signup.sql) inserts the requested borrower or lender profile when Supabase Auth creates an email account. A lender supplies a listing name. Signup cannot assign staff access. Existing profile roles and display names are preserved.
 
 ### `profiles`
@@ -33,8 +36,10 @@ The signup trigger in [account-signup.sql](supabase/account-signup.sql) inserts 
 | `id` | `uuid` | Yes, generated | Primary key. Replaces the sample text ID. |
 | `lender_id` | `uuid` | Yes | References the lender's `profiles.id`. The lender's display name supplies the sample `lender` label. |
 | `name` | `text` | Yes | Name from the equipment listing. |
+| `department` | `text` | No, defaults to empty | Department, lab, or club associated with the listing, up to 80 characters. |
+| `category` | `text` | No | Optional equipment category used by the catalog filter. |
 | `description` | `text` | No, defaults to empty | What is included and any limitations, up to 1,200 characters. |
-| `condition` | `text` | No, defaults to unspecified | Optional condition shown in the item detail. |
+| `condition` | `text` | No, defaults to unspecified | Legacy field retained for existing records. New listings use the database default. |
 | `photo_paths` | `text[]` | No, defaults to empty | Ordered private Storage paths. The first is the cover photo. |
 | `listing_revision` | `integer` | Yes, managed by the database | Rejects an edit when a newer saved revision exists. |
 | `pickup_location` | `text` | Yes | Default pickup location (`pickupLocation`). |
@@ -42,6 +47,8 @@ The signup trigger in [account-signup.sql](supabase/account-signup.sql) inserts 
 | `created_at` | `timestamptz` | Yes, generated | Time the listing was created. |
 
 ### Listing photos
+
+Browse searches the existing catalog view by equipment title, lender, department, pickup location, description, and category.
 
 The app resizes selected photos and converts them to JPEG before upload. The private `handoff-listing-photos` bucket accepts JPEGs up to 2 MB. Lenders can upload to their own folder. Signed-in users with a Handoff profile can view photos attached to a catalog listing. Unattached photos are accessible only to their uploader. An edit removes replaced files only after the listing saves, and the storage policy protects files that are still attached.
 
@@ -139,3 +146,5 @@ The live Supabase setup is in [schema.sql](supabase/schema.sql), with optional f
 In Expo Go, sign in as the demo borrower and request the camera. Close and reopen the app and check that the request is still in **My activity**. Sign in as the Photography Lab lender and open the same request from the **Lending desk**. In Supabase Table Editor, find the matching `loans` row. Repeat the restart check after a lender status change. Verify that an unrelated account cannot see or change the request.
 
 [Project data requirements](PRD.md#data) · [Class 13 lecture and assignment](https://app.notion.com/p/f1c3d2939d2f8224909e81ac606a1456)
+
+New return proposals use ISO timestamps in the existing `expected_return` field. Approval notes store a structured pickup location, timestamp, and optional directions so older approval notes remain readable and the existing loan transaction can save the schedule with the approval. The listing’s default pickup location stays on the equipment record.

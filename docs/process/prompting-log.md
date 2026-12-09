@@ -84,3 +84,7 @@ Harvey shared a classmate's paraphrased walkthrough. The classmate described the
 **Changes:** The reviews were documented separately. The listing flow gained photos and more item details. The diagram, slides, and reflection were updated to explain the design and how the data is stored.
 
 **Checks:** The latest build opened in Expo Go on an iPhone. The new screen recording is pending.
+
+## December 9, 2026 — Final review
+
+Harvey requested a check against the entire Project 2 brief, real lending practices and prior design choices. The review connected available items directly to borrower Home, clarified appointment wording, restored missing course evidence and reconciled the slides, diagram and README with the current flow. A fresh physical-device recording and outsider walkthrough remain open.

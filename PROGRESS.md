@@ -71,3 +71,27 @@
 - Ran the current build in Expo Go on a physical iPhone. Verified borrower and lender signup, the equipment catalog, the lender listing fields, and selecting an image through the native picker. The selected image appeared as the draft cover.
 - Verified the hosted flow separately using fictional borrower, lender, and staff accounts. Published a listing with a test JPEG, read it back as a borrower, and completed request, approval, pickup, return report, and receipt confirmation. A fresh borrower session retrieved the returned loan and its notes. The fixture listing was marked unavailable and its uploaded image was removed.
 - Re-ran TypeScript and exported the iOS and Android bundles successfully. A new phone recording and a shareable Expo tunnel link remain open. The Mac recorder did not save a file, and the Expo tunnel hostname failed to resolve from this Mac session.
+
+### December 8, 2026 · Account navigation and catalog redesign
+
+- Recorded the shared working-app observations from the returning participant group under P5 and P7. The December 8 review date is documented and a separate date for P7 remains unconfirmed.
+- Moved account creation above the sign-in fields and moved sign-out to an Account tab available to borrowers, lenders, and staff.
+- Rebuilt the borrower home, catalog, item details, and lender form around a campus media-lab reference image, navy and teal surfaces, and clearer listing information. The catalog shows the signed-in lender's listing name, department when supplied, pickup location, and availability. Search and filters carry over when returning from a listing.
+- Added a local database migration for optional department and category fields. Existing listings still load, and edits without the new metadata can use the existing server schema. The hosted database migration was applied December 9.
+- Verified TypeScript and iOS and Android Expo exports. Local checks with fixture responses covered metadata mapping, publishing, clearing metadata, saving legacy listings, revision checks, and returning with catalog filters intact. A Yoga check exercised the photo frame and tab layout at 24 width, type scale, and inset combinations. The revised screens have not been visually checked on a physical phone.
+
+### December 9, 2026 · Catalog views and scheduled handoffs
+
+- Applied and verified the hosted category and department migration.
+- Added lender cover thumbnails, database search, and a Grid/List switch. Removed the condition field from the listing form and item detail.
+- Borrowers choose a proposed return date and time. Lenders can decline or approve with a pickup location, appointment, and optional directions. Pickup instructions are saved with the approval and shown in the loan record.
+
+### December 9, 2026 · Member profiles and native scheduling
+
+- Compared [eBay’s profile editor](https://www.ebay.com/help/selling/selling/ebay-profile-page?id=5184), [ShareGrid’s lender identity](https://support.sharegrid.com/en/articles/734030-contacting-owners-before-submitting-a-rental-request), and [Hygglo’s search-first home](https://www.hygglo.com/us/). Added profile photo and contact editing, made campus search easier to reach, and put the listing photo, availability, and pickup location first on catalog cards.
+- Replaced the custom appointment controls with the [Expo Go-compatible native date picker](https://docs.expo.dev/versions/latest/sdk/date-time-picker/). iOS uses scrolling wheels, and Android uses system date and time dialogs.
+- Applied the hosted profile migration. TypeScript and the iOS and Android exports passed. A rolled-back hosted test verified profile editing, stale revisions, lender identity in the catalog, and owner-only contact access. The new photo picker and date wheels still need an Expo Go phone walkthrough.
+
+## December 9, 2026 — Submission review
+
+Borrower Home now opens available equipment directly from a photo card. Back from a Home listing returns to Home. Approval points to the appointment details. Concurrent profile edits reload the newer version for review. TypeScript and fresh iOS and Android exports passed. Restored the missing tracked course files, updated the data-flow diagram, final deck and code trace, and added the static project landing page. See [the rubric review](docs/design/submission-review.md) for outstanding phone and delivery evidence.

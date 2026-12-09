@@ -1,31 +1,12 @@
 import { useRef, useState, type Dispatch } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { launchImageLibraryAsync, UIImagePickerPreferredAssetRepresentationMode, type ImagePickerAsset } from 'expo-image-picker';
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { launchImageLibraryAsync, UIImagePickerPreferredAssetRepresentationMode } from 'expo-image-picker';
+import { preparePhoto } from './prepare-photo';
 import type { DemoEvent, Equipment } from './demo';
-import { conditionLabels, maxListingDescriptionLength, maxListingPhotoBytes, maxListingPhotos, type DraftPhoto, type EquipmentCondition } from './listing-data';
+import { categoryLabels, maxListingDepartmentLength, maxListingDescriptionLength,
+  maxListingPhotos, type DraftPhoto, type EquipmentCategory } from './listing-data';
 import { PhotoPanel } from './listing-photo';
 import { Action, Card, Field, Heading, SectionHeading, TextAction, colors, styles as ui } from './ui';
-
-async function preparePhoto(asset: ImagePickerAsset): Promise<DraftPhoto | undefined> {
-  const context = ImageManipulator.manipulate(asset.uri);
-  try {
-    const maxDimension = 1280;
-    if (Math.max(asset.width, asset.height) > maxDimension) {
-      context.resize(asset.width >= asset.height ? { width: maxDimension } : { height: maxDimension });
-    }
-    const image = await context.renderAsync();
-    try {
-      const { uri, base64 } = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.78, base64: true });
-      if (!base64?.startsWith('/9j/') || Math.ceil(base64.length * 3 / 4) > maxListingPhotoBytes) return;
-      return { kind: 'new', uri, base64 };
-    } finally {
-      image.release();
-    }
-  } finally {
-    context.release();
-  }
-}
 
 export function ListingScreen({ item, lenderName, busy, dispatch }: {
   item?: Equipment;
@@ -35,8 +16,9 @@ export function ListingScreen({ item, lenderName, busy, dispatch }: {
 }) {
   const [name, setName] = useState(item?.name ?? '');
   const [pickupLocation, setPickupLocation] = useState(item?.pickupLocation ?? '');
+  const [department, setDepartment] = useState(item?.department ?? '');
+  const [category, setCategory] = useState<EquipmentCategory | null>(item?.category ?? null);
   const [description, setDescription] = useState(item?.description ?? '');
-  const [condition, setCondition] = useState<EquipmentCondition>(item?.condition ?? 'unspecified');
   const [available, setAvailable] = useState(item?.available ?? true);
   const [photos, setPhotos] = useState<DraftPhoto[]>(() => (item?.photos ?? []).map(photo => ({ kind: 'saved', photo })));
   const [picking, setPicking] = useState(false);
@@ -86,10 +68,11 @@ export function ListingScreen({ item, lenderName, busy, dispatch }: {
 
   return (
     <>
-      <Heading title={item ? 'Edit listing' : 'List equipment'} detail={`Lending as ${lenderName}`} />
-      <SectionHeading>Photos</SectionHeading>
+      <Heading title={item ? 'Edit equipment' : 'List equipment'} detail={`Lending as ${lenderName}`} />
+      <SectionHeading>Equipment photos</SectionHeading>
       <Card>
-        <Text style={ui.body}>Add up to four photos. The first photo is the catalog cover.</Text>
+        {photos.length === 0 && <PhotoPanel height={98} fallbackIcon="camera" />}
+        <Text style={ui.body}>Add up to four photos. The first appears in the catalog.</Text>
         {photos.map((entry, index) => {
           const source = entry.kind === 'saved' ? entry.photo.source : { uri: entry.uri };
           return (
@@ -110,21 +93,26 @@ export function ListingScreen({ item, lenderName, busy, dispatch }: {
           secondary disabled={busy || picking} run={() => void pickPhotos()} />}
         {photoError && <Text accessibilityRole="alert" style={[ui.feedback, ui.notice]}>{photoError}</Text>}
       </Card>
-      <SectionHeading>Listing details</SectionHeading>
+      <SectionHeading>Item details</SectionHeading>
       <Card>
         <Field label="Listing title" value={name} change={setName} hint="Canon EOS R50 with kit lens" maxLength={120} />
-        <Field label="Description (optional)" value={description} change={setDescription}
-          hint="What is included? Mention any wear or missing parts." multiline maxLength={maxListingDescriptionLength} />
-        <Text accessibilityRole="header" style={ui.label}>Condition</Text>
-        <View style={styles.conditions} accessibilityRole="radiogroup" accessibilityLabel="Condition">
-          {Object.entries(conditionLabels).map(([key, label]) => (
-            <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: condition === key, disabled: busy }}
-              disabled={busy} onPress={() => setCondition(key as EquipmentCondition)}
-              style={[styles.condition, condition === key && styles.selected]}>
+        <Text accessibilityRole="header" style={ui.label}>Category</Text>
+        <View style={styles.conditions} accessibilityRole="radiogroup" accessibilityLabel="Equipment category">
+          {[['', 'Uncategorized'], ...Object.entries(categoryLabels)].map(([key, label]) => (
+            <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: (category ?? '') === key, disabled: busy }}
+              disabled={busy} onPress={() => setCategory(key ? key as EquipmentCategory : null)}
+              style={[styles.condition, (category ?? '') === key && styles.selected]}>
               <Text style={ui.label}>{label}</Text>
             </Pressable>
           ))}
         </View>
+        <Field label="Description (optional)" value={description} change={setDescription}
+          hint="What is included? Mention any wear or missing parts." multiline maxLength={maxListingDescriptionLength} />
+      </Card>
+      <SectionHeading>Pickup and availability</SectionHeading>
+      <Card>
+        <Field label="Department, lab, or club (optional)" value={department} change={setDepartment}
+          hint="Photography Lab" maxLength={maxListingDepartmentLength} />
         <Field label="Pickup location" value={pickupLocation} change={setPickupLocation} hint="Library media desk" />
         <View style={styles.availability}>
           <Text style={ui.label}>Available for requests</Text>
@@ -133,7 +121,7 @@ export function ListingScreen({ item, lenderName, busy, dispatch }: {
         </View>
       </Card>
       <Action label={busy ? 'Saving listing…' : item ? 'Save listing' : 'Publish listing'} icon="arrow" disabled={busy || picking}
-        run={() => dispatch({ type: 'saveListing', listing: { name, pickupLocation, available, description, condition, photos } })} />
+        run={() => dispatch({ type: 'saveListing', listing: { name, pickupLocation, department, category, available, description, photos } })} />
     </>
   );
 }

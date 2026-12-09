@@ -14,6 +14,7 @@ import { Navigation } from './src/navigation';
 import { MotionProvider, Reveal } from './src/motion';
 import { supabaseConfigured, type SignupAccount } from './lib/supabase';
 import { useHandoff } from './src/use-handoff';
+import { AccountScreen } from './src/account';
 
 const backLabels = {
   home: 'Back to home',
@@ -59,6 +60,7 @@ function SignIn({ logIn, createAccount, busy }: {
       {registering
         ? <Reveal><Heading title="Create an account" detail="Choose how you’ll use Handoff." /></Reveal>
         : <WelcomePanel />}
+      {!registering && <Action label="Create an account" secondary icon="plus" disabled={busy} run={() => switchMode(true)} />}
       {registering && (
         <View accessibilityRole="radiogroup" accessibilityLabel="Account type" style={styles.roleGroup}>
           <RoleOption icon="equipment" label="Borrow equipment" detail="Request gear and track your loans."
@@ -88,8 +90,7 @@ function SignIn({ logIn, createAccount, busy }: {
         {error ? <Text accessibilityRole="alert" style={[styles.feedback, styles.notice]}>{error}</Text> : null}
         <Action label={registering ? (busy ? 'Creating account…' : 'Create account') : (busy ? 'Signing in…' : 'Sign in')}
           disabled={busy} run={submit} />
-        <TextAction label={registering ? 'Back to sign in' : 'Create an account'}
-          run={() => { if (!busy) switchMode(!registering); }} />
+        {registering && <TextAction label="Back to sign in" disabled={busy} run={() => switchMode(false)} />}
       </Card>
     </>
   );
@@ -107,10 +108,11 @@ export default function App() {
 
 function HandoffApp() {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const { state, profile, busy, dispatch, logIn, createAccount, refresh, signOut } = useHandoff();
+  const { state, profile, busy, dispatch, logIn, createAccount, refresh, signOut, search, openItem, loadContact, saveProfile } = useHandoff();
   const { route, equipment, loans, feedback } = state;
   const back = backRoute(route);
-  const topLevel = route.page === 'home' || route.page === 'equipment' || route.page === 'activity' || route.page === 'desk';
+  const topLevel = route.page === 'home' || route.page === 'equipment' || route.page === 'activity'
+    || route.page === 'desk' || route.page === 'account';
   const open = (next: Route) => dispatch({ type: 'navigate', route: next });
 
   useEffect(() => {
@@ -135,9 +137,12 @@ function HandoffApp() {
 
     switch (route.page) {
       case 'home':
-        return <HomeScreen profile={profile} equipment={equipment} loans={loans} busy={busy} open={open} signOut={() => signOut()} />;
+        return <HomeScreen profile={profile} equipment={equipment} loans={loans} busy={busy} open={open} />;
+      case 'account':
+        return <AccountScreen profile={profile} busy={busy} loadContact={loadContact} save={saveProfile}
+          signOut={() => signOut()} />;
       case 'equipment':
-        return <EquipmentScreen equipment={equipment} loans={loans} open={open} />;
+        return <EquipmentScreen equipment={equipment} loans={loans} initialFilters={route.filters} focusSearch={route.focusSearch} search={search} openItem={openItem} />;
       case 'request': {
         const item = equipment.find(record => record.id === route.itemId);
         if (item) return <RequestScreen item={item} loans={loans} busy={busy} dispatch={dispatch} />;
@@ -153,7 +158,7 @@ function HandoffApp() {
         const loan = loans.find(record => record.id === route.loanId);
         const item = equipment.find(record => record.id === loan?.equipmentId);
         if (loan && item) return route.page === 'review'
-          ? <ReviewScreen item={item} loan={loan} dispatch={dispatch} />
+          ? <ReviewScreen item={item} loan={loan} dispatch={dispatch} busy={busy} />
           : <LoanDetails item={item} loan={loan} role={route.role} dispatch={dispatch} />;
         break;
       }
@@ -173,7 +178,7 @@ function HandoffApp() {
         <ScrollView ref={scrollRef} key={JSON.stringify(route)} keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag" style={styles.scroll}>
           <Reveal style={styles.page}>
-            {profile && route.page !== 'home' && (
+            {profile && route.page !== 'home' && route.page !== 'account' && (
               <View style={styles.toolbar}>
                 {back && !topLevel && <TextAction label={backLabels[back.page]} disabled={busy} run={() => open(back)} />}
                 {busy ? (

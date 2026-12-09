@@ -1,15 +1,26 @@
 export const maxListingPhotos = 4;
 export const maxListingDescriptionLength = 1200;
 export const maxListingPhotoBytes = 2 * 1024 * 1024;
+export const maxListingDepartmentLength = 80;
 
-export const conditionLabels = {
-  unspecified: 'Not specified',
-  like_new: 'Like new',
-  good: 'Good',
-  fair: 'Fair',
+export const categoryLabels = {
+  camera: 'Cameras',
+  audio: 'Audio',
+  lighting: 'Lighting',
+  computing: 'Computing',
+  accessories: 'Accessories',
+  other: 'Other gear',
 } as const;
 
-export type EquipmentCondition = keyof typeof conditionLabels;
+export type EquipmentCategory = keyof typeof categoryLabels;
+
+export type CatalogFilters = {
+  query?: string;
+  layout?: 'grid' | 'list';
+  availableOnly?: boolean;
+  category?: EquipmentCategory;
+  department?: string;
+};
 
 export type ListingPhoto = {
   path: string;
@@ -24,7 +35,8 @@ export type Listing = {
   name: string;
   pickupLocation: string;
   available: boolean;
+  department?: string;
+  category?: EquipmentCategory | null;
   description?: string;
-  condition?: EquipmentCondition;
   photos?: DraftPhoto[];
 };

@@ -52,7 +52,7 @@ output { min-width: 56px; text-align: center; }
         <p>Students and campus lenders need a clearer way to coordinate equipment loans and see who has an item.</p>
         <small>Harvey Rayhanson Chowdhury<br>MTEC 3200 · December 15, 2026</small>
       </div>
-      <img src="../../assets/campus-handoff.jpg" alt="Illustration of a camera being passed across a checkout counter">
+      <img src="campus-handoff.jpg" alt="Illustration of a camera being passed across a checkout counter">
     </div>
   </section>
   <section class="slide" aria-label="Problem and participant experience" hidden>
@@ -80,11 +80,21 @@ output { min-width: 56px; text-align: center; }
       </div>
     </div>
   </section>
+  <section class="slide" aria-label="Testing and revisions" hidden>
+    <div class="content"><h2>Where testers expected to look</h2>
+    <div class="pair"><section><h3>Creating an account</h3><p>Testers nearly missed the small signup link. Create an account now has its own full-width button.</p></section>
+    <section><h3>Signing out</h3><p>Testers looked for a profile or settings screen. Account now holds profile editing, contact details and sign-out.</p></section></div></div>
+  </section>
+  <section class="slide" aria-label="Live demo" hidden>
+    <div class="content"><h2>Live demo · borrow a camera</h2>
+    <div class="pair"><section><h3>Borrower</h3><p>Find the camera by photo. Choose a return date and time, send the request, then reopen its status.</p></section>
+    <section><h3>Lender</h3><p>Open the request. Choose a pickup time and room. Switch back to the borrower to show the saved appointment.</p></section></div></div>
+  </section>
   <section class="slide" aria-label="Data flow" hidden>
     <div class="content">
       <h2>Where listings and loans are saved</h2>
       <img class="diagram" src="../system-diagram.png" alt="Expo Go uses Supabase Auth for sign-in, the Data API for Postgres records, and a private Storage bucket for listing photos.">
-      <small>Postgres stores the loan and the listing’s photo paths. Supabase Storage holds the JPEGs.</small>
+      <small>Postgres stores the loan, appointment and photo paths. Private Storage buckets hold item photos and avatars.</small>
     </div>
   </section>
   <section class="slide" aria-label="Next steps" hidden>

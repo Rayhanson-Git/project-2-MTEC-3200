@@ -15,12 +15,13 @@ export function Navigation({ role, page, disabled, open }: {
   const destinations: Destination[] = [{ label: 'Home', icon: 'home', route: { page: 'home' } }];
   if (role === 'borrower') {
     destinations.push(
-      { label: 'Equipment', icon: 'equipment', route: { page: 'equipment' } },
+      { label: 'Browse', icon: 'search', route: { page: 'equipment' } },
       { label: 'My activity', icon: 'activity', route: { page: 'activity' } },
     );
   } else {
     destinations.push({ label: role === 'lender' ? 'Lending desk' : 'Handoffs', icon: 'desk', route: { page: 'desk', role } });
   }
+  destinations.push({ label: 'Account', icon: 'account', route: { page: 'account' } });
 
   return (
     <View style={styles.bar} accessibilityRole="tablist">
@@ -43,10 +44,11 @@ export function Navigation({ role, page, disabled, open }: {
 
 const styles = StyleSheet.create({
   bar: {
-    width: '100%', maxWidth: 590, alignSelf: 'center', flexDirection: 'row', paddingHorizontal: 12,
-    paddingTop: 6, paddingBottom: 4, gap: 6, borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.background,
+    width: '94%', alignSelf: 'center', maxWidth: 562, marginTop: 3, marginBottom: 5,
+    flexDirection: 'row', padding: 4, gap: 3, borderWidth: 1, borderRadius: 22,
+    borderColor: colors.line, backgroundColor: colors.surface,
   },
-  tab: { flex: 1, minWidth: 0, minHeight: 54, paddingHorizontal: 4, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', gap: 3, borderRadius: 9 },
+  tab: { flex: 1, minWidth: 0, minHeight: 54, paddingHorizontal: 3, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', gap: 3, borderRadius: 17 },
   selected: { backgroundColor: colors.raised },
   pressed: { opacity: 0.76 },
   indicator: { position: 'absolute', top: 1, left: 0, right: 0, alignItems: 'center' },

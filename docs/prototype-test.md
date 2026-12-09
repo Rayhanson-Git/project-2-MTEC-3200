@@ -30,23 +30,22 @@ He found the borrowing path, but the next action took more scanning than expecte
 
 [Revised wireframes](wireframes.jpg)
 
-## Class 14 working-app reviews
+## Class 14 working-app tests
 
-Two people tried the working Handoff prototype and gave me feedback afterward. The reviews below are paraphrases. I recorded them during the Class 14 closeout. The exact session dates and tap-by-tap observations were not captured.
+P5 and P7, who took part in my initial interviews, tried the working app. I recorded the shared feedback on December 8, 2026. I did not record a separate session date for P7.
 
-### T2 · Friend
+| What they tried | What they noticed | What I changed |
+| --- | --- | --- |
+| Find where to create an account | The small **Create an account** line was easy to miss. It looked out of place next to the other controls. | I moved account creation to a full-width button above the sign-in fields. |
+| Find where to sign out | They looked for a profile or settings screen. **Sign out** was a small text action on Home. | I added an **Account** tab with the account name, role, and a full-width **Sign out** button. |
 
-- **Activity and outcome:** Tried the working app and gave feedback afterward. I did not record the task they chose, where they paused or tapped, or whether they completed a specific loan.
-- **Feedback:** My overall takeaway from the two reviews was that the app worked, but the screens felt plain. I did not keep a separate quote or attribute that summary to either person individually.
-- **Change:** I made the main actions and loan statuses easier to spot, then redesigned the borrower and lender screens and gave each role its own navigation. I kept the request, pickup, and return sequence.
+These are paraphrases of the shared observations. The notes cover how testers found the account controls. I did not record whether either tester completed a full loan.
 
-### T3 · Instructor
+### Instructor feedback on listings
 
-- **Activity and outcome:** Tried the working app and commented on what lenders should be able to include when posting equipment. I did not record individual taps, pauses, or whether a loan was completed.
-- **Feedback:** A lender should be able to add photos, a title, and a description, and the listing should show the lender’s account name. The browsing experience should feel familiar to someone who has used an online marketplace.
-- **Change:** I added lender-managed listings with photos, condition, description, and pickup details. The catalog shows the lender name, cover photo, and availability. Borrowers can search, open the listing, and request the item.
+My instructor suggested titles, photos, descriptions, and the lender’s account name. I added those details and made the catalog searchable. In the follow-up redesign I brought the lender, department, pickup location, and availability onto the catalog cards so borrowers can compare listings before asking to borrow.
 
-[Marketplace listing reference](https://www.ebay.com/sellercenter/listings/create-listings) · [Library of Things borrowing reference](https://www.ramseylibrary.org/libraryofthings)
+[ShareGrid equipment discovery](https://support.sharegrid.com/en/articles/12110526-how-to-rent-equipment-on-sharegrid) · [Indianapolis Public Library borrowing catalog](https://indypl-lot.myturn.com/library/)
 
 ### Borrowing task for a follow-up test
 
@@ -57,4 +56,3 @@ Let the tester think aloud and navigate unaided. End when they find the pickup i
 ### Developer verification
 
 - The hosted database test created borrower and lender profiles, verified that a public signup could not claim staff, and checked lender ownership. A request went through approval, collection, return reporting, and receipt confirmation. Temporary fixtures were rolled back.
-- Developer checks and the Class 11 paper walkthrough are separate from the two working-app participant records.

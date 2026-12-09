@@ -1,10 +1,14 @@
 import { useState, type Dispatch } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import {
   deskLoans, equipmentAvailability, statusText,
   type DemoEvent, type DemoState, type Equipment, type Loan, type Role, type Route,
 } from './demo';
 import { Action, Card, EmptyState, Field, Heading, RecordRow, SectionHeading, styles } from './ui';
+
+import { PhotoPanel } from './listing-photo';
+import { SchedulePicker } from './schedule-picker';
+import { formatSchedule, timestamp } from './loan-schedule';
 
 type Open = (route: Route) => void;
 
@@ -37,8 +41,13 @@ export function DeskScreen({ equipment, loans, role, open }: Pick<DemoState, 'eq
           <SectionHeading>Your equipment</SectionHeading>
           {equipment.length === 0 && <EmptyState title="No equipment listed" detail="Add your first item to start accepting requests." />}
           {equipment.map(item => (
-            <RecordRow key={item.id} title={item.name} detail={item.pickupLocation}
+            <RecordRow key={item.id} title={item.name} detail={[item.department, item.pickupLocation].filter(Boolean).join(' • ')}
               badge={equipmentAvailability(item, loans)} icon={/camera/i.test(item.name) ? 'camera' : 'equipment'}
+              thumbnail={item.photos?.[0] && (
+                <View style={{ width: 60 }}>
+                  <PhotoPanel source={item.photos[0].source} height={60} crop />
+                </View>
+              )}
               action="Edit equipment" run={() => open({ page: 'listing', itemId: item.id })} />
           ))}
         </>
@@ -60,23 +69,49 @@ export function DeskScreen({ equipment, loans, role, open }: Pick<DemoState, 'eq
   );
 }
 
-export function ReviewScreen({ item, loan, dispatch }: {
+export function ReviewScreen({ item, loan, dispatch, busy }: {
   item: Equipment;
   loan: Loan;
+  busy: boolean;
   dispatch: Dispatch<DemoEvent>;
 }) {
-  const [note, setNote] = useState('');
+  const [instructions, setInstructions] = useState('');
+  const [declineNote, setDeclineNote] = useState('');
+  const [declining, setDeclining] = useState(false);
+  const [location, setLocation] = useState(item.pickupLocation);
+  const [pickup, setPickup] = useState<Date>();
+  const returnAt = timestamp(loan.expectedReturn);
+  const pickupAt = pickup?.getTime();
+  const invalidPickup = pickupAt !== undefined && (pickupAt <= Date.now() || (returnAt !== undefined && pickupAt >= returnAt));
   return (
     <>
       <Heading title="Review request" detail={item.name} />
       <Card>
-        <Text style={styles.label}>Return arrangement</Text>
-        <Text style={styles.body}>{loan.expectedReturn || 'Flexible, to be agreed with the borrower.'}</Text>
+        <Text style={styles.label}>Proposed return</Text>
+        <Text style={styles.body}>{loan.expectedReturn ? formatSchedule(loan.expectedReturn) : 'No return time proposed.'}</Text>
         {loan.requestNote && <Text style={styles.body}>Borrower note: {loan.requestNote}</Text>}
-        <Text style={styles.body}>Default pickup: {item.pickupLocation}</Text>
-        <Field label="Pickup or decision note (optional)" value={note} change={setNote} multiline />
-        <Action label="Approve request" icon="arrow" run={() => dispatch({ type: 'decide', decision: 'approved', note })} />
-        <Action label="Decline request" secondary run={() => dispatch({ type: 'decide', decision: 'declined', note })} />
+      </Card>
+      <Card>
+        {declining ? (
+          <>
+            <Field label="Reason or note (optional)" value={declineNote} change={setDeclineNote} multiline />
+            <Action label="Confirm decline" disabled={busy} run={() => dispatch({ type: 'decide', decision: 'declined', note: declineNote })} />
+            <Action label="Back to pickup" secondary disabled={busy} run={() => setDeclining(false)} />
+          </>
+        ) : (
+          <>
+            <Field label="Pickup location" value={location} change={setLocation} maxLength={160} />
+            <SchedulePicker label="Pickup appointment" value={pickup} change={setPickup} />
+            {invalidPickup && <Text style={styles.body}>Choose a future pickup time before the proposed return.</Text>}
+            <Field label="How to find the pickup (optional)" value={instructions} change={setInstructions} multiline maxLength={500} />
+            <Action label="Approve request" icon="arrow" disabled={busy || !location.trim() || !pickup || invalidPickup}
+              run={() => {
+                if (pickup) dispatch({ type: 'decide', decision: 'approved',
+                  pickup: { location: location.trim(), at: pickup.toISOString(), instructions: instructions.trim() } });
+              }} />
+            <Action label="Decline request" secondary disabled={busy} run={() => setDeclining(true)} />
+          </>
+        )}
       </Card>
     </>
   );
