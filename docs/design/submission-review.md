@@ -1,6 +1,10 @@
 # Handoff · submission review
 December 9, 2026 • solo project
 
+## Presentation status
+
+Ready for the in-class live demo. The remaining submission evidence is a continuous participant-run recording and an Expo link that works outside the demo Wi-Fi.
+
 ## Course evidence
 
 Professor Dora lists requirements as numbered instructions. The statuses below describe repository evidence. The Class 15 defense is scheduled for December 15. The project is due at the start of final class and the reflection by the end of exam day.
