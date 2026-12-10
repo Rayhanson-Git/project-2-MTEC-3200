@@ -10,7 +10,7 @@ December 9, 2026 · Handoff
 | Update the system diagram | [Current diagram](../system-diagram.png) shows Auth, the Data API, Postgres, and private photo Storage. |
 | Run the native app | The earlier marketplace build ran on a physical iPhone, and the hosted loan test reached confirmed return. The account and catalog redesign passes the native exports. The current build passed an Expo Go reload and retrieved the saved pickup. An edited device clip is included. The full participant-run recording and an Expo link reachable away from the demo Wi-Fi remain open. [Run instructions and earlier walkthrough](../../README.md). |
 | Commit the project | The final revisions are committed and published on [GitHub](https://github.com/Rayhanson-Git/project-2-MTEC-3200/tree/main). |
-| Prepare final slides | [Handoff presentation](../presentation/handoff.html) includes the participant experience, testing revisions, live demo, and architecture. |
+| Prepare final slides | [Handoff presentation](../presentation/Handoff.pdf) includes the participant experience, testing revisions, live demo, and architecture. |
 | Reflect on the project | [Project reflection](../reflection.md) covers the research, design revisions, and what I would test next. |
 
 **For the demo:** Use the current Expo Go build to show a camera request through confirmed receipt.

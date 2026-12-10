@@ -7,7 +7,7 @@ Request campus equipment, coordinate pickup, and keep loan status clear.
 **Platform:** Expo / React Native, with Supabase for shared storage and authentication.  
 **Stage:** Class 14 testing and marketplace revision. Lenders can publish listings with photos and borrowers can search equipment and request pickup.
 
-**Demo and review:** [Open in Expo Go on the demo Wi-Fi](exp://192.168.0.204:8081) · [Run on another network](#run-locally) · [Current device and data check](docs/testing/final-device-check/README.md) · [Current iPhone reload verification](docs/testing/final-device-check/reload-verification.mp4) · [Class 12 screen recording](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4) · [Participant notes](docs/prototype-test.md) · [Final slides](docs/presentation/handoff.html) · [Reflection](docs/reflection.md) · [Rubric and change inventory](docs/design/submission-review.md).
+**Demo and review:** [Open in Expo Go on the demo Wi-Fi](exp://192.168.0.204:8081) · [Run on another network](#run-locally) · [Current device and data check](docs/testing/final-device-check/README.md) · [Current iPhone reload verification](docs/testing/final-device-check/reload-verification.mp4) · [Class 12 screen recording](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4) · [Participant notes](docs/prototype-test.md) · [Final slides (PDF)](docs/presentation/Handoff.pdf) · [Reflection](docs/reflection.md) · [Rubric and change inventory](docs/design/submission-review.md).
 
 Handoff is the selected product name. Earlier research and sketches use **Campus Equipment Lending**, and the first design commit used the working title **CampusLend**.
 
