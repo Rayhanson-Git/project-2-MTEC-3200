@@ -12,8 +12,8 @@ Professor Dora lists requirements as numbered instructions. The statuses below d
 | 10 · Select a concept | Crazy 8s, selection notes, original and revised storyboard, P4/P5 feedback, MVP and architecture. | Completed |
 | 11 · Test wireframes | Revised wireframe, classmate walkthrough, context files and Expo home screenshot. The classmate needed to scan before identifying the next tap. | Completed |
 | 12 · Build the interface | Eight-screen Expo Go walkthrough, code trace and initial build history. Recording duration is 1:12. | Completed |
-| 13 · Persist data | Supabase schema, Auth, roles, real listing and loan reads/writes, persisted return verification. Re-login/reload was checked through the client. A fresh borrower sign-in on iPhone retrieved the approved pickup appointment. Physical restart on the latest version still needs evidence. | In progress |
-| 14 · Test and fix | Two working-app testers reported account-control issues. Notes, implemented fixes, diagram and final slides are present. The GitHub issue search returned one issue, the closed signup bug. The hosted loan verification is logged. | Needs current phone walkthrough |
+| 13 · Persist data | Supabase schema, Auth, roles, real listing and loan reads/writes, persisted return verification. Re-login/reload was checked through the client. A fresh borrower sign-in on iPhone retrieved the approved pickup appointment. The iPhone retrieved the saved appointment after an Expo Go app reload. | In progress |
+| 14 · Test and fix | Two working-app testers reported account-control issues. Notes, implemented fixes, diagram and final slides are present. The GitHub issue search returned one issue, the closed signup bug. The hosted loan verification is logged. | Device reload verified. Full participant-run recording pending. |
 | 15 · Demo and defense | Presentation includes a participant experience, design decision, live demo sequence and architecture. Reflection and code trace are present. | Prepared for in-person delivery |
 
 ## Rubric cross-check
@@ -50,3 +50,5 @@ City Tech’s Multimedia Resources Center lends laptops for seven days and some 
 TypeScript and iOS and Android Expo exports passed. A local state-transition test exercised Home and catalog back navigation, past return rejection, approval and decline, invalid pickup timing, collection, reported return and staff receipt. The README, presentation, diagram and handoff page passed a relative-link check. The Class 12 recording was readable. These checks do not establish a new participant outcome.
 
 The [final device and data check](../testing/final-device-check/README.md) includes Mac captures of the current native screens and the verified pickup approval after signing back in on the iPhone.
+
+The physical iPhone also passed an Expo Go reload and reauthentication check. [Edited device clip](../testing/final-device-check/reload-verification.mp4).
