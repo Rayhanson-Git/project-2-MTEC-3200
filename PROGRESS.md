@@ -95,3 +95,16 @@
 ## December 9, 2026 — Submission review
 
 Borrower Home now opens available equipment directly from a photo card. Back from a Home listing returns to Home. Approval points to the appointment details. Concurrent profile edits reload the newer version for review. TypeScript and fresh iOS and Android exports passed. Restored the missing tracked course files, updated the data-flow diagram, final deck and code trace, and added the static project landing page. See [the rubric review](docs/design/submission-review.md) for outstanding phone and delivery evidence.
+
+## December 15, 2026 · Live class demo during the Auth outage
+
+- Supabase edge logs recorded HTTP 526 for signup. Auth health and an existing demo account sign-in returned the same error from the Mac.
+- Added a development-only class demo selected by `EXPO_PUBLIC_HANDOFF_CLASS_DEMO=1`. It uses fictional equipment, shares in-memory requests between borrower and lender views, and resets when the app reloads. The usual build keeps using Supabase.
+- Added an Expo web target and a browser date/time picker. Verified sending a camera request, changing to lender, approving with a pickup time and directions, then reopening the approved request as the borrower in one tab.
+- Supabase Auth later recovered. A new fictional borrower signup and an existing borrower login both returned sessions, and the signed-in profile read succeeded.
+
+- Fixed browser listing thumbnails by fetching private photos with the signed-in session before displaying them. Verified both live listing thumbnails rendered after browser sign-in.
+
+## December 16, 2026 · Final repository closeout
+
+- Recorded the December 15 class presentation. Replaced the earlier deck with the six-slide final PDF, moved the reflection to the repository root, and put the Expo Go and phone recordings at the top of the README.

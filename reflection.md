@@ -7,3 +7,5 @@ I initially thought informal lending needed stricter rules. The interviews showe
 The working-app reviews also changed what lenders could do. After my instructor pointed out that an equipment listing should have a title, description, pictures, and the lender’s name, I added those fields and made the catalog searchable. The listing is now useful before someone starts a request. Keeping the loan flow separate from the listing also made it easier to explain what the app saves. Supabase stores listing details and loan status in Postgres, and stores the photos in a private bucket.
 
 My test notes capture the feedback, but I would take more detailed notes next time. I want to watch someone use the app without help and record the first place they hesitate. I would start with a borrower finding the pickup information after approval and a lender confirming a real handoff. Those two moments would show whether the shared record helps when people actually need it.
+
+I presented Handoff in class on December 15. The final repository includes the slides, the original Expo Go walkthrough, and a later phone recording that shows an approved pickup after the app reloads.

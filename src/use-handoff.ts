@@ -1,16 +1,27 @@
 import { useCallback, useRef, useState } from 'react';
 import { DatabaseError, readHandoff, readProfileContact, registerAccount, searchCatalog, signIn, writeHandoff, writeProfile, type Session, type SignupAccount } from '../lib/supabase';
+import { sampleEquipment } from '../lib/sample-data';
 import type { ProfileDraft } from './member-profile';
 import type { CatalogFilters } from './listing-data';
 import { demoReducer, type DemoEvent, type DemoState, type Equipment } from './demo';
 
 const initialState: DemoState = { route: { page: 'home' }, equipment: [], loans: [], nextId: 1 };
 
-export function useHandoff() {
-  const [state, setState] = useState(initialState);
-  const [profile, setProfile] = useState<Awaited<ReturnType<typeof readHandoff>>['profile']>();
+type PreviewRole = 'borrower' | 'lender';
+const previewProfiles = {
+  borrower: { id: 'demo-borrower', role: 'borrower', display_name: 'Demo borrower' },
+  lender: { id: 'demo-lender', role: 'lender', display_name: 'Campus Lending Desk' },
+} as const;
+const previewState: DemoState = {
+  ...initialState,
+  equipment: sampleEquipment.map(item => ({ ...item, lenderId: previewProfiles.lender.id })),
+};
+
+export function useHandoff(preview = false) {
+  const [state, setState] = useState(preview ? previewState : initialState);
+  const [profile, setProfile] = useState<Awaited<ReturnType<typeof readHandoff>>['profile'] | undefined>(preview ? previewProfiles.borrower : undefined);
   const [busy, setBusy] = useState(false);
-  const current = useRef(initialState);
+  const current = useRef(state);
   const session = useRef<Session | undefined>(undefined);
   const pending = useRef(false);
   const stale = useRef(false);
@@ -20,14 +31,27 @@ export function useHandoff() {
     setState(next);
   }
 
+  function switchPreviewRole(role: PreviewRole) {
+    if (!preview || profile?.role === role) return;
+    setProfile(previewProfiles[role]);
+    show({ ...current.current, route: { page: 'home' }, feedback: undefined });
+  }
+
   const search = useCallback((query: string) => {
+    if (preview) {
+      const terms = query.trim().toLowerCase().split(/\s+/);
+      return Promise.resolve(current.current.equipment.filter(item => {
+        const text = [item.name, item.lender, item.department, item.description].join(' ').toLowerCase();
+        return terms.every(term => text.includes(term));
+      }));
+    }
     const account = session.current;
     if (!account) return Promise.reject(new Error('Sign in to search the catalog.'));
     return searchCatalog(account, query);
-  }, []);
+  }, [preview]);
 
   function openItem(item: Equipment, filters: CatalogFilters) {
-    if (!session.current || pending.current) return;
+    if ((!preview && !session.current) || pending.current) return;
     const previous = current.current;
     const equipment = previous.equipment.some(record => record.id === item.id)
       ? previous.equipment.map(record => record.id === item.id ? item : record)
@@ -84,6 +108,10 @@ export function useHandoff() {
   }
 
   function refresh() {
+    if (preview) {
+      show({ ...current.current, feedback: { text: 'Demo records are up to date.' } });
+      return;
+    }
     const account = session.current;
     if (!account) return;
     perform(async () => {
@@ -95,10 +123,11 @@ export function useHandoff() {
   }
 
   const loadContact = useCallback(() => {
+    if (preview) return Promise.resolve({ contact_email: '', contact_phone: '' });
     const account = session.current;
     if (!account) return Promise.reject(new Error('Sign in to view your contact details.'));
     return readProfileContact(account);
-  }, []);
+  }, [preview]);
 
   function saveProfile(draft: ProfileDraft, onSaved: () => void) {
     const account = session.current;
@@ -131,6 +160,17 @@ export function useHandoff() {
   }
 
   function dispatch(event: DemoEvent) {
+    if (preview) {
+      const previous = current.current;
+      const next = demoReducer(previous, event);
+      if (event.type === 'saveListing' && next !== previous && !next.feedback?.error) {
+        const equipment = next.equipment.map(item => item.lenderId ? item : { ...item, lenderId: previewProfiles.lender.id });
+        show({ ...next, equipment });
+      } else {
+        show(next);
+      }
+      return;
+    }
     const account = session.current;
     if (!account || pending.current) return;
     const previous = current.current;
@@ -156,5 +196,5 @@ export function useHandoff() {
     }, 'Could not confirm that the change saved. Refresh before trying again.');
   }
 
-  return { state, profile, busy, dispatch, logIn, createAccount, refresh, signOut, search, openItem, loadContact, saveProfile };
+  return { state, profile, busy, dispatch, logIn, createAccount, refresh, signOut, search, openItem, loadContact, saveProfile, switchPreviewRole };
 }

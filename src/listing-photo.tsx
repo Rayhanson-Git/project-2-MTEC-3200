@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View, type ImageURISource } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, View, type ImageURISource } from 'react-native';
 import { Icon, type IconName } from './icons';
 import { colors } from './ui';
 import type { ListingPhoto } from './listing-data';
@@ -16,12 +16,47 @@ export function PhotoPanel({ source, height, label, crop = false, edgeToEdge = f
 }) {
   const [failed, setFailed] = useState(false);
   const uri = source?.uri;
-  useEffect(() => setFailed(false), [uri]);
+  const authorization = source?.headers?.Authorization;
+  const apiKey = source?.headers?.apikey;
+  const needsBrowserFetch = Platform.OS === 'web' && Boolean(authorization);
+  const [download, setDownload] = useState<{ uri: string; objectUrl: string }>();
+
+  useEffect(() => {
+    setFailed(false);
+    if (!needsBrowserFetch || !uri || !authorization) return;
+    const controller = new AbortController();
+    let objectUrl: string | undefined;
+
+    void (async () => {
+      try {
+        const response = await fetch(uri, {
+          headers: { Authorization: authorization, ...(apiKey ? { apikey: apiKey } : {}) },
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('Photo download failed.');
+        const blob = await response.blob();
+        if (controller.signal.aborted) return;
+        objectUrl = URL.createObjectURL(blob);
+        setDownload({ uri, objectUrl });
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      }
+    })();
+
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [uri, authorization, apiKey, needsBrowserFetch]);
+
+  const imageSource = needsBrowserFetch
+    ? download && download.uri === uri ? { uri: download.objectUrl } : undefined
+    : source;
 
   return (
     <View style={[styles.frame, { height, backgroundColor: backdrop }, edgeToEdge && styles.edgeToEdge]}>
-      {source && !failed ? (
-        <Image source={source} accessibilityLabel={label} accessible={Boolean(label)} resizeMode={crop ? 'cover' : 'contain'}
+      {imageSource && !failed ? (
+        <Image source={imageSource} accessibilityLabel={label} accessible={Boolean(label)} resizeMode={crop ? 'cover' : 'contain'}
           onError={() => setFailed(true)} style={styles.image} />
       ) : <Icon name={fallbackIcon} color={colors.mint} size={Math.min(50, Math.round(height / 2))} />}
     </View>

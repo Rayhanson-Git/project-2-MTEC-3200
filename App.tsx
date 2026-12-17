@@ -16,6 +16,8 @@ import { supabaseConfigured, type SignupAccount } from './lib/supabase';
 import { useHandoff } from './src/use-handoff';
 import { AccountScreen } from './src/account';
 
+const classDemo = __DEV__ && process.env.EXPO_PUBLIC_HANDOFF_CLASS_DEMO === '1';
+
 const backLabels = {
   home: 'Back to home',
   equipment: 'Back to equipment',
@@ -108,7 +110,7 @@ export default function App() {
 
 function HandoffApp() {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const { state, profile, busy, dispatch, logIn, createAccount, refresh, signOut, search, openItem, loadContact, saveProfile } = useHandoff();
+  const { state, profile, busy, dispatch, logIn, createAccount, refresh, signOut, search, openItem, loadContact, saveProfile, switchPreviewRole } = useHandoff(classDemo);
   const { route, equipment, loans, feedback } = state;
   const back = backRoute(route);
   const topLevel = route.page === 'home' || route.page === 'equipment' || route.page === 'activity'
@@ -131,7 +133,7 @@ function HandoffApp() {
   }, [feedback]);
 
   function renderPage() {
-    if (!supabaseConfigured) return <Heading title="Handoff" detail="Add the Supabase project configuration and restart Expo." />;
+    if (!classDemo && !supabaseConfigured) return <Heading title="Handoff" detail="Add the Supabase project configuration and restart Expo." />;
     if (!profile) return <SignIn logIn={logIn} createAccount={createAccount} busy={busy} />;
     const role = profile.role;
 
@@ -139,6 +141,7 @@ function HandoffApp() {
       case 'home':
         return <HomeScreen profile={profile} equipment={equipment} loans={loans} busy={busy} open={open} />;
       case 'account':
+        if (classDemo) return <Heading title="Demo account" detail="Choose a role from Home to continue the walkthrough." />;
         return <AccountScreen profile={profile} busy={busy} loadContact={loadContact} save={saveProfile}
           signOut={() => signOut()} />;
       case 'equipment':
@@ -178,6 +181,13 @@ function HandoffApp() {
         <ScrollView ref={scrollRef} key={JSON.stringify(route)} keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag" style={styles.scroll}>
           <Reveal style={styles.page}>
+            {classDemo && <Text style={styles.caption}>Class demo · Sample records on this phone</Text>}
+            {classDemo && (route.page === 'home' || route.page === 'account') && (
+              <View style={styles.toolbar}>
+                <TextAction label="Use borrower" disabled={profile?.role === 'borrower'} run={() => switchPreviewRole('borrower')} />
+                <TextAction label="Use lender" disabled={profile?.role === 'lender'} run={() => switchPreviewRole('lender')} />
+              </View>
+            )}
             {profile && route.page !== 'home' && route.page !== 'account' && (
               <View style={styles.toolbar}>
                 {back && !topLevel && <TextAction label={backLabels[back.page]} disabled={busy} run={() => open(back)} />}

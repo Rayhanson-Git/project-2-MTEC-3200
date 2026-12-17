@@ -5,9 +5,15 @@ Request campus equipment, coordinate pickup, and keep loan status clear.
 **MTEC3200 Project 2 · Solo project by Harvey Rayhanson Chowdhury**
 
 **Platform:** Expo / React Native, with Supabase for shared storage and authentication.  
-**Stage:** Class 14 testing and marketplace revision. Lenders can publish listings with photos and borrowers can search equipment and request pickup.
+**Final presentation:** December 15, 2026.
 
-**Demo and review:** [Open in Expo Go on the demo Wi-Fi](exp://192.168.0.204:8081) · [Run on another network](#run-locally) · [Current device and data check](docs/testing/final-device-check/README.md) · [Current iPhone reload verification](docs/testing/final-device-check/reload-verification.mp4) · [Class 12 screen recording](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4) · [Participant notes](docs/prototype-test.md) · [Final slides (PDF)](docs/presentation/Handoff.pdf) · [Reflection](docs/reflection.md) · [Rubric and change inventory](docs/design/submission-review.md).
+**Expo Go and video**
+
+[Open the app on the demo Wi-Fi](exp://192.168.0.204:8081) · [Run on another network](#run-locally) · [Class 12 phone walkthrough](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4) · [Final iPhone pickup and reload check](docs/testing/final-device-check/reload-verification.mp4)
+
+**Project materials**
+
+[Final slides (PDF)](docs/presentation/Handoff.pdf) · [Reflection](reflection.md) · [Participant notes](docs/prototype-test.md) · [System diagram](docs/system-diagram.png) · [Submission checklist](docs/design/submission-review.md)
 
 Handoff is the selected product name. Earlier research and sketches use **Campus Equipment Lending**, and the first design commit used the working title **CampusLend**.
 
@@ -30,11 +36,12 @@ Handoff/
 │   ├── presentation/      Final demo slides
 │   ├── process/           Prompting log
 │   ├── storyboard.png, storyboard-feedback.md
-│   ├── mvp.md, reflection.md, system-diagram.png
+│   ├── mvp.md, system-diagram.png
 │   └── wireframes.jpg, code-trace.md
 ├── README.md              Project overview and course materials
 ├── app.json, package.json, tsconfig.json
 ├── DATABASE-SCHEMA.md     Table definitions and restart check
+├── reflection.md          Final project reflection
 ├── PRD.md                 Product requirements and milestones
 ├── PROGRESS.md            Build and verification log
 └── AGENTS.md              Project guidance
@@ -46,7 +53,7 @@ Use [Project documents](#project-documents) for direct links to the course mater
 
 Use Node.js 22.13 or newer. Run `npm install`. Put your Supabase project URL and publishable key in `.env.local` at the repository root, then run `npm start` and open the project in the matching version of Expo Go. The Expo variables are `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Keep database credentials and demo passwords out of the repository. Use `npm run typecheck` to check the source.
 
-For a phone on another network, start Expo with `npm start -- --tunnel` and use the Expo Go URL or QR code shown in the terminal. That link is available while the development server is running.
+For a phone on another network, start Expo with `npm start -- --tunnel` and use the Expo Go URL or QR code shown in the terminal. The Expo Go links require a running development server. For the browser version on the Mac, run `npm start -- --web` with the same Supabase configuration. The browser uses the same account and loan records as Expo Go.
 
 For a new project, apply [the schema](supabase/schema.sql) once in the Supabase SQL Editor. Create four fictional demo users in Supabase Authentication, replace the four demo Auth UUIDs in [the seed script](supabase/seed.sql), then run it once. The [database schema](DATABASE-SCHEMA.md) describes the roles, stored records, and restart check.
 

@@ -1,13 +1,19 @@
 # Handoff · submission review
-December 9, 2026 • solo project
+December 16, 2026 · solo project
 
-## Presentation status
+## Final submission
 
-Ready for the in-class live demo. The remaining submission evidence is a continuous participant-run recording and an Expo link that works outside the demo Wi-Fi.
+Handoff was presented in class on December 15. The Project 2 brief says the repository is the grading source. The [Class 15 entry](https://profdora.notion.site/Class-15-Demo-and-defense-final-exam-414da96d871f800db2c7d851c72583d4) lists the exam and date without additional instructions. The [Class 14 Miro board](https://miro.com/app/board/uXjVEFVkex0=/?share_link_id=214832261589) lists the presentation contents and the six-slide maximum.
+
+| Requirement | Repository evidence |
+| --- | --- |
+| Expo link and phone recording | [README demo links](../../README.md) include the original Expo Go walkthrough and the later iPhone pickup and reload check. The Expo link serves the demo network. The run instructions cover separate networks. |
+| Working prototype | [Device and data checks](../testing/final-device-check/README.md) record the native check. Hosted developer tests also covered a full loan through receipt confirmation. |
+| Research, design and testing | [Project documents](../../README.md#project-documents) index the research, storyboard, wireframes, working-app test notes and fixes. |
+| Project files and technical documentation | [PRD](../../PRD.md), [AGENTS](../../AGENTS.md), [progress log](../../PROGRESS.md), [system diagram](../system-diagram.png), and [code trace](../code-trace.md). |
+| Presentation and reflection | [Six-slide PDF](../presentation/Handoff.pdf) and [project reflection](../../reflection.md). |
 
 ## Course evidence
-
-Professor Dora lists requirements as numbered instructions. The statuses below describe repository evidence. The Class 15 defense is scheduled for December 15. The project is due at the start of final class and the reflection by the end of exam day.
 
 | Class | Evidence found | Status |
 |---|---|---|
@@ -16,9 +22,9 @@ Professor Dora lists requirements as numbered instructions. The statuses below d
 | 10 · Select a concept | Crazy 8s, selection notes, original and revised storyboard, P4/P5 feedback, MVP and architecture. | Completed |
 | 11 · Test wireframes | Revised wireframe, classmate walkthrough, context files and Expo home screenshot. The classmate needed to scan before identifying the next tap. | Completed |
 | 12 · Build the interface | Eight-screen Expo Go walkthrough, code trace and initial build history. Recording duration is 1:12. | Completed |
-| 13 · Persist data | Supabase schema, Auth, roles, real listing and loan reads/writes, persisted return verification. Re-login/reload was checked through the client. A fresh borrower sign-in on iPhone retrieved the approved pickup appointment. The iPhone retrieved the saved appointment after an Expo Go app reload. | In progress |
-| 14 · Test and fix | Two working-app testers reported account-control issues. Notes, implemented fixes, diagram and final slides are present. The GitHub issue search returned one issue, the closed signup bug. The hosted loan verification is logged. | Device reload verified. Full participant-run recording pending. |
-| 15 · Demo and defense | Presentation includes a participant experience, design decision, live demo sequence and architecture. Reflection and code trace are present. | Prepared for in-person delivery |
+| 13 · Persist data | Supabase schema, Auth, roles, real listing and loan reads/writes, persisted return verification. Re-login/reload was checked through the client. A fresh borrower sign-in on iPhone retrieved the approved pickup appointment. The iPhone retrieved the saved appointment after an Expo Go app reload. | Verified |
+| 14 · Test and fix | Two working-app testers reported account-control issues. Notes, implemented fixes, diagram and final slides are present. The GitHub issue search returned one issue, the closed signup bug. The hosted loan verification is logged. | Test notes and revisions recorded. |
+| 15 · Demo and defense | Presentation includes a participant experience, design decision, live demo sequence and architecture. Reflection and code trace are present. | Presented on December 15 |
 
 ## Rubric cross-check
 
@@ -27,7 +33,7 @@ Professor Dora lists requirements as numbered instructions. The statuses below d
 | Research | 20 | Seven participants, two storyboard reviewers and two working-app reviewers. Shared test observations are paraphrases. A separate second session date and individual full-flow outcomes were not recorded. |
 | Problem definition | 10 | Synthesis cites four participants and explains why flexible informal lending often worked. The problem and HMW avoid prescribing an app. |
 | Design | 15 | Storyboard revisions and paper-test notes show what changed. Account and catalog revisions connect later feedback to specific controls. |
-| Technical build | 25 | Stored loan transitions, empty/error states and native exports are documented. Verify the final full flow on a real phone with someone outside the project, including retrieval after restart. Provide a reachable Expo URL and current recording for the reviewer. |
+| Technical build | 25 | Stored loan transitions, empty and error states, and native exports are documented. The notes capture two participants’ account-control feedback. The full-loan test and device reload are developer verification. |
 | Technical understanding | 15 | System diagram and code trace describe a request through the native client, Auth, database and storage. Individual defense happens in person. |
 | Process | 10 | Prompting log, progress log and dated commits exist. The historical branch has gaps between November 11 and November 30 and between November 30 and December 7. |
 | Presentation and reflection | 5 | Slides start from campus experience, explain a design decision and cue a live demo. Reflection explains the original assumption, changes and follow-up test. |
@@ -41,7 +47,7 @@ Professor Dora lists requirements as numbered instructions. The statuses below d
 - Lenders can add a title, description, pickup point, category, department and four ordered photos. Cover thumbnails appear on catalog and inventory rows. Borrowers can search stored listings, filter and switch between grid and list. The condition selector was removed.
 - Borrowers propose a return using the phone’s date and time controls. Lenders approve with a pickup time, location and directions, or decline. The borrower can retrieve the decision.
 - The final review replaced decorative artwork on signed-in borrower Home with two available listings that open directly. The approved status now points to the pickup time and place. Back returns to the originating screen. The signed-out welcome retains the original illustration. A conflicting profile edit reloads the latest record for review.
-- The final review restored 26 missing tracked files, aligned the README and code trace with the current screens, updated the diagram and added the usability findings and live demo sequence to the deck. A static landing page links the slides, earlier video and diagram.
+- The final review restored 26 missing tracked files, aligned the README and code trace with the current screens, updated the diagram and added the usability findings and live demo sequence to the deck. The README links the final slides, both videos and the diagram.
 
 ## Research check
 
