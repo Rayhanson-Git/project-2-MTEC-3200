@@ -1,6 +1,6 @@
 import type { MemberIdentity } from './member-profile';
 import { timestamp, type PickupSchedule } from './loan-schedule';
-import { maxListingDepartmentLength, maxListingDescriptionLength, maxListingPhotos,
+import { categoryLabels, maxListingDepartmentLength, maxListingDescriptionLength, maxListingPhotos,
   type CatalogFilters, type EquipmentCategory, type Listing, type ListingPhoto } from './listing-data';
 
 export type Role = 'borrower' | 'lender' | 'staff';
@@ -58,12 +58,26 @@ const loanActions = {
 
 export const statusText: Record<Status, { title: string; detail: string }> = {
   pending: { title: 'Waiting for approval', detail: 'The lender is reviewing your request.' },
-  approved: { title: 'Approved', detail: 'Check your pickup time and location.' },
+  approved: { title: 'Approved', detail: 'Pick it up at the time and place below.' },
   declined: { title: 'Declined', detail: 'The lender declined this request.' },
-  onLoan: { title: 'On loan', detail: 'The equipment has been collected.' },
+  onLoan: { title: 'On loan', detail: 'You have the equipment. Report the return once you hand it back.' },
   returnReported: { title: 'Return reported', detail: 'Waiting for the lending desk to confirm receipt.' },
   returned: { title: 'Return confirmed', detail: 'The loan is closed.' },
 };
+
+// The lending desk sees the same stage from the other side of the counter.
+const deskStatusDetail: Record<Status, string> = {
+  pending: 'Waiting for your decision.',
+  approved: 'Hand the equipment over at the pickup below, then record the collection.',
+  declined: 'This request was declined.',
+  onLoan: 'The borrower has the equipment.',
+  returnReported: 'The borrower says it is back. Check it in, then confirm receipt.',
+  returned: 'The loan is closed.',
+};
+
+export function statusDetail(status: Status, role: Role) {
+  return role === 'borrower' ? statusText[status].detail : deskStatusDetail[status];
+}
 
 type Feedback = { text: string; error?: boolean };
 
@@ -107,6 +121,14 @@ export function equipmentAvailability(item: Equipment, loans: Loan[]) {
     return 'Reserved or on loan';
   }
   return item.available ? 'Available' : 'Unavailable';
+}
+
+// The offline search used by the class demo. It reads the same fields as the catalog search in lib/supabase.ts:
+// every word has to appear in the title, lender, department, pickup location, description or category.
+export function matchesSearch(item: Equipment, query: string) {
+  const text = [item.name, item.lender, item.department, item.pickupLocation, item.description,
+    item.category && categoryLabels[item.category]].filter(Boolean).join(' ').toLowerCase();
+  return query.trim().toLowerCase().split(/\s+/).filter(Boolean).every(term => text.includes(term));
 }
 
 export function borrowerRequestIssue(item: Equipment, loans: Loan[]) {
@@ -238,7 +260,9 @@ export function demoReducer(state: DemoState, event: DemoEvent): DemoState {
         description: description?.trim() ?? existing?.description,
         department: department?.trim() ?? existing?.department,
         category: category === undefined ? existing?.category : category ?? undefined,
-        photos: photos?.flatMap(entry => entry.kind === 'saved' ? [entry.photo] : []) ?? existing?.photos,
+        // New photos stay on this device until the server stores them. The class demo has no server, so it keeps them here.
+        photos: photos?.map(entry => entry.kind === 'saved' ? entry.photo : { path: entry.uri, source: { uri: entry.uri, headers: {} } })
+          ?? existing?.photos,
       };
       return {
         ...state, route: { page: 'desk', role: 'lender' },

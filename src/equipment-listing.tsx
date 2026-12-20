@@ -6,6 +6,7 @@ import type { DemoEvent, Equipment } from './demo';
 import { categoryLabels, maxListingDepartmentLength, maxListingDescriptionLength,
   maxListingPhotos, type DraftPhoto, type EquipmentCategory } from './listing-data';
 import { PhotoPanel } from './listing-photo';
+import { listingArt } from './illustrations';
 import { Action, Card, Field, Heading, SectionHeading, TextAction, colors, styles as ui } from './ui';
 
 export function ListingScreen({ item, lenderName, busy, dispatch }: {
@@ -71,8 +72,10 @@ export function ListingScreen({ item, lenderName, busy, dispatch }: {
       <Heading title={item ? 'Edit equipment' : 'List equipment'} detail={`Lending as ${lenderName}`} />
       <SectionHeading>Equipment photos</SectionHeading>
       <Card>
-        {photos.length === 0 && <PhotoPanel height={98} fallbackIcon="camera" />}
-        <Text style={ui.body}>Add up to four photos. The first appears in the catalog.</Text>
+        {photos.length === 0 && <PhotoPanel height={140} art={listingArt(category)} />}
+        <Text style={ui.body}>
+          Add up to four photos. The first appears in the catalog. Until you add one, borrowers see a drawing for the category.
+        </Text>
         {photos.map((entry, index) => {
           const source = entry.kind === 'saved' ? entry.photo.source : { uri: entry.uri };
           return (
@@ -91,7 +94,7 @@ export function ListingScreen({ item, lenderName, busy, dispatch }: {
         })}
         {remaining > 0 && <Action label={picking ? 'Preparing photos…' : 'Add photos'} icon="camera"
           secondary disabled={busy || picking} run={() => void pickPhotos()} />}
-        {photoError && <Text accessibilityRole="alert" style={[ui.feedback, ui.notice]}>{photoError}</Text>}
+        {photoError ? <Text accessibilityRole="alert" style={[ui.feedback, ui.notice]}>{photoError}</Text> : null}
       </Card>
       <SectionHeading>Item details</SectionHeading>
       <Card>

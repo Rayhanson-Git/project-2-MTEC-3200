@@ -4,6 +4,7 @@ import { Icon, type IconName } from './icons';
 import { categoryLabels } from './listing-data';
 import { MemberAvatar } from './account';
 import { PhotoPanel } from './listing-photo';
+import { listingArt } from './illustrations';
 import { usePressMotion } from './motion';
 import { colors, StatusTag, styles as ui } from './ui';
 
@@ -41,7 +42,7 @@ export function CatalogCard({ item, availability, compact, list, open }: {
       <Animated.View style={[styles.card, list && styles.listCard, { transform: [{ scale }] }]}>
         <View style={list ? styles.listImage : styles.cover}>
           <PhotoPanel source={item.photos?.[0]?.source} height={list ? 98 : compact ? 142 : 172} crop edgeToEdge={!list}
-            fallbackIcon={item.category === 'camera' ? 'camera' : 'equipment'}
+            art={listingArt(item.category)}
             backdrop={item.category === 'audio' ? colors.mediaAlt : colors.media} />
           {!list && <View style={styles.coverBadge}>
             <StatusTag label={availability} tone={availability === 'Available' ? 'positive' : 'neutral'} />
@@ -49,7 +50,7 @@ export function CatalogCard({ item, availability, compact, list, open }: {
         </View>
         <View style={styles.cardBody}>
           <Text style={ui.section} numberOfLines={2}>{item.name}</Text>
-          {item.category && list && <Text style={styles.category}>{categoryLabels[item.category]}</Text>}
+          {item.category && list ? <Text style={styles.category}>{categoryLabels[item.category]}</Text> : null}
           <Text style={ui.caption} numberOfLines={1}>{department ?? item.lender}</Text>
           <View style={styles.pickupLine}>
             <Icon name="pin" color={colors.mint} size={15} />
