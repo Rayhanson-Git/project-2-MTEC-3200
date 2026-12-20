@@ -4,23 +4,31 @@ import { Animated, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-
 import { allowedLoanActions, statusDetail, statusText, type DemoEvent, type Equipment, type Loan, type Role } from './demo';
 import { ItemThumbnail } from './listing-photo';
 import { HandoffMini, HandoffTrack, Perforation } from './handoff-line';
-import { custody, passCode, recipientLabel, statusTone } from './loan-stages';
+import { custody, passCode, recipientLabel, statusTone, type Custody } from './loan-stages';
 import { Reveal, easeInOut, nativeDriver, useReducedMotion } from './motion';
 import { Action, Card, Field, InfoRow, Kicker, StatusTag, styles } from './ui';
 import { color, motion, radius, space, stroke, type } from './tokens';
 
 /** Lender on the left, borrower on the right, and the item between them on whichever side holds it now. */
+// How far along the line the item sits: with the lender, waiting to be checked in, or with the borrower.
+const place: Record<Custody, number> = { lender: 0, checkIn: 0.5, borrower: 1 };
+const custodyText: Record<Custody, string> = {
+  lender: 'The item is with the lender.',
+  borrower: 'The item is with the borrower.',
+  checkIn: 'The return is reported and waiting for the desk to check it in.',
+};
+
 function CustodyLine({ lender, recipient, holder, from }: {
   lender: string;
   recipient: string;
-  holder: 'lender' | 'borrower';
-  from?: 'lender' | 'borrower';
+  holder: Custody;
+  from?: Custody;
 }) {
   const reduced = useReducedMotion();
   const [width, setWidth] = useState(0);
-  const side = useRef(new Animated.Value(from && !reduced ? (from === 'borrower' ? 1 : 0) : holder === 'borrower' ? 1 : 0)).current;
+  const side = useRef(new Animated.Value(place[from && !reduced ? from : holder])).current;
   useEffect(() => {
-    const target = holder === 'borrower' ? 1 : 0;
+    const target = place[holder];
     if (reduced) { side.setValue(target); return; }
     const animation = Animated.timing(side, { toValue: target, duration: motion.long, delay: motion.short, easing: easeInOut, useNativeDriver: nativeDriver });
     animation.start();
@@ -28,7 +36,7 @@ function CustodyLine({ lender, recipient, holder, from }: {
   }, [holder, reduced, side]);
   const SQUARE = 10;
   return (
-    <View accessible accessibilityLabel={`From ${lender} to ${recipient}. The item is with the ${holder === 'lender' ? 'lender' : 'borrower'}.`} style={pass.custody}>
+    <View accessible accessibilityLabel={`From ${lender} to ${recipient}. ${custodyText[holder]}`} style={pass.custody}>
       <View style={pass.party}>
         <Text style={styles.infoLabel}>From</Text>
         <Text style={pass.partyName} numberOfLines={2}>{lender}</Text>
@@ -37,6 +45,7 @@ function CustodyLine({ lender, recipient, holder, from }: {
         <View style={pass.wireLine} />
         <View style={[pass.end, pass.endLeft]} />
         <View style={[pass.end, pass.endRight]} />
+        {holder === 'checkIn' && <Text style={pass.checkIn}>Check-in</Text>}
         {width > 0 && (
           <Animated.View style={[pass.item, { width: SQUARE, height: SQUARE,
             transform: [{ translateX: side.interpolate({ inputRange: [0, 1], outputRange: [8, width - SQUARE - 8] }) }] }]} />
@@ -162,4 +171,5 @@ const pass = StyleSheet.create({
   endLeft: { left: 0 },
   endRight: { right: 0 },
   item: { position: 'absolute', left: 0, top: 5, borderRadius: 2.5, backgroundColor: color.signal },
+  checkIn: { position: 'absolute', left: 0, right: 0, top: -10, textAlign: 'center', ...type.mono, color: color.wait, textTransform: 'uppercase' },
 });

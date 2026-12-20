@@ -30,9 +30,9 @@ describe('the handoff line', () => {
 });
 
 describe('the handoff pass', () => {
-  it('shows the item with the borrower only between collection and confirmed return', () => {
+  it('shows the item with the borrower only while it is on loan', () => {
     const holders = (['pending', 'approved', 'onLoan', 'returnReported', 'returned', 'declined'] as Status[]).map(custody);
-    expect(holders).toEqual(['lender', 'lender', 'borrower', 'borrower', 'lender', 'lender']);
+    expect(holders).toEqual(['lender', 'lender', 'borrower', 'checkIn', 'lender', 'lender']);
   });
 
   it('gives each loan a short, stable reference', () => {

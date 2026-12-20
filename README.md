@@ -53,7 +53,7 @@ Handoff is the selected product name. Earlier research and sketches use **Campus
 | **Authorized staff** | See the lender's pending handoffs, record the physical handover and confirm receipt when the lender has authorized them. |
 | **Everyone** | Create an account as a borrower or a lender, edit a profile with a photo, campus affiliation and bio, and keep contact details private. |
 
-Every loan opens as a **handoff pass**: who it is from and to, which side holds the item, and its five stages drawn as nodes on one line, with the current stage marked. The line moves when a loan steps forward, and every animation stays still when the phone is set to reduce motion. Listings without a photo show a line drawing for their category. The screens show loading, empty, unavailable, declined and failed-save states, and the database refuses any step taken out of order or by the wrong person.
+Every loan opens as a **handoff pass**: who it is from and to, which side holds the item (or that a return is waiting to be checked in), and its five stages drawn as nodes on one line, with the current stage marked. The line moves when a loan steps forward, and every animation stays still when the phone is set to reduce motion. Listings without a photo show a line drawing for their category. The screens show loading, empty, unavailable, declined and failed-save states, and the database refuses any step taken out of order or by the wrong person.
 
 <p align="center">
   <img src="assets/screens/home.webp" alt="Borrower home: search, counts of available listings and active loans, the next handoff ready for pickup with where, when and its progress line, and the listings available now" width="24%">

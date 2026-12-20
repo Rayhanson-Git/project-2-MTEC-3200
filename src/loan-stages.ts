@@ -25,9 +25,15 @@ export function statusTone(status: Status): Tone {
   return 'waiting';
 }
 
-/** Who has the item in their hands at this stage. */
-export function custody(status: Status): 'lender' | 'borrower' {
-  return status === 'onLoan' || status === 'returnReported' ? 'borrower' : 'lender';
+export type Custody = 'lender' | 'borrower' | 'checkIn';
+
+/**
+ * Where the item is at this stage. After the borrower reports a return, the records say only that it is on its way
+ * back: the desk has not checked it in yet, so neither side is named as holding it.
+ */
+export function custody(status: Status): Custody {
+  if (status === 'returnReported') return 'checkIn';
+  return status === 'onLoan' ? 'borrower' : 'lender';
 }
 
 /** A short reference printed on the pass, so a borrower and the desk can name the same loan out loud. */
