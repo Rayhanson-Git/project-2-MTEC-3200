@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 import { DatabaseError, readHandoff, readProfileContact, registerAccount, searchCatalog, signIn, writeHandoff, writeProfile, type Session, type SignupAccount } from '../lib/supabase';
-import { sampleEquipment } from '../lib/sample-data';
+import { classDemoEquipment, sampleLoans } from '../lib/sample-data';
 import type { ProfileDraft } from './member-profile';
 import type { CatalogFilters } from './listing-data';
-import { demoReducer, type DemoEvent, type DemoState, type Equipment } from './demo';
+import { demoReducer, matchesSearch, type DemoEvent, type DemoState, type Equipment } from './demo';
 
 const initialState: DemoState = { route: { page: 'home' }, equipment: [], loans: [], nextId: 1 };
 
@@ -12,9 +12,11 @@ const previewProfiles = {
   borrower: { id: 'demo-borrower', role: 'borrower', display_name: 'Demo borrower' },
   lender: { id: 'demo-lender', role: 'lender', display_name: 'Campus Lending Desk' },
 } as const;
+// The class demo opens with the fictional Class 12 loans: one approved pickup, one closed loan and one decline.
 const previewState: DemoState = {
   ...initialState,
-  equipment: sampleEquipment.map(item => ({ ...item, lenderId: previewProfiles.lender.id })),
+  equipment: classDemoEquipment.map(item => ({ ...item, lenderId: previewProfiles.lender.id })),
+  loans: sampleLoans,
 };
 
 export function useHandoff(preview = false) {
@@ -38,13 +40,7 @@ export function useHandoff(preview = false) {
   }
 
   const search = useCallback((query: string) => {
-    if (preview) {
-      const terms = query.trim().toLowerCase().split(/\s+/);
-      return Promise.resolve(current.current.equipment.filter(item => {
-        const text = [item.name, item.lender, item.department, item.description].join(' ').toLowerCase();
-        return terms.every(term => text.includes(term));
-      }));
-    }
+    if (preview) return Promise.resolve(current.current.equipment.filter(item => matchesSearch(item, query)));
     const account = session.current;
     if (!account) return Promise.reject(new Error('Sign in to search the catalog.'));
     return searchCatalog(account, query);

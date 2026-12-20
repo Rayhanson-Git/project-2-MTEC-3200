@@ -1,0 +1,10 @@
+{
+  "name": "handoff-artwork",
+  "private": true,
+  "type": "module",
+  "description": "Draws the Handoff illustrations, app icon and README artwork in ../assets. Run: npm install && npm run build",
+  "scripts": { "build": "node artwork.mjs" },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

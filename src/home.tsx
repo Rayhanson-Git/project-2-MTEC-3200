@@ -1,19 +1,24 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import type { Profile } from '../lib/supabase';
 import { deskLoans, equipmentAvailability, statusText, type DemoState, type Route } from './demo';
 import { HandoffArtwork } from './handoff-artwork';
+import { brandMark } from './illustrations';
 import { Icon } from './icons';
 import { CatalogCard, FilterChip } from './catalog-ui';
+import { ItemThumbnail } from './listing-photo';
 import { Action, Card, EmptyState, Heading, RecordRow, SectionHeading, colors, styles as ui } from './ui';
 
 export function WelcomePanel() {
   return (
     <View style={styles.welcome}>
       <View style={styles.welcomeCopy}>
-        <View style={styles.brandMark}><Icon name="camera" color={colors.accent} size={25} /></View>
+        <Image accessible={false} source={brandMark} style={styles.logo} />
         <Heading title="Handoff" detail="Campus equipment checkout" />
       </View>
       <HandoffArtwork />
+      <Text style={ui.body}>
+        Ask for gear before you make the trip, see exactly where to pick it up, and keep every loan visible until it is back with its lender.
+      </Text>
     </View>
   );
 }
@@ -68,6 +73,7 @@ export function HomeScreen({ profile, equipment, loans, busy, open }: Pick<DemoS
           {latest && latestItem ? (
             <RecordRow title={latestItem.name} detail={latestItem.lender} badge={statusText[latest.status].title}
               tone={latest.status === 'approved' ? 'positive' : 'waiting'} icon="activity" action="View loan"
+              thumbnail={<ItemThumbnail item={latestItem} size={48} />}
               run={() => open({ page: 'loan', loanId: latest.id, role })} />
           ) : (
             <EmptyState title="No active requests" detail="Your next request will appear here." />
@@ -95,6 +101,7 @@ export function HomeScreen({ profile, equipment, loans, busy, open }: Pick<DemoS
 const styles = StyleSheet.create({
   welcome: { gap: 10 },
   welcomeCopy: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 11 },
+  logo: { width: 48, height: 48, flexShrink: 0 },
   brandMark: { width: 43, height: 43, borderRadius: 12, backgroundColor: colors.raised, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   summary: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
   shelf: { gap: 9 },

@@ -1,12 +1,12 @@
 import { useState, type Dispatch } from 'react';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 import {
   deskLoans, equipmentAvailability, statusText,
   type DemoEvent, type DemoState, type Equipment, type Loan, type Role, type Route,
 } from './demo';
 import { Action, Card, EmptyState, Field, Heading, RecordRow, SectionHeading, styles } from './ui';
 
-import { PhotoPanel } from './listing-photo';
+import { ItemThumbnail } from './listing-photo';
 import { SchedulePicker } from './schedule-picker';
 import { formatSchedule, timestamp } from './loan-schedule';
 
@@ -30,7 +30,7 @@ export function DeskScreen({ equipment, loans, role, open }: Pick<DemoState, 'eq
         if (!item) return null;
         return (
           <RecordRow key={loan.id} title={item.name} badge={statusText[loan.status].title}
-            tone={loan.status === 'approved' ? 'positive' : 'waiting'} icon="activity"
+            tone={loan.status === 'approved' ? 'positive' : 'waiting'} icon="activity" thumbnail={<ItemThumbnail item={item} size={48} />}
             action={loan.status === 'pending' ? 'Review request' : 'Open handoff'}
             run={() => open(loan.status === 'pending' ? { page: 'review', loanId: loan.id }
               : { page: 'loan', loanId: loan.id, role })} />
@@ -42,12 +42,8 @@ export function DeskScreen({ equipment, loans, role, open }: Pick<DemoState, 'eq
           {equipment.length === 0 && <EmptyState title="No equipment listed" detail="Add your first item to start accepting requests." />}
           {equipment.map(item => (
             <RecordRow key={item.id} title={item.name} detail={[item.department, item.pickupLocation].filter(Boolean).join(' • ')}
-              badge={equipmentAvailability(item, loans)} icon={/camera/i.test(item.name) ? 'camera' : 'equipment'}
-              thumbnail={item.photos?.[0] && (
-                <View style={{ width: 60 }}>
-                  <PhotoPanel source={item.photos[0].source} height={60} crop />
-                </View>
-              )}
+              badge={equipmentAvailability(item, loans)} icon="equipment"
+              thumbnail={<ItemThumbnail item={item} />}
               action="Edit equipment" run={() => open({ page: 'listing', itemId: item.id })} />
           ))}
         </>
@@ -60,7 +56,7 @@ export function DeskScreen({ equipment, loans, role, open }: Pick<DemoState, 'eq
             if (!item) return null;
             return (
               <RecordRow key={loan.id} title={item.name} icon="activity" badge={statusText[loan.status].title}
-                tone="closed" action="View past record" run={() => open({ page: 'loan', loanId: loan.id, role })} />
+                thumbnail={<ItemThumbnail item={item} size={48} />} tone="closed" action="View past record" run={() => open({ page: 'loan', loanId: loan.id, role })} />
             );
           })}
         </>
@@ -89,7 +85,7 @@ export function ReviewScreen({ item, loan, dispatch, busy }: {
       <Card>
         <Text style={styles.label}>Proposed return</Text>
         <Text style={styles.body}>{loan.expectedReturn ? formatSchedule(loan.expectedReturn) : 'No return time proposed.'}</Text>
-        {loan.requestNote && <Text style={styles.body}>Borrower note: {loan.requestNote}</Text>}
+        {loan.requestNote ? <Text style={styles.body}>Borrower note: {loan.requestNote}</Text> : null}
       </Card>
       <Card>
         {declining ? (

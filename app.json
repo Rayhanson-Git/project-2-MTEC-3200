@@ -5,6 +5,17 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "platforms": ["ios", "android", "web"],
-    "userInterfaceStyle": "dark"
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#09131B",
+    "icon": "./assets/app-icon/icon.png",
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/app-icon/adaptive-icon.png",
+        "backgroundColor": "#10262F"
+      }
+    },
+    "web": {
+      "favicon": "./assets/app-icon/favicon.png"
+    }
   }
 }

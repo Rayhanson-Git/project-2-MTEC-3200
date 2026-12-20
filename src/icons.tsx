@@ -12,6 +12,8 @@ const artwork = {
   camera: require('../assets/icons/camera.png'),
   arrow: require('../assets/icons/arrow.png'),
   plus: require('../assets/icons/plus.png'),
+  clock: require('../assets/icons/clock.png'),
+  return: require('../assets/icons/return.png'),
 };
 
 export type IconName = keyof typeof artwork;

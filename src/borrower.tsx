@@ -5,12 +5,13 @@ import {
   type DemoEvent, type DemoState, type Equipment, type Route,
 } from './demo';
 import { Action, Card, EmptyState, Heading, RecordRow, SectionHeading, StatusTag, colors, styles } from './ui';
-import { PhotoGallery, PhotoPanel } from './listing-photo';
+import { ItemThumbnail, PhotoGallery, PhotoPanel } from './listing-photo';
 import { categoryLabels, type CatalogFilters, type EquipmentCategory } from './listing-data';
 import { Reveal } from './motion';
 import { CatalogCard, FilterChip, ListingSource } from './catalog-ui';
 import { Icon } from './icons';
 import { SchedulePicker } from './schedule-picker';
+import { listingArt } from './illustrations';
 
 type Open = (route: Route) => void;
 
@@ -145,11 +146,11 @@ export function RequestScreen({ item, loans, busy = false, dispatch }: {
     <>
       {(item.photos?.length ?? 0) > 0
         ? <PhotoGallery photos={item.photos ?? []} title={item.name} />
-        : <PhotoPanel height={130} fallbackIcon={item.category === 'camera' ? 'camera' : 'equipment'} />}
+        : <PhotoPanel height={200} art={listingArt(item.category)} backdrop={item.category === 'audio' ? colors.mediaAlt : colors.media} />}
       <Heading title={item.name} />
       <View style={market.filter}>
         <StatusTag label={availability} tone={availability === 'Available' ? 'positive' : 'neutral'} />
-        {item.category && <StatusTag label={categoryLabels[item.category]} />}
+        {item.category ? <StatusTag label={categoryLabels[item.category]} /> : null}
       </View>
       <ListingSource item={item} />
       {!showRequest && !issue && <Action label="Request to borrow" icon="arrow" run={() => setShowRequest(true)} />}
@@ -165,12 +166,12 @@ export function RequestScreen({ item, loans, busy = false, dispatch }: {
             run={() => { if (expectedReturn) dispatch({ type: 'request', expectedReturn: expectedReturn.toISOString(), requestNote: '' }); }} />
         </Reveal>
       )}
-      {item.description && (
+      {item.description ? (
         <View style={market.about}>
           <SectionHeading>About this item</SectionHeading>
           <Text style={styles.body}>{item.description}</Text>
         </View>
-      )}
+      ) : null}
     </>
   );
 }
@@ -199,6 +200,7 @@ function ActivityGroup({ title, equipment, loans, open }: Pick<DemoState, 'equip
         if (!item) return null;
         const past = loan.status === 'returned' || loan.status === 'declined';
         return <RecordRow key={loan.id} title={item.name} detail={item.lender} icon="activity" badge={statusText[loan.status].title}
+          thumbnail={<ItemThumbnail item={item} size={48} />}
           tone={past ? 'closed' : loan.status === 'approved' ? 'positive' : 'waiting'} action="View request"
           run={() => open({ page: 'loan', loanId: loan.id, role: 'borrower' })} />;
       })}

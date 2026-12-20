@@ -23,7 +23,7 @@ export function Heading({ title, detail }: { title: string; detail?: string }) {
   return (
     <View style={styles.heading}>
       <Text accessibilityRole="header" style={styles.title}>{title}</Text>
-      {detail && <Text style={styles.body}>{detail}</Text>}
+      {detail ? <Text style={styles.body}>{detail}</Text> : null}
     </View>
   );
 }
@@ -122,11 +122,28 @@ export function RecordRow({ title, detail, badge, tone, icon, thumbnail, action,
       {thumbnail ?? <View style={styles.recordIcon}><Icon name={icon} color={colors.accent} size={24} /></View>}
       <View style={styles.rowCopy}>
         <Text style={styles.section}>{title}</Text>
-        {detail && <Text style={styles.caption}>{detail}</Text>}
-        {badge && <StatusTag label={badge} tone={tone} />}
+        {detail ? <Text style={styles.caption}>{detail}</Text> : null}
+        {badge ? <StatusTag label={badge} tone={tone} /> : null}
       </View>
       <Icon name="arrow" color={colors.muted} size={19} />
     </Pressable>
+  );
+}
+
+export function InfoRow({ icon, label, value, emphasis = false }: {
+  icon: IconName;
+  label: string;
+  value: string;
+  emphasis?: boolean;
+}) {
+  return (
+    <View style={styles.infoRow}>
+      <View style={styles.infoIcon}><Icon name={icon} color={emphasis ? colors.accent : colors.mint} size={18} /></View>
+      <View style={styles.rowCopy}>
+        <Text style={styles.caption}>{label}</Text>
+        <Text style={emphasis ? styles.section : styles.label}>{value}</Text>
+      </View>
+    </View>
   );
 }
 
@@ -142,7 +159,7 @@ export function EmptyState({ title, detail }: { title: string; detail: string })
   );
 }
 
-export function Field({ label, value, change, hint, multiline = false, maxLength = 240, keyboardType }: {
+export function Field({ label, value, change, hint, multiline = false, maxLength = 240, keyboardType, disabled = false }: {
   label: string;
   value: string;
   change: (next: string) => void;
@@ -150,12 +167,14 @@ export function Field({ label, value, change, hint, multiline = false, maxLength
   multiline?: boolean;
   maxLength?: number;
   keyboardType?: KeyboardTypeOptions;
+  disabled?: boolean;
 }) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <TextInput accessibilityLabel={label} placeholder={hint} placeholderTextColor={colors.muted}
-        style={[styles.input, multiline && styles.multiline]} value={value} onChangeText={change}
+        style={[styles.input, multiline && styles.multiline, disabled && styles.dim]} value={value} onChangeText={change}
+        editable={!disabled} accessibilityState={{ disabled }}
         multiline={multiline} maxLength={maxLength} keyboardType={keyboardType}
         autoCapitalize={keyboardType === 'email-address' ? 'none' : undefined}
         autoCorrect={keyboardType === 'email-address' ? false : undefined} />
@@ -186,6 +205,8 @@ export const styles = StyleSheet.create({
   record: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 70, padding: 12, borderRadius: 13, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   recordIcon: { width: 43, height: 43, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.raised, borderRadius: 10 },
   rowCopy: { flex: 1, minWidth: 0, gap: 4 },
+  infoRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 11, minWidth: 0 },
+  infoIcon: { width: 32, height: 32, marginTop: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.raised, borderRadius: 9 },
   empty: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderStyle: 'dashed', borderRadius: 13, padding: 12, gap: 11 },
   button: {
     minHeight: 50, flexDirection: 'row', justifyContent: 'center',
