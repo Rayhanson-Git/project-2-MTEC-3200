@@ -20,7 +20,7 @@ Seven participants described borrowing or lending campus equipment. Six were out
 
 What surprised me was that flexible loans often worked well. P3 returned a laptop without a fixed date, and P7 returned equipment within the period agreed with the lender. Handoff should give people visibility while leaving the timing to each lender and borrower.
 
-[Research synthesis](docs/research/synthesis/synthesis.md) · [Journey map](docs/research/synthesis/journey-map.png) · [Comparative analysis](docs/research/comparison/comparative-analysis.md) · [Storyboard feedback](docs/storyboard-feedback.md)
+[Research synthesis](docs/research/synthesis/synthesis.md) · [Journey map](docs/research/synthesis/journey-map.png) · [Comparative analysis](docs/research/comparison/comparative-analysis.md) · [Storyboard feedback](docs/design/storyboard-feedback.md)
 
 ## Users
 
@@ -62,7 +62,7 @@ The sign-in screen puts account creation above the sign-in fields. In the Accoun
 | Equipment listing | Lender | Publish equipment and manage availability | Title, description, up to four photos, department, category, pickup location, availability | Save equipment | Lending desk |
 | Account | All signed-in roles | Manage profile and sign out | Photo, name, campus affiliation, bio, private contact details, and role | Edit profile | Profile editor or sign-in screen |
 
-[Wireframes](docs/wireframes.jpg)
+[Wireframes](docs/design/wireframes.jpg)
 
 ## Features
 
