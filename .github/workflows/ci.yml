@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type-check the app
+        run: npm run typecheck
+      - name: Test the loan rules and pickup schedule
+        run: npm test
+      - name: Check every relative link in the docs
+        run: npm run check:links
+      - name: Bundle the app for iOS, Android and the web
+        run: npx expo export --platform ios --platform android --platform web --output-dir "$RUNNER_TEMP/handoff-export"
