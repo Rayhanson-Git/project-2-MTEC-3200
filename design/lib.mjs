@@ -2,9 +2,10 @@
 // Everything is plain SVG built from numbers, so the same script always draws the same pictures.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
 
-export const HERE = path.dirname(new URL(import.meta.url).pathname);
+export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, '..');
 
 // The app's own palette (src/ui.tsx), plus the amber of the equipment tag in the welcome photo.

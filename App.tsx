@@ -163,7 +163,7 @@ function HandoffApp() {
         if (loan && item) return route.page === 'review'
           ? <ReviewScreen item={item} loan={loan} dispatch={dispatch} busy={busy} />
           // A fresh form after every saved step, so a note written for one action is not sent again with the next.
-          : <LoanDetails key={`${loan.id}-${loan.status}-${loan.usageNote ?? ''}`} item={item} loan={loan} role={route.role} dispatch={dispatch} />;
+          : <LoanDetails key={`${loan.id}-${loan.status}-${loan.usageNote ?? ''}`} item={item} loan={loan} role={route.role} busy={busy} dispatch={dispatch} />;
         break;
       }
       case 'listing': {

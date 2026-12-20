@@ -34,10 +34,11 @@ function LoanProgress({ status }: { status: Status }) {
   );
 }
 
-export function LoanDetails({ item, loan, role, dispatch }: {
+export function LoanDetails({ item, loan, role, busy, dispatch }: {
   item: Equipment;
   loan: Loan;
   role: Role;
+  busy: boolean;
   dispatch: Dispatch<DemoEvent>;
 }) {
   const [note, setNote] = useState('');
@@ -60,6 +61,8 @@ export function LoanDetails({ item, loan, role, dispatch }: {
           : loan.status === 'returned' || declined ? 'closed' : 'waiting'} />
         <Text style={styles.body}>{statusDetail(loan.status, role)}</Text>
         {declined && loan.decisionNote ? <InfoRow icon="activity" label="Lender’s note" value={loan.decisionNote} /> : null}
+        {declined && loan.expectedReturn
+          ? <InfoRow icon="return" label="Proposed return" value={formatSchedule(loan.expectedReturn)} /> : null}
       </Card>
       {!declined && (loan.pickupLocation || loan.pickupAt || loan.expectedReturn) ? (
         <View style={[pass.card, pickupAhead && pass.ahead]}>
@@ -79,9 +82,10 @@ export function LoanDetails({ item, loan, role, dispatch }: {
       {actions.length > 0 && (
         <>
           <SectionHeading>Next action</SectionHeading>
-          {role === 'borrower' && <Field label="Update or return note (optional)" value={note} change={setNote} multiline />}
+          {/* Locked while saving: the form starts fresh once the step is saved, so nothing typed meanwhile is lost. */}
+          {role === 'borrower' && <Field label="Update or return note (optional)" value={note} change={setNote} multiline disabled={busy} />}
           {[...actions].reverse().map(({ action, label }) => (
-            <Action key={action} label={label} secondary={action === 'stillUsing'}
+            <Action key={action} label={label} secondary={action === 'stillUsing'} disabled={busy}
               run={() => dispatch({ type: 'updateLoan', action, note })} />
           ))}
         </>

@@ -159,7 +159,7 @@ export function EmptyState({ title, detail }: { title: string; detail: string })
   );
 }
 
-export function Field({ label, value, change, hint, multiline = false, maxLength = 240, keyboardType }: {
+export function Field({ label, value, change, hint, multiline = false, maxLength = 240, keyboardType, disabled = false }: {
   label: string;
   value: string;
   change: (next: string) => void;
@@ -167,12 +167,14 @@ export function Field({ label, value, change, hint, multiline = false, maxLength
   multiline?: boolean;
   maxLength?: number;
   keyboardType?: KeyboardTypeOptions;
+  disabled?: boolean;
 }) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <TextInput accessibilityLabel={label} placeholder={hint} placeholderTextColor={colors.muted}
-        style={[styles.input, multiline && styles.multiline]} value={value} onChangeText={change}
+        style={[styles.input, multiline && styles.multiline, disabled && styles.dim]} value={value} onChangeText={change}
+        editable={!disabled} accessibilityState={{ disabled }}
         multiline={multiline} maxLength={maxLength} keyboardType={keyboardType}
         autoCapitalize={keyboardType === 'email-address' ? 'none' : undefined}
         autoCorrect={keyboardType === 'email-address' ? false : undefined} />
