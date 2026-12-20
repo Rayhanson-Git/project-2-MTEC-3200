@@ -2,8 +2,12 @@
 // Everything is plain SVG built from numbers, so the same script always draws the same pictures.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
+import opentype from 'opentype.js';
+
+const require = createRequire(import.meta.url);
 
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, '..');
@@ -28,6 +32,44 @@ export const C = {
 };
 
 export const r2 = (n) => Math.round(n * 100) / 100;
+
+// Every word is converted to outlines, so the README images look the same everywhere and need no web fonts.
+const fontFile = (file) => require.resolve(`@fontsource/inter/files/${file}`);
+const load = (p) => opentype.parse(fs.readFileSync(p).buffer.slice(0));
+export const F = {
+  body: load(fontFile('inter-latin-400-normal.woff')),
+  medium: load(fontFile('inter-latin-600-normal.woff')),
+  heavy: load(fontFile('inter-latin-800-normal.woff')),
+};
+
+export const measure = (str, font, size, tracking = 0) => font.getAdvanceWidth(str, size, { letterSpacing: tracking, kerning: true });
+
+// Outlined text. anchor: start | middle | end. tracking is in em.
+export function text(str, { font = F.body, size = 16, x = 0, y = 0, fill = C.text, anchor = 'start', tracking = 0, opacity } = {}) {
+  const w = measure(str, font, size, tracking);
+  const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
+  const d = font.getPath(str, x0, y, size, { letterSpacing: tracking, kerning: true }).toPathData(2);
+  return `<path d="${d}" fill="${fill}"${opacity != null ? ` opacity="${opacity}"` : ''}/>`;
+}
+
+export function wrap(str, font, size, maxWidth) {
+  const lines = []; let line = '';
+  for (const w of str.split(/\s+/)) {
+    const t = line ? `${line} ${w}` : w;
+    if (measure(t, font, size) > maxWidth && line) { lines.push(line); line = w; } else line = t;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+export function paragraph(str, { font = F.body, size = 16, x = 0, y = 0, width = 300, lineHeight = 1.5, fill = C.muted, maxLines = 99 } = {}) {
+  const lines = wrap(str, font, size, width);
+  if (lines.length > maxLines) throw new Error(`Too long for ${maxLines} lines: ${str}`);
+  return { svg: lines.map((l, i) => text(l, { font, size, x, y: y + i * size * lineHeight, fill })).join(''), height: lines.length * size * lineHeight };
+}
+
+// Small capitals label, like the "Your pickup" heading in the app.
+export const label = (str, o = {}) => text(str.toUpperCase(), { font: F.heavy, size: 13, fill: C.accent, tracking: 0.06, ...o });
 
 export const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
