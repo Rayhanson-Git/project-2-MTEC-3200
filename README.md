@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="Handoff mark: a cream checkout tag on an evergreen plate, with one arrow passing an item out and one bringing it back" width="112">
+  <img src="assets/logo.svg" alt="Handoff mark: two rings for a lender and a borrower, joined by a cream arc carrying the item out and a teal arc bringing it back, with the item as a crimson square at the top" width="112">
 </p>
 
 <h1 align="center">Handoff</h1>
@@ -8,11 +8,11 @@
 
 <p align="center">
   <a href="https://github.com/Rayhanson-Git/project-2-MTEC-3200/actions/workflows/ci.yml"><img src="https://github.com/Rayhanson-Git/project-2-MTEC-3200/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/version-1.1.0-E3A452" alt="Version 1.1.0">
+  <img src="https://img.shields.io/badge/version-1.2.0-F25856" alt="Version 1.2.0">
   <img src="https://img.shields.io/badge/Expo-SDK%2058-163B43" alt="Expo SDK 58">
   <img src="https://img.shields.io/badge/runs%20in-Expo%20Go-163B43" alt="Runs in Expo Go">
   <img src="https://img.shields.io/badge/Supabase-Auth%20%7C%20Postgres%20%7C%20Storage-163B43" alt="Supabase Auth, Postgres and Storage">
-  <img src="https://img.shields.io/badge/tests-20-163B43" alt="20 tests">
+  <img src="https://img.shields.io/badge/tests-74-163B43" alt="74 tests">
   <img src="https://img.shields.io/badge/MTEC3200-Project%202-10262F" alt="MTEC3200 Project 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-09131B" alt="MIT licence"></a>
 </p>
@@ -29,7 +29,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/hero.svg" alt="Handoff banner: the mark, the line 'Ask for campus equipment before you make the trip, see exactly where to pick it up, and keep every loan visible until it is back with its lender', seven campus interviews, three roles and five steps from request to return, beside a phone showing an approved camera loan with its pickup place, time and directions" width="100%">
+  <img src="assets/hero.svg" alt="Handoff banner: the mark, the line 'Ask for campus equipment before you make the trip, see exactly where to pick it up, and keep every loan visible until it is back with its lender', seven campus interviews, three roles and five stages from request to return, a map of the item travelling from lender to borrower and back, and a phone showing the handoff pass for an approved camera loan" width="100%">
 </p>
 
 ## About
@@ -53,13 +53,13 @@ Handoff is the selected product name. Earlier research and sketches use **Campus
 | **Authorized staff** | See the lender's pending handoffs, record the physical handover and confirm receipt when the lender has authorized them. |
 | **Everyone** | Create an account as a borrower or a lender, edit a profile with a photo, campus affiliation and bio, and keep contact details private. |
 
-Listings without a photo show a drawing for their category. The screens show loading, empty, unavailable, declined and failed-save states, and the database refuses any step taken out of order or by the wrong person.
+Every loan opens as a **handoff pass**: who it is from and to, which side holds the item (or that a return is waiting to be checked in), and its five stages drawn as nodes on one line, with the current stage marked. The line moves when a loan steps forward, and every animation stays still when the phone is set to reduce motion. Listings without a photo show a line drawing for their category. The screens show loading, empty, unavailable, declined and failed-save states, and the database refuses any step taken out of order or by the wrong person.
 
 <p align="center">
-  <img src="assets/screens/home.webp" alt="Borrower home: search campus equipment, two available listings with category drawings, campus lenders and current activity" width="24%">
-  <img src="assets/screens/browse.webp" alt="Browse equipment: search field, category and availability filters, and a grid of six listings" width="24%">
-  <img src="assets/screens/pickup.webp" alt="An approved camera loan: the Your pickup panel shows where, when, directions and the proposed return above the loan progress" width="24%">
-  <img src="assets/screens/desk.webp" alt="Lending desk: add equipment, the request and handoff queue, and the lender's inventory with availability" width="24%">
+  <img src="assets/screens/home.webp" alt="Borrower home: search, counts of available listings and active loans, the next handoff ready for pickup with where, when and its progress line, and the listings available now" width="24%">
+  <img src="assets/screens/browse.webp" alt="Browse equipment: search field, category and availability filters, a grid and list switch, and a grid of six listings with category line drawings" width="24%">
+  <img src="assets/screens/pickup.webp" alt="An approved camera loan as a handoff pass: from Photography Lab to you, the loan progress line at step 2 of 5, and the pickup place and time below" width="24%">
+  <img src="assets/screens/desk.webp" alt="Lending desk: counts of requests, pickups, loans out and returns, then the request and handoff queue with each loan's progress line" width="24%">
 </p>
 
 <p align="center"><sub>Borrower home, the catalog, an approved pickup and the lending desk. Captured from the web build in class demo mode, which uses fictional records.</sub></p>
@@ -158,6 +158,7 @@ This diagram shows the running app. The [Snipe-IT analysis](docs/research/compar
 - `src/demo.ts` holds the loan rules: which role can take which step from which status, request and pickup validation, and the listing checks. The same rules run before every save, and the Postgres function `handoff_loan_action` in `supabase/schema.sql` enforces them again on the server.
 - `lib/supabase.ts` is the only network code. It signs in through Supabase Auth, reads and writes through the Data API with the signed-in user's token, and uploads resized JPEGs to private Storage.
 - `src/use-handoff.ts` connects the screens to either Supabase or the class demo's in-memory records.
+- `src/tokens.ts` holds the design system: colours, type, spacing, shapes and motion. `src/handoff-line.tsx` draws the handoff line and the pass's perforations, and `src/motion.tsx` holds the animations, each of which checks the reduce-motion setting.
 
 ## Run locally
 
@@ -165,7 +166,7 @@ Use Node.js 22.13 or newer. Run `npm install`. Put your Supabase project URL and
 
 For a phone on another network, start Expo with `npm start -- --tunnel` and use the Expo Go URL or QR code shown in the terminal. The Expo Go links require a running development server. For the browser version on the Mac, run `npm start -- --web` with the same Supabase configuration. The browser uses the same account and loan records as Expo Go.
 
-**Class demo without Supabase.** Start Expo with `EXPO_PUBLIC_HANDOFF_CLASS_DEMO=1 npm start` (add `-- --web` for the browser). The development build then opens signed in with fictional records: six listings and three sample loans. **Use borrower** and **Use lender** switch between the two views of the same in-memory records, and reloading the app resets them. Release builds ignore the setting.
+**Class demo without Supabase.** Start Expo with `EXPO_PUBLIC_HANDOFF_CLASS_DEMO=1 npm start` (add `-- --web` for the browser). The development build then opens signed in with fictional records: six listings and three sample loans. The **Borrower** and **Lender** switch at the top of Home moves between the two views of the same in-memory records, and reloading the app resets them. Release builds ignore the setting.
 
 For a new project, apply [the schema](supabase/schema.sql) once in the Supabase SQL Editor. Create four fictional demo users in Supabase Authentication, replace the four demo Auth UUIDs in [the seed script](supabase/seed.sql), then run it once. The [database schema](DATABASE-SCHEMA.md) describes the roles, stored records, and restart check.
 
@@ -175,15 +176,15 @@ Apply [the catalog metadata migration](supabase/catalog-metadata.sql) after the 
 
 To enable self-service signup, apply [the account signup migration](supabase/account-signup.sql) to the project. In Supabase Auth, enable email signup and turn off **Confirm email** for immediate access. In Expo Go, tap **Create an account** and select **Borrow equipment** or **Lend equipment**. Enter an email and password. Lenders also enter the name shown on their listings. Staff access is assigned separately.
 
-1. Sign in as a borrower. Open a photo listing from Home, or use **Search campus equipment** and switch between grid and list.
+1. Sign in as a borrower. Open a photo listing from Home, or tap the search field on Home and switch between grid and list.
 2. Tap **Request to borrow**, choose a future return date and time, and send the request. Open **My activity** to see the pending loan.
 3. As the listing’s lender, open the lending desk. Approve with a location, pickup appointment, and optional directions, or decline. Refresh the borrower’s records to read the decision.
 4. At pickup, the lender or authorized staff records collection. The borrower reports the return. The lender or authorized staff confirms receipt.
 5. Lenders can add and edit equipment with a title, description, department, category, pickup location, and up to four photos. The first photo appears in the catalog and inventory. Members can edit their profile from **Account**. Contact email and phone are private.
 
-**Checks.** `npm run typecheck`, `npm test` (the loan rules and pickup schedule) and `npm run check:links` (every relative link in the documents) run in CI on every push and pull request, followed by an iOS, Android and web bundle export.
+**Checks.** `npm run typecheck`, `npm test` (the loan rules, pickup schedule, handoff line stages and colour contrast) and `npm run check:links` (every relative link in the documents) run in CI on every push and pull request, followed by an iOS, Android and web bundle export.
 
-**Artwork.** The category drawings, app icon, logo and README art are drawn by `design/artwork.mjs`: `cd design && npm install && npm run build`.
+**Artwork.** The category line drawings, app icon, logo and README art are drawn by `design/artwork.mjs` in the app's palette and type: `cd design && npm install && npm run build`.
 
 [Product requirements](PRD.md) · [Project instructions](AGENTS.md) · [Build progress](PROGRESS.md) · [Changelog](CHANGELOG.md)
 
@@ -192,12 +193,12 @@ To enable self-service signup, apply [the account signup migration](supabase/acc
 ```text
 Handoff/
 ├── App.tsx, index.ts      Expo entry point, screen routing, and the signed-in session
-├── src/                   Screens, shared controls, loan rules, and the records hook
+├── src/                   Screens, shared controls, design tokens, loan rules, and the records hook
 ├── lib/                   Supabase client and the fictional sample records
 ├── supabase/              Database schema, migrations, and demo seed SQL
-├── assets/                App images and icons, category drawings, app icon, and README art
+├── assets/                Category drawings, app icon, README art, and screenshots
 ├── design/                Script that draws the artwork in assets/
-├── tests/                 Tests for the loan rules and pickup schedule
+├── tests/                 Tests for the loan rules, pickup schedule, loan stages, and colour contrast
 ├── scripts/               Markdown link checker
 ├── docs/                  Course materials, indexed in docs/README.md
 │   ├── research/          Stakeholder map, interview script, P1–P7 notes, synthesis, comparison

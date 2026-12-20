@@ -19,7 +19,7 @@ jobs:
       - run: npm ci
       - name: Type-check the app
         run: npm run typecheck
-      - name: Test the loan rules and pickup schedule
+      - name: Test the loan rules, pickup schedule, loan stages and colour contrast
         run: npm test
       - name: Check every relative link in the docs
         run: npm run check:links

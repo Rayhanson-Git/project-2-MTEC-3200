@@ -7,7 +7,9 @@ import { categoryLabels, maxListingDepartmentLength, maxListingDescriptionLength
   maxListingPhotos, type DraftPhoto, type EquipmentCategory } from './listing-data';
 import { PhotoPanel } from './listing-photo';
 import { listingArt } from './illustrations';
-import { Action, Card, Field, Heading, SectionHeading, TextAction, colors, styles as ui } from './ui';
+import { Action, Card, Field, FieldError, Heading, SectionHeading, TextAction, styles as ui, useFocusRing } from './ui';
+import { haptic } from './motion';
+import { color, radius, space, stroke, touch, type } from './tokens';
 
 export function ListingScreen({ item, lenderName, busy, dispatch }: {
   item?: Equipment;
@@ -69,10 +71,10 @@ export function ListingScreen({ item, lenderName, busy, dispatch }: {
 
   return (
     <>
-      <Heading title={item ? 'Edit equipment' : 'List equipment'} detail={`Lending as ${lenderName}`} />
-      <SectionHeading>Equipment photos</SectionHeading>
+      <Heading kicker={`Lending as ${lenderName}`} title={item ? 'Edit equipment' : 'List equipment'} />
+      <SectionHeading index="01" trailing={<Text style={ui.kicker}>{photos.length}/{maxListingPhotos}</Text>}>Photos</SectionHeading>
       <Card>
-        {photos.length === 0 && <PhotoPanel height={140} art={listingArt(category)} />}
+        {photos.length === 0 && <PhotoPanel height={150} frame art={listingArt(category)} />}
         <Text style={ui.body}>
           Add up to four photos. The first appears in the catalog. Until you add one, borrowers see a drawing for the category.
         </Text>
@@ -92,35 +94,37 @@ export function ListingScreen({ item, lenderName, busy, dispatch }: {
             </View>
           );
         })}
-        {remaining > 0 && <Action label={picking ? 'Preparing photos…' : 'Add photos'} icon="camera"
+        {remaining > 0 && <Action label={picking ? 'Preparing photos…' : 'Add photos'} icon="photo"
           secondary disabled={busy || picking} run={() => void pickPhotos()} />}
-        {photoError ? <Text accessibilityRole="alert" style={[ui.feedback, ui.notice]}>{photoError}</Text> : null}
+        {photoError ? <FieldError text={photoError} /> : null}
       </Card>
-      <SectionHeading>Item details</SectionHeading>
+      <SectionHeading index="02">Item details</SectionHeading>
       <Card>
         <Field label="Listing title" value={name} change={setName} hint="Canon EOS R50 with kit lens" maxLength={120} />
-        <Text accessibilityRole="header" style={ui.label}>Category</Text>
+        <Text accessibilityRole="header" style={ui.fieldLabel}>Category</Text>
         <View style={styles.conditions} accessibilityRole="radiogroup" accessibilityLabel="Equipment category">
           {[['', 'Uncategorized'], ...Object.entries(categoryLabels)].map(([key, label]) => (
-            <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: (category ?? '') === key, disabled: busy }}
-              disabled={busy} onPress={() => setCategory(key ? key as EquipmentCategory : null)}
-              style={[styles.condition, (category ?? '') === key && styles.selected]}>
-              <Text style={ui.label}>{label}</Text>
-            </Pressable>
+            <CategoryOption key={key} label={label} checked={(category ?? '') === key} disabled={busy}
+              choose={() => setCategory(key ? key as EquipmentCategory : null)} />
           ))}
         </View>
         <Field label="Description (optional)" value={description} change={setDescription}
           hint="What is included? Mention any wear or missing parts." multiline maxLength={maxListingDescriptionLength} />
       </Card>
-      <SectionHeading>Pickup and availability</SectionHeading>
+      <SectionHeading index="03">Pickup and availability</SectionHeading>
       <Card>
         <Field label="Department, lab, or club (optional)" value={department} change={setDepartment}
           hint="Photography Lab" maxLength={maxListingDepartmentLength} />
         <Field label="Pickup location" value={pickupLocation} change={setPickupLocation} hint="Library media desk" />
         <View style={styles.availability}>
-          <Text style={ui.label}>Available for requests</Text>
-          <Switch accessibilityLabel="Available for requests" value={available} disabled={busy} onValueChange={setAvailable}
-            trackColor={{ true: colors.mint, false: colors.line }} />
+          <View style={ui.rowCopy}>
+            <Text style={ui.label}>Available for requests</Text>
+            <Text style={ui.caption}>{available ? 'Borrowers can send requests.' : 'Hidden from new requests.'}</Text>
+          </View>
+          <Switch accessibilityLabel="Available for requests" value={available} disabled={busy}
+            onValueChange={next => { haptic.tap(); setAvailable(next); }}
+            trackColor={{ true: color.go, false: color.hairline }} thumbColor={color.ink}
+            {...{ activeThumbColor: color.ink }} />
         </View>
       </Card>
       <Action label={busy ? 'Saving listing…' : item ? 'Save listing' : 'Publish listing'} icon="arrow" disabled={busy || picking}
@@ -129,12 +133,31 @@ export function ListingScreen({ item, lenderName, busy, dispatch }: {
   );
 }
 
+function CategoryOption({ label, checked, disabled, choose }: { label: string; checked: boolean; disabled: boolean; choose: () => void }) {
+  const ring = useFocusRing();
+  return (
+    <Pressable accessibilityRole="radio" accessibilityState={{ checked, disabled }} disabled={disabled}
+      onPress={() => { haptic.tap(); choose(); }} onFocus={ring.onFocus} onBlur={ring.onBlur}
+      style={({ pressed }) => [styles.condition, checked && styles.selected, pressed && styles.conditionPressed, ring.focused && ui.focusRing]}>
+      <View style={[styles.radioNode, checked && styles.radioNodeOn]} />
+      <Text style={[styles.conditionLabel, checked && styles.conditionLabelOn]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  photoRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minWidth: 0 },
-  preview: { width: 62, flexShrink: 0 },
-  photoActions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 7 },
-  conditions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  condition: { backgroundColor: colors.raised, borderWidth: 1, borderColor: colors.line, borderRadius: 8, minHeight: 48, justifyContent: 'center', paddingHorizontal: 11, paddingVertical: 8 },
-  selected: { borderColor: colors.accent },
-  availability: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  photoRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minWidth: 0, paddingTop: space.sm,
+    borderTopWidth: stroke.hair, borderTopColor: color.hairline },
+  preview: { width: 64, flexShrink: 0 },
+  photoActions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.sm },
+  conditions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  condition: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: color.sunken, borderWidth: stroke.hair,
+    borderColor: color.hairline, borderRadius: radius.sm, minHeight: touch, paddingHorizontal: space.md, paddingVertical: space.sm },
+  conditionPressed: { backgroundColor: color.raised },
+  selected: { borderColor: color.ink2, backgroundColor: color.raised },
+  radioNode: { width: 8, height: 8, borderRadius: 4, borderWidth: 1, borderColor: color.muted },
+  radioNodeOn: { backgroundColor: color.signal, borderColor: color.signal },
+  conditionLabel: { ...type.label, fontSize: 14, color: color.ice },
+  conditionLabelOn: { color: color.ink },
+  availability: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
 });
