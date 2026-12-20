@@ -1,36 +1,52 @@
 import { formatSchedule } from './loan-schedule';
-import { useState, type Dispatch } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { allowedLoanActions, statusDetail, statusText, type DemoEvent, type Equipment, type Loan, type Role, type Status } from './demo';
-import { listingArt } from './illustrations';
-import { PhotoPanel } from './listing-photo';
-import { Reveal } from './motion';
-import { Action, Card, Field, Heading, InfoRow, SectionHeading, StatusTag, colors, styles } from './ui';
+import { useEffect, useRef, useState, type Dispatch } from 'react';
+import { Animated, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { allowedLoanActions, statusDetail, statusText, type DemoEvent, type Equipment, type Loan, type Role } from './demo';
+import { ItemThumbnail } from './listing-photo';
+import { HandoffMini, HandoffTrack, Perforation, usePreviousStatus } from './handoff-line';
+import { custody, passCode, recipientLabel, statusTone } from './loan-stages';
+import { Reveal, easeInOut, nativeDriver, useReducedMotion } from './motion';
+import { Action, Card, Field, InfoRow, Kicker, SectionHeading, StatusTag, styles } from './ui';
+import { color, motion, radius, space, stroke, type } from './tokens';
 
-const stages: { status: Status; label: string }[] = [
-  { status: 'pending', label: 'Requested' },
-  { status: 'approved', label: 'Approved for pickup' },
-  { status: 'onLoan', label: 'Collected' },
-  { status: 'returnReported', label: 'Return reported' },
-  { status: 'returned', label: 'Receipt confirmed' },
-];
-
-function LoanProgress({ status }: { status: Status }) {
-  if (status === 'declined') return null;
-  const current = stages.findIndex(stage => stage.status === status);
+/** Lender on the left, borrower on the right, and the item between them on whichever side holds it now. */
+function CustodyLine({ lender, recipient, holder, from }: {
+  lender: string;
+  recipient: string;
+  holder: 'lender' | 'borrower';
+  from?: 'lender' | 'borrower';
+}) {
+  const reduced = useReducedMotion();
+  const [width, setWidth] = useState(0);
+  const side = useRef(new Animated.Value(from && !reduced ? (from === 'borrower' ? 1 : 0) : holder === 'borrower' ? 1 : 0)).current;
+  useEffect(() => {
+    const target = holder === 'borrower' ? 1 : 0;
+    if (reduced) { side.setValue(target); return; }
+    const animation = Animated.timing(side, { toValue: target, duration: motion.long, delay: motion.short, easing: easeInOut, useNativeDriver: nativeDriver });
+    animation.start();
+    return () => animation.stop();
+  }, [holder, reduced, side]);
+  const SQUARE = 10;
   return (
-    <Card>
-      <Text accessibilityRole="header" style={styles.label}>Loan progress</Text>
-      {stages.map((stage, index) => (
-        <View key={stage.status} style={timeline.row}>
-          {index === current
-            ? <Reveal key={status} distance={3}><View style={[timeline.marker, timeline.current]} /></Reveal>
-            : <View style={[timeline.marker, index < current && timeline.reached]} />}
-          <Text style={[styles.body, index === current && timeline.currentLabel]}>{stage.label}</Text>
-          {index === current && <Text style={timeline.now}>Current</Text>}
-        </View>
-      ))}
-    </Card>
+    <View accessible accessibilityLabel={`From ${lender} to ${recipient}. The item is with the ${holder === 'lender' ? 'lender' : 'borrower'}.`} style={pass.custody}>
+      <View style={pass.party}>
+        <Text style={styles.infoLabel}>From</Text>
+        <Text style={pass.partyName} numberOfLines={2}>{lender}</Text>
+      </View>
+      <View style={pass.wire} onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}>
+        <View style={pass.wireLine} />
+        <View style={[pass.end, pass.endLeft]} />
+        <View style={[pass.end, pass.endRight]} />
+        {width > 0 && (
+          <Animated.View style={[pass.item, { width: SQUARE, height: SQUARE,
+            transform: [{ translateX: side.interpolate({ inputRange: [0, 1], outputRange: [8, width - SQUARE - 8] }) }] }]} />
+        )}
+      </View>
+      <View style={[pass.party, pass.partyEnd]}>
+        <Text style={styles.infoLabel}>To</Text>
+        <Text style={pass.partyName} numberOfLines={2}>{recipient}</Text>
+      </View>
+    </View>
   );
 }
 
@@ -42,37 +58,61 @@ export function LoanDetails({ item, loan, role, busy, dispatch }: {
   dispatch: Dispatch<DemoEvent>;
 }) {
   const [note, setNote] = useState('');
+  const previous = usePreviousStatus(loan.id, loan.status);
   const actions = allowedLoanActions(role, loan.status);
   const declined = loan.status === 'declined';
   // Pickup details matter until the item is back; after that they are history.
   const pickupAhead = loan.status === 'approved';
+  const facts = !declined && (loan.pickupLocation || loan.pickupAt || loan.expectedReturn || loan.decisionNote);
   return (
     <>
-      <View style={pass.header}>
-        <View style={pass.thumb}>
-          <PhotoPanel source={item.photos?.[0]?.source} height={64} crop art={listingArt(item.category)} />
+      <Reveal distance={14}>
+        <View style={[pass.card, pickupAhead && pass.live, declined && pass.declined]}>
+          <View style={pass.top}>
+            <Kicker live={pickupAhead} tint={pickupAhead ? color.ink2 : color.ice}>Handoff pass</Kicker>
+            <Text style={styles.kicker}>No. {passCode(loan.id)}</Text>
+          </View>
+          <View style={pass.header}>
+            <ItemThumbnail item={item} size={64} />
+            <View style={styles.rowCopy}>
+              <Text accessibilityRole="header" style={pass.title}>{item.name}</Text>
+              <Text style={styles.caption}>{item.lender}</Text>
+            </View>
+          </View>
+          {!declined && <CustodyLine lender={item.lender} recipient={recipientLabel(role)} holder={custody(loan.status)}
+            from={previous ? custody(previous) : undefined} />}
+          <View style={pass.status}>
+            <StatusTag label={statusText[loan.status].title} tone={statusTone(loan.status)} />
+            <Text style={styles.bodyInk}>{statusDetail(loan.status, role)}</Text>
+            {declined && loan.decisionNote ? <InfoRow icon="note" label="Lender’s note" value={loan.decisionNote} /> : null}
+            {declined && loan.expectedReturn
+              ? <InfoRow icon="return" label="Proposed return" value={formatSchedule(loan.expectedReturn)} /> : null}
+          </View>
+          {facts ? (
+            <>
+              <Perforation />
+              <View style={pass.facts}>
+                <Text accessibilityRole="header" style={[styles.kicker, pickupAhead && pass.factsLive]}>
+                  {!pickupAhead ? 'Pickup and return' : role === 'borrower' ? 'Your pickup' : 'Pickup appointment'}
+                </Text>
+                {loan.pickupLocation ? <InfoRow icon="pin" label="Where" value={loan.pickupLocation} emphasis={pickupAhead} /> : null}
+                {loan.pickupAt ? <InfoRow icon="clock" label="When" value={formatSchedule(loan.pickupAt)} emphasis={pickupAhead} /> : null}
+                {loan.decisionNote ? <InfoRow icon="note" label="Directions" value={loan.decisionNote} /> : null}
+                {loan.expectedReturn ? <InfoRow icon="return" label="Proposed return" value={formatSchedule(loan.expectedReturn)} /> : null}
+              </View>
+            </>
+          ) : null}
+          <Perforation />
+          {declined ? (
+            <View style={pass.declinedLine}><HandoffMini status="declined" /></View>
+          ) : (
+            <View style={pass.trackBlock}>
+              <Text style={styles.kicker}>Loan progress</Text>
+              <HandoffTrack status={loan.status} from={previous} />
+            </View>
+          )}
         </View>
-        <View style={styles.rowCopy}>
-          <Heading title={item.name} detail={item.lender} />
-        </View>
-      </View>
-      <Card>
-        <StatusTag label={statusText[loan.status].title} tone={loan.status === 'approved' ? 'positive'
-          : loan.status === 'returned' || declined ? 'closed' : 'waiting'} />
-        <Text style={styles.body}>{statusDetail(loan.status, role)}</Text>
-        {declined && loan.decisionNote ? <InfoRow icon="activity" label="Lender’s note" value={loan.decisionNote} /> : null}
-        {declined && loan.expectedReturn
-          ? <InfoRow icon="return" label="Proposed return" value={formatSchedule(loan.expectedReturn)} /> : null}
-      </Card>
-      {!declined && (loan.pickupLocation || loan.pickupAt || loan.expectedReturn) ? (
-        <View style={[pass.card, pickupAhead && pass.ahead]}>
-          <Text accessibilityRole="header" style={pass.kicker}>{!pickupAhead ? 'Pickup and return' : role === 'borrower' ? 'Your pickup' : 'Pickup appointment'}</Text>
-          {loan.pickupLocation ? <InfoRow icon="pin" label="Where" value={loan.pickupLocation} emphasis={pickupAhead} /> : null}
-          {loan.pickupAt ? <InfoRow icon="clock" label="When" value={formatSchedule(loan.pickupAt)} emphasis={pickupAhead} /> : null}
-          {loan.decisionNote ? <InfoRow icon="activity" label="Directions" value={loan.decisionNote} /> : null}
-          {loan.expectedReturn ? <InfoRow icon="return" label="Proposed return" value={formatSchedule(loan.expectedReturn)} /> : null}
-        </View>
-      ) : null}
+      </Reveal>
       {loan.usageNote || loan.returnNote ? (
         <Card>
           {loan.usageNote ? <InfoRow icon="activity" label="Borrower update" value={loan.usageNote} /> : null}
@@ -81,33 +121,40 @@ export function LoanDetails({ item, loan, role, busy, dispatch }: {
       ) : null}
       {actions.length > 0 && (
         <>
-          <SectionHeading>Next action</SectionHeading>
+          <SectionHeading index="→">Next action</SectionHeading>
           {/* Locked while saving: the form starts fresh once the step is saved, so nothing typed meanwhile is lost. */}
           {role === 'borrower' && <Field label="Update or return note (optional)" value={note} change={setNote} multiline disabled={busy} />}
           {[...actions].reverse().map(({ action, label }) => (
-            <Action key={action} label={label} secondary={action === 'stillUsing'} disabled={busy}
-              run={() => dispatch({ type: 'updateLoan', action, note })} />
+            <Action key={action} label={label} icon={action === 'stillUsing' ? 'activity' : 'check'} secondary={action === 'stillUsing'}
+              disabled={busy} run={() => dispatch({ type: 'updateLoan', action, note })} />
           ))}
         </>
       )}
-      <LoanProgress status={loan.status} />
     </>
   );
 }
 
 const pass = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 13, minWidth: 0 },
-  thumb: { width: 64, flexShrink: 0 },
-  card: { gap: 13, padding: 15, borderRadius: 17, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
-  ahead: { borderColor: colors.accent, backgroundColor: colors.raised },
-  kicker: { color: colors.accent, fontSize: 13, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' },
-});
-
-const timeline = StyleSheet.create({
-  row: { minHeight: 26, flexDirection: 'row', alignItems: 'center', gap: 11 },
-  marker: { width: 11, height: 11, borderRadius: 6, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.muted },
-  reached: { backgroundColor: colors.mint, borderColor: colors.mint },
-  current: { backgroundColor: colors.accent, borderColor: colors.accent },
-  currentLabel: { color: colors.text, fontWeight: '700' },
-  now: { color: colors.accent, fontSize: 12, fontWeight: '700', marginStart: 'auto' },
+  card: { gap: space.lg, padding: space.lg, borderRadius: radius.lg, borderWidth: stroke.hair, borderColor: color.rule,
+    backgroundColor: color.surface, overflow: 'hidden' },
+  live: { borderColor: color.ink2, backgroundColor: color.raised },
+  declined: { borderColor: color.hairline },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.md, minWidth: 0 },
+  title: { ...type.heading, color: color.ink },
+  status: { gap: space.sm },
+  facts: { gap: space.md },
+  factsLive: { color: color.ink },
+  trackBlock: { gap: space.xs },
+  declinedLine: { paddingVertical: space.xs },
+  custody: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  party: { maxWidth: '34%', gap: 2 },
+  partyEnd: { alignItems: 'flex-end' },
+  partyName: { ...type.label, fontSize: 14, color: color.ink },
+  wire: { flex: 1, height: 20, justifyContent: 'center' },
+  wireLine: { height: 1, backgroundColor: color.rule, marginHorizontal: 3 },
+  end: { position: 'absolute', top: 6.5, width: 7, height: 7, borderRadius: 4, borderWidth: 1, borderColor: color.ice, backgroundColor: color.ground },
+  endLeft: { left: 0 },
+  endRight: { right: 0 },
+  item: { position: 'absolute', left: 0, top: 5, borderRadius: 2.5, backgroundColor: color.signal },
 });

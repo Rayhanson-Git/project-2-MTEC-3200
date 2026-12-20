@@ -1,29 +1,43 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
-  ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform, ScrollView, StatusBar, Text, TextInput, View,
+  BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { useFonts } from 'expo-font';
 import { ActivityScreen, EquipmentScreen, RequestScreen } from './src/borrower';
 import { backRoute, type Route } from './src/demo';
 import { DeskScreen, ReviewScreen } from './src/lending';
 import { LoanDetails } from './src/loan-details';
 import { ListingScreen } from './src/equipment-listing';
-import { Action, Card, Heading, RoleOption, TextAction, colors, styles } from './src/ui';
+import {
+  Action, Banner, Card, FieldError, Heading, Kicker, RoleOption, TextAction, color, styles, useFocusRing,
+} from './src/ui';
 import { HomeScreen, WelcomePanel } from './src/home';
 import { Navigation } from './src/navigation';
-import { MotionProvider, Reveal } from './src/motion';
+import { MotionProvider, Reveal, ScanLine, haptic } from './src/motion';
+import { Backdrop } from './src/brand';
+import { fontAssets } from './src/fonts';
+import { radius, space, stroke, type } from './src/tokens';
 import { supabaseConfigured, type SignupAccount } from './lib/supabase';
 import { useHandoff } from './src/use-handoff';
 import { AccountScreen } from './src/account';
 
 const classDemo = __DEV__ && process.env.EXPO_PUBLIC_HANDOFF_CLASS_DEMO === '1';
 
+// In the browser, text fields draw their own focus edge (see Field in src/ui.tsx), so the default outline goes.
+if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getElementById('handoff-focus')) {
+  const style = document.createElement('style');
+  style.id = 'handoff-focus';
+  style.textContent = 'input:focus,textarea:focus{outline:none}';
+  document.head.appendChild(style);
+}
+
 const backLabels = {
-  home: 'Back to home',
-  equipment: 'Back to equipment',
-  activity: 'Back to my activity',
-  desk: 'Back to desk',
-};
+  home: ['Home', 'Back to home'],
+  equipment: ['Equipment', 'Back to equipment'],
+  activity: ['My activity', 'Back to my activity'],
+  desk: ['Desk', 'Back to desk'],
+} as const;
 
 function SignIn({ logIn, createAccount, busy }: {
   logIn: (email: string, password: string) => void;
@@ -36,6 +50,7 @@ function SignIn({ logIn, createAccount, busy }: {
   const [error, setError] = useState('');
   const [role, setRole] = useState<SignupAccount['role']>('borrower');
   const [lenderName, setLenderName] = useState('');
+  const [focus, setFocus] = useState<'name' | 'email' | 'password'>();
 
   function switchMode(next: boolean) {
     setRegistering(next);
@@ -57,12 +72,15 @@ function SignIn({ logIn, createAccount, busy }: {
     createAccount(email, password, signup, () => switchMode(false));
   }
 
+  const input = (name: 'name' | 'email' | 'password', invalid = false) => [styles.input, focus === name && styles.inputFocused,
+    invalid && styles.inputError];
+  const missing = Boolean(error) && !busy;
+
   return (
     <>
       {registering
-        ? <Reveal><Heading title="Create an account" detail="Choose how you’ll use Handoff." /></Reveal>
+        ? <Reveal><Heading kicker="New account" title="Create an account" detail="Choose how you’ll use Handoff." /></Reveal>
         : <WelcomePanel />}
-      {!registering && <Action label="Create an account" secondary icon="plus" disabled={busy} run={() => switchMode(true)} />}
       {registering && (
         <View accessibilityRole="radiogroup" accessibilityLabel="Account type" style={styles.roleGroup}>
           <RoleOption icon="equipment" label="Borrow equipment" detail="Request gear and track your loans."
@@ -72,39 +90,79 @@ function SignIn({ logIn, createAccount, busy }: {
         </View>
       )}
       <Card>
-        {!registering && <Text accessibilityRole="header" style={styles.section}>Sign in</Text>}
+        <Kicker>{registering ? 'Your details' : 'Sign in'}</Kicker>
         {registering && role === 'lender' && (
           <Reveal style={styles.field} distance={4}>
-            <Text style={styles.label}>Lending name</Text>
+            <Text style={styles.fieldLabel}>Lending name</Text>
             <TextInput accessibilityLabel="Lending name" accessibilityHint="This name appears on your listings."
-              autoCapitalize="words" maxLength={80} editable={!busy} style={styles.input}
-              placeholder="Campus Photo Lab" placeholderTextColor={colors.muted} value={lenderName} onChangeText={setLenderName} />
+              autoCapitalize="words" maxLength={80} editable={!busy} style={input('name', missing && !lenderName.trim())}
+              onFocus={() => setFocus('name')} onBlur={() => setFocus(undefined)} selectionColor={color.signal}
+              placeholder="Campus Photo Lab" placeholderTextColor={color.muted} value={lenderName} onChangeText={setLenderName} />
           </Reveal>
         )}
-        <Text style={styles.label}>Email</Text>
-        <TextInput accessibilityLabel="Email" autoCapitalize="none" autoCorrect={false}
-          keyboardType="email-address" autoComplete="email" maxLength={254} editable={!busy} style={styles.input} value={email} onChangeText={setEmail} />
-        <Text style={styles.label}>Password</Text>
-        {registering && <Text style={styles.caption}>Use at least 8 characters.</Text>}
-        <TextInput accessibilityLabel="Password" secureTextEntry autoCapitalize="none"
-          autoComplete={registering ? 'new-password' : 'current-password'}
-          editable={!busy} style={styles.input} value={password} onChangeText={setPassword} onSubmitEditing={submit} />
-        {error ? <Text accessibilityRole="alert" style={[styles.feedback, styles.notice]}>{error}</Text> : null}
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Email</Text>
+          <TextInput accessibilityLabel="Email" autoCapitalize="none" autoCorrect={false}
+            keyboardType="email-address" autoComplete="email" maxLength={254} editable={!busy} style={input('email', missing && !email.trim())}
+            onFocus={() => setFocus('email')} onBlur={() => setFocus(undefined)} selectionColor={color.signal}
+            value={email} onChangeText={setEmail} />
+        </View>
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Password</Text>
+          <TextInput accessibilityLabel="Password" secureTextEntry autoCapitalize="none"
+            autoComplete={registering ? 'new-password' : 'current-password'} selectionColor={color.signal}
+            onFocus={() => setFocus('password')} onBlur={() => setFocus(undefined)}
+            editable={!busy} style={input('password', missing && (!password || (registering && password.length < 8)))}
+            value={password} onChangeText={setPassword} onSubmitEditing={submit} />
+          {registering && !error && <Text style={styles.caption}>Use at least 8 characters.</Text>}
+        </View>
+        {error ? <FieldError text={error} /> : null}
         <Action label={registering ? (busy ? 'Creating account…' : 'Create account') : (busy ? 'Signing in…' : 'Sign in')}
-          disabled={busy} run={submit} />
-        {registering && <TextAction label="Back to sign in" disabled={busy} run={() => switchMode(false)} />}
+          icon={busy ? undefined : 'arrow'} disabled={busy} run={submit} />
+        {registering && <TextAction label="Back to sign in" icon="back" disabled={busy} run={() => switchMode(false)} />}
       </Card>
+      {!registering && (
+        <View style={chrome.signupRow}>
+          <Text style={styles.caption}>New to Handoff?</Text>
+          <TextAction label="Create an account" icon="plus" disabled={busy} run={() => switchMode(true)} />
+        </View>
+      )}
     </>
   );
 }
 
 export default function App() {
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
   return (
     <SafeAreaProvider>
       <MotionProvider>
-        <HandoffApp />
+        {/* If the fonts cannot load, the app still opens with the system fonts. */}
+        {fontsLoaded || fontError ? <HandoffApp /> : <View style={styles.safe} />}
       </MotionProvider>
     </SafeAreaProvider>
+  );
+}
+
+/** Borrower and lender views of the class demo, as a two-part switch. */
+function DemoRoles({ role, switchRole }: { role?: string; switchRole: (role: 'borrower' | 'lender') => void }) {
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel="Demo view" style={chrome.segment}>
+      {(['borrower', 'lender'] as const).map(option => (
+        <Segment key={option} label={option === 'borrower' ? 'Borrower' : 'Lender'} spoken={option === 'borrower' ? 'Use borrower' : 'Use lender'}
+          selected={role === option} run={() => switchRole(option)} />
+      ))}
+    </View>
+  );
+}
+
+function Segment({ label, spoken, selected, run }: { label: string; spoken: string; selected: boolean; run: () => void }) {
+  const ring = useFocusRing();
+  return (
+    <Pressable accessibilityRole="radio" accessibilityLabel={spoken} accessibilityState={{ checked: selected, disabled: selected }}
+      disabled={selected} onPress={() => { haptic.tap(); run(); }} onFocus={ring.onFocus} onBlur={ring.onBlur}
+      hitSlop={{ top: 4, bottom: 4 }} style={[chrome.segmentOption, selected && chrome.segmentSelected, ring.focused && styles.focusRing]}>
+      <Text style={[chrome.segmentLabel, selected && chrome.segmentLabelSelected]}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -130,10 +188,11 @@ function HandoffApp() {
 
   useEffect(() => {
     if (feedback) scrollRef.current?.scrollTo({ y: 0, animated: false });
+    if (feedback?.error) haptic.warning();
   }, [feedback]);
 
   function renderPage() {
-    if (!classDemo && !supabaseConfigured) return <Heading title="Handoff" detail="Add the Supabase project configuration and restart Expo." />;
+    if (!classDemo && !supabaseConfigured) return <Heading kicker="Setup" title="Handoff" detail="Add the Supabase project configuration and restart Expo." />;
     if (!profile) return <SignIn logIn={logIn} createAccount={createAccount} busy={busy} />;
     const role = profile.role;
 
@@ -141,7 +200,7 @@ function HandoffApp() {
       case 'home':
         return <HomeScreen profile={profile} equipment={equipment} loans={loans} busy={busy} open={open} />;
       case 'account':
-        if (classDemo) return <Heading title="Demo account" detail="Choose a role from Home to continue the walkthrough." />;
+        if (classDemo) return <Heading kicker="Class demo" title="Demo account" detail="Choose a role above to continue the walkthrough." />;
         return <AccountScreen profile={profile} busy={busy} loadContact={loadContact} save={saveProfile}
           signOut={() => signOut()} />;
       case 'equipment':
@@ -172,38 +231,42 @@ function HandoffApp() {
         break;
       }
     }
-    return <Heading title="Record unavailable" detail="Go back and choose another record." />;
+    return <Heading kicker="Not found" title="Record unavailable" detail="Go back and choose another record." />;
   }
+
+  const showRoles = classDemo && (route.page === 'home' || route.page === 'account');
+  const showTools = profile && route.page !== 'home' && route.page !== 'account';
 
   return (
     <SafeAreaView style={styles.safe}>
+      <Backdrop />
       <StatusBar barStyle="light-content" />
-      <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.scroll} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView ref={scrollRef} key={JSON.stringify(route)} keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag" style={styles.scroll}>
           <Reveal style={styles.page}>
-            {classDemo && <Text style={styles.caption}>Class demo · Sample records on this phone</Text>}
-            {classDemo && (route.page === 'home' || route.page === 'account') && (
-              <View style={styles.toolbar}>
-                <TextAction label="Use borrower" disabled={profile?.role === 'borrower'} run={() => switchPreviewRole('borrower')} />
-                <TextAction label="Use lender" disabled={profile?.role === 'lender'} run={() => switchPreviewRole('lender')} />
+            {(classDemo || showTools) && (
+              <View style={chrome.bar}>
+                {classDemo && <Kicker live tint={color.ink2}>Class demo · sample records</Kicker>}
+                {showRoles && <DemoRoles role={profile?.role} switchRole={switchPreviewRole} />}
               </View>
             )}
-            {profile && route.page !== 'home' && route.page !== 'account' && (
+            {showTools && (
               <View style={styles.toolbar}>
-                {back && !topLevel && <TextAction label={backLabels[back.page]} disabled={busy} run={() => open(back)} />}
+                {back && !topLevel
+                  ? <TextAction label={backLabels[back.page][0]} spokenLabel={backLabels[back.page][1]} icon="back" disabled={busy} run={() => open(back)} />
+                  : <View />}
                 {busy ? (
                   <View accessibilityRole="progressbar" accessibilityLabel="Updating records" style={styles.loading}>
-                    <ActivityIndicator color={colors.accent} />
-                    <Text style={styles.caption}>Updating records</Text>
+                    <ScanLine width={44} />
+                    <Text style={styles.mono}>Updating</Text>
                   </View>
-                ) : <TextAction label="Refresh records" run={refresh} />}
+                ) : <TextAction label="Refresh" spokenLabel="Refresh records" icon="refresh" run={refresh} />}
               </View>
             )}
             {feedback && (
-              <Reveal key={feedback.text} distance={4}>
-                <Text accessibilityLiveRegion="polite" accessibilityRole={feedback.error ? 'alert' : 'status'}
-                  style={[styles.feedback, styles.banner, feedback.error && styles.errorBanner]}>{feedback.text}</Text>
+              <Reveal key={feedback.text} distance={-6}>
+                <Banner text={feedback.text} error={feedback.error} />
               </Reveal>
             )}
             {renderPage()}
@@ -214,3 +277,15 @@ function HandoffApp() {
     </SafeAreaView>
   );
 }
+
+const chrome = StyleSheet.create({
+  bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, minHeight: 32 },
+  segment: { flexDirection: 'row', padding: 3, gap: 2, borderRadius: radius.pill, borderWidth: stroke.hair, borderColor: color.rule,
+    backgroundColor: color.sunken },
+  segmentOption: { minHeight: 40, minWidth: 44, paddingHorizontal: space.md, justifyContent: 'center', borderRadius: radius.pill,
+    borderWidth: stroke.bold, borderColor: 'transparent' },
+  segmentSelected: { backgroundColor: color.raised },
+  segmentLabel: { ...type.mono, color: color.muted, textTransform: 'uppercase' },
+  segmentLabelSelected: { color: color.ink },
+  signupRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, flexWrap: 'wrap' },
+});

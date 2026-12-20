@@ -1,21 +1,42 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { launchImageLibraryAsync, UIImagePickerPreferredAssetRepresentationMode } from 'expo-image-picker';
 import type { Profile } from '../lib/supabase';
 import type { DraftPhoto, ListingPhoto } from './listing-data';
 import type { ProfileContact, ProfileDraft } from './member-profile';
 import { PhotoPanel } from './listing-photo';
 import { preparePhoto } from './prepare-photo';
-import { Action, Card, Field, Heading, StatusTag, TextAction, colors, styles } from './ui';
+import { Action, Card, Field, FieldError, Heading, Kicker, StatusTag, TextAction, styles } from './ui';
+import { Skeleton } from './motion';
+import { color, font, space, stroke, type } from './tokens';
+
+/** A ring of tick marks around a large avatar, like the bezel of a dial. */
+function Bezel({ size }: { size: number }) {
+  const r = size / 2, c = r + 7;
+  let d = '';
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2, long = i % 5 === 0 ? 4 : 2;
+    d += `M${(c + Math.cos(a) * (r + 3)).toFixed(2)} ${(c + Math.sin(a) * (r + 3)).toFixed(2)}L${(c + Math.cos(a) * (r + 3 + long)).toFixed(2)} ${(c + Math.sin(a) * (r + 3 + long)).toFixed(2)}`;
+  }
+  return (
+    <Svg width={size + 14} height={size + 14} style={account.bezel} pointerEvents="none">
+      <Path d={d} stroke={color.rule} strokeWidth={1} />
+      <Circle cx={c} cy={3} r={2.5} fill={color.signal} />
+    </Svg>
+  );
+}
 
 export function MemberAvatar({ name, source, size }: { name: string; source?: ListingPhoto['source'] | { uri: string }; size: number }) {
   const initials = name.trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]).join('').toLocaleUpperCase();
-  return (
+  const disc = (
     <View style={[account.avatar, { width: size, height: size, borderRadius: size / 2 }]}>
       {source ? <PhotoPanel source={source} height={size} crop edgeToEdge fallbackIcon="account" />
-        : <Text allowFontScaling={false} style={[account.initials, { fontSize: Math.round(size * 0.34) }]}>{initials}</Text>}
+        : <Text allowFontScaling={false} style={[account.initials, { fontSize: Math.round(size * 0.32) }]}>{initials}</Text>}
     </View>
   );
+  if (size < 64) return disc;
+  return <View style={{ width: size + 14, height: size + 14, alignItems: 'center', justifyContent: 'center' }}><Bezel size={size} />{disc}</View>;
 }
 
 export function AccountScreen({ profile, busy, loadContact, save, signOut }: {
@@ -30,22 +51,23 @@ export function AccountScreen({ profile, busy, loadContact, save, signOut }: {
     close={() => setEditing(false)} />;
   return (
     <>
-      <Heading title="Account" />
-      <Card>
+      <Heading kicker="Member" title="Account" />
+      <Card tone="raised">
         <View style={account.header}>
-          <MemberAvatar name={profile.display_name} source={profile.avatar?.source} size={70} />
+          <MemberAvatar name={profile.display_name} source={profile.avatar?.source} size={72} />
           <View style={styles.rowCopy}>
-            <Text style={styles.section}>{profile.display_name}</Text>
+            <Text style={account.name}>{profile.display_name}</Text>
             {profile.affiliation ? <Text style={styles.caption}>{profile.affiliation}</Text> : null}
-            <StatusTag label={profile.role === 'borrower' ? 'Borrower' : profile.role === 'lender' ? 'Lender' : 'Staff'} />
+            <StatusTag label={profile.role === 'borrower' ? 'Borrower' : profile.role === 'lender' ? 'Lender' : 'Staff'} tone="neutral" />
           </View>
         </View>
-        {profile.bio ? <Text style={styles.body}>{profile.bio}</Text> : null}
-        <Action label="Edit profile" disabled={busy} run={() => setEditing(true)} />
+        {profile.bio ? <Text style={styles.bodyInk}>{profile.bio}</Text> : null}
+        <Action label="Edit profile" icon="edit" disabled={busy} run={() => setEditing(true)} />
       </Card>
-      <Card>
-        <Text style={styles.label}>Session</Text>
-        <Action label="Sign out" secondary disabled={busy} run={signOut} />
+      <Card tone="outline">
+        <Kicker>Session</Kicker>
+        <Text style={styles.caption}>Signing out keeps your loans and listings. Sign in again on any device to pick them up.</Text>
+        <Action label="Sign out" icon="logout" secondary disabled={busy} run={signOut} />
       </Card>
     </>
   );
@@ -97,47 +119,60 @@ function EditProfile({ profile, busy, loadContact, save, close }: {
 
   return (
     <>
-      <Heading title="Edit profile" />
+      <Heading kicker="Account" title="Edit profile" />
       <Card>
         <View style={account.header}>
           <MemberAvatar name={name} source={source} size={70} />
           <View style={styles.rowCopy}>
-            <TextAction label={source ? 'Change photo' : 'Add photo'} run={pickPhoto} disabled={locked} />
-            {avatar && <TextAction label="Remove photo" run={() => setAvatar(undefined)} disabled={locked} />}
+            <TextAction label={source ? 'Change photo' : 'Add photo'} icon="photo" run={pickPhoto} disabled={locked} />
+            {avatar && <TextAction label="Remove photo" icon="close" run={() => setAvatar(undefined)} disabled={locked} />}
           </View>
         </View>
-        {photoError ? <Text accessibilityRole="alert" style={styles.body}>{photoError}</Text> : null}
+        {photoError ? <FieldError text={photoError} /> : null}
         <Field label="Display name" value={name} change={setName} maxLength={80} />
         <Field label="Department, lab, or club" value={affiliation} change={setAffiliation} maxLength={80} />
         <Field label="About you" value={bio} change={setBio} multiline maxLength={280} />
       </Card>
       <Card>
-        <Text accessibilityRole="header" style={styles.section}>Contact details</Text>
+        <Kicker>Contact details · private</Kicker>
         <Text style={styles.caption}>Only you can see these details.</Text>
         {contact ? (
           <>
             <Field label="Contact email" value={contact.contact_email}
-              change={value => setContact({ ...contact, contact_email: value })} maxLength={254} keyboardType="email-address" />
-            {!validEmail && <Text style={styles.caption}>Enter a valid email address.</Text>}
+              change={value => setContact({ ...contact, contact_email: value })} maxLength={254} keyboardType="email-address"
+              error={validEmail ? undefined : 'Enter a valid email address.'} />
             <Field label="Phone" value={contact.contact_phone}
               change={value => setContact({ ...contact, contact_phone: value })} maxLength={40} keyboardType="phone-pad" />
           </>
         ) : contactError ? (
           <>
-            <Text accessibilityRole="alert" style={styles.body}>Contact details couldn’t load.</Text>
-            <TextAction label="Try again" disabled={locked} run={() => { setContactError(false); setRetry(count => count + 1); }} />
+            <FieldError text="Contact details couldn’t load." />
+            <TextAction label="Try again" icon="refresh" disabled={locked} run={() => { setContactError(false); setRetry(count => count + 1); }} />
           </>
-        ) : <Text accessibilityLiveRegion="polite" style={styles.caption}>Loading contact details…</Text>}
+        ) : (
+          <View accessible accessibilityLiveRegion="polite" accessibilityLabel="Loading contact details" style={account.loading}>
+            {[0, 1].map(row => (
+              <View key={row} style={styles.field}>
+                <Skeleton height={10} width={row ? 60 : 110} />
+                <Skeleton height={50} />
+              </View>
+            ))}
+          </View>
+        )}
       </Card>
       <Action label={busy ? 'Saving…' : 'Save profile'} disabled={locked || !name.trim() || !contact || !validEmail}
         run={() => { if (contact) save({ ...contact, display_name: name, affiliation, bio, avatar }, close); }} />
-      <Action label="Cancel" secondary disabled={locked} run={close} />
+      <Action label="Cancel" quiet disabled={locked} run={close} />
     </>
   );
 }
 
 const account = StyleSheet.create({
-  avatar: { justifyContent: 'center', alignItems: 'stretch', overflow: 'hidden', backgroundColor: colors.raised },
-  initials: { color: colors.mint, textAlign: 'center', fontWeight: '800' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 13, minWidth: 0 },
+  avatar: { justifyContent: 'center', alignItems: 'stretch', overflow: 'hidden', backgroundColor: color.sunken,
+    borderWidth: stroke.hair, borderColor: color.rule },
+  initials: { fontFamily: font.mono, color: color.ink, textAlign: 'center', letterSpacing: 1 },
+  bezel: { position: 'absolute', left: 0, top: 0 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minWidth: 0 },
+  name: { ...type.heading, color: color.ink },
+  loading: { gap: space.md },
 });

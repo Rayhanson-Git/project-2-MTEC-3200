@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { TextAction, colors, styles } from './ui';
+import { TextAction, styles, useFocusRing } from './ui';
+import { Icon } from './icons';
+import { color, font, radius, space, stroke } from './tokens';
 
-export function SchedulePicker({ label, value, change, disabled = false }: {
+export function SchedulePicker({ label, value, change, disabled = false, invalid = false }: {
   label: string;
   value?: Date;
   change: (date: Date) => void;
   disabled?: boolean;
+  invalid?: boolean;
 }) {
+  const ring = useFocusRing();
   const [draft, setDraft] = useState<Date>();
   const [minimum, setMinimum] = useState<Date>();
 
@@ -52,13 +56,15 @@ export function SchedulePicker({ label, value, change, disabled = false }: {
 
   return (
     <View style={picker.group}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.fieldLabel}>{label}</Text>
       {!draft ? (
         <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${selection}`}
-          disabled={disabled} accessibilityState={{ disabled }} onPress={open}
-          style={({ pressed }) => [picker.row, (pressed || disabled) && styles.dim]}>
-          <Text style={picker.value}>{selection}</Text>
-          <Text accessibilityElementsHidden importantForAccessibility="no" style={picker.chevron}>›</Text>
+          disabled={disabled} accessibilityState={{ disabled }} onPress={open} onFocus={ring.onFocus} onBlur={ring.onBlur}
+          style={({ pressed }) => [picker.row, invalid && picker.invalid, pressed && picker.pressed, ring.focused && styles.focusRing,
+            disabled && styles.disabled]}>
+          <Icon name="clock" color={value ? color.ink : color.ice} size={18} />
+          <Text style={[picker.value, !value && picker.placeholder]}>{selection}</Text>
+          <Icon name="forward" color={color.muted} size={16} />
         </Pressable>
       ) : (
         <View style={picker.panel}>
@@ -80,12 +86,14 @@ export function SchedulePicker({ label, value, change, disabled = false }: {
 }
 
 const picker = StyleSheet.create({
-  group: { gap: 8, minWidth: 0 },
-  row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8,
-    backgroundColor: colors.background, borderColor: colors.line, borderWidth: 1, borderRadius: 12, paddingHorizontal: 13, paddingVertical: 8 },
-  value: { color: colors.text, fontSize: 16, fontWeight: '600', flexShrink: 1 },
-  chevron: { color: colors.mint, fontSize: 22 },
-  panel: { backgroundColor: colors.background, borderRadius: 12, borderColor: colors.line, borderWidth: 1, overflow: 'hidden' },
+  group: { gap: space.sm, minWidth: 0 },
+  row: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: space.md,
+    backgroundColor: color.sunken, borderColor: color.rule, borderWidth: stroke.hair, borderRadius: radius.sm, paddingHorizontal: space.md, paddingVertical: space.sm },
+  pressed: { backgroundColor: color.night, borderColor: color.ink },
+  invalid: { borderColor: color.danger },
+  value: { fontFamily: font.mono, fontSize: 15, letterSpacing: 0.3, color: color.ink, flex: 1 },
+  placeholder: { color: color.ice },
+  panel: { backgroundColor: color.sunken, borderRadius: radius.sm, borderColor: color.rule, borderWidth: stroke.hair, overflow: 'hidden' },
   wheels: { height: 216, width: '100%' },
-  actions: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 11 },
+  actions: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.md },
 });

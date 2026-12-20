@@ -2,20 +2,21 @@
   "expo": {
     "name": "Handoff",
     "slug": "handoff-campus",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "platforms": ["ios", "android", "web"],
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#09131B",
+    "backgroundColor": "#091218",
     "icon": "./assets/app-icon/icon.png",
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/app-icon/adaptive-icon.png",
-        "backgroundColor": "#10262F"
+        "backgroundColor": "#0D1B21"
       }
     },
     "web": {
       "favicon": "./assets/app-icon/favicon.png"
-    }
+    },
+    "plugins": ["expo-font"]
   }
 }
