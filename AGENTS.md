@@ -14,14 +14,15 @@ Handoff is an Expo prototype for campus equipment requests, pickup, and return. 
 
 - Install packages with `npm install`. Use `npx expo install` for Expo-compatible native dependencies.
 - Start the app with `npm start`.
-- Check types with `npm run typecheck`.
+- Check types with `npm run typecheck`, run the tests with `npm test`, and check the documents' links with `npm run check:links`.
 - Export a native bundle with `npx expo export --platform ios` or `npx expo export --platform android`. Verify the prototype on a phone separately.
 
 ## Project structure
 
 - `App.tsx` holds the native routes and the shared session state. Screen components and UI controls live in `src/`.
 - `src/demo.ts` handles screen rules and loan transitions. `lib/supabase.ts` handles network reads and writes. `supabase/` contains the database setup and fictional seed data.
-- `docs/` holds course deliverables. Supporting materials are grouped in `docs/research/`, `docs/design/`, `docs/testing/`, and `docs/process/`. Use the structure map in `README.md` to find them.
+- `docs/` holds course deliverables. Supporting materials are grouped in `docs/research/`, `docs/design/`, `docs/testing/`, `docs/process/`, and `docs/presentation/`. Use the index in `docs/README.md` to find them.
+- `tests/` holds the tests for the loan rules and pickup schedule. `design/artwork.mjs` draws the images in `assets/illustrations/`, `assets/app-icon/`, and the README art.
 - `.github/skills/build-screen/` describes how to build an individual screen from the wireframes.
 
 ## Working rules

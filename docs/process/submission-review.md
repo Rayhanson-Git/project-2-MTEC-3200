@@ -10,7 +10,7 @@ Handoff was presented in class on December 15. The Project 2 brief says the repo
 | Expo link and phone recording | [README demo links](../../README.md) include the original Expo Go walkthrough and the later iPhone pickup and reload check. The Expo link serves the demo network. The run instructions cover separate networks. |
 | Working prototype | [Device and data checks](../testing/final-device-check/README.md) record the native check. Hosted developer tests also covered a full loan through receipt confirmation. |
 | Research, design and testing | [Project documents](../../README.md#project-documents) index the research, storyboard, wireframes, working-app test notes and fixes. |
-| Project files and technical documentation | [PRD](../../PRD.md), [AGENTS](../../AGENTS.md), [progress log](../../PROGRESS.md), [system diagram](../system-diagram.png), and [code trace](../code-trace.md). |
+| Project files and technical documentation | [PRD](../../PRD.md), [AGENTS](../../AGENTS.md), [progress log](../../PROGRESS.md), [system diagram](../design/system-diagram.png), and [code trace](code-trace.md). |
 | Presentation and reflection | [Six-slide PDF](../presentation/Handoff.pdf) and [project reflection](../../reflection.md). |
 
 ## Course evidence

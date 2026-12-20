@@ -1,7 +1,9 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 #
-# Project documentation: Markdown, images and a Mermaid diagram. No application code and nothing deployed.
-# Reviews are limited to breaking bugs and serious, realistically exploitable security problems.
+# Handoff: an Expo (React Native) app for campus equipment loans, with Supabase Auth, Postgres and Storage behind it,
+# plus the MTEC3200 course documents. The app is a client: every rule that protects data is enforced by the Supabase
+# policies and functions in supabase/. Signed-in members are the only users; anyone can create a borrower or lender
+# account. Reviews are limited to breaking bugs and serious, realistically exploitable security problems.
 
 language: en-US
 
@@ -13,6 +15,10 @@ reviews:
 
   # Not reviewed: lockfiles, build output, generated and vendored code, images and other assets.
   path_filters:
+    - "!**/package-lock.json"
+    - "!**/dist/**"
+    - "!**/.expo/**"
+    - "!**/node_modules/**"
     - "!**/.DS_Store"
     - "!**/*.png"
     - "!**/*.jpg"
@@ -55,6 +61,36 @@ reviews:
         collect, record or store data (audio, voice, camera, images, files, memories, logs) when that is what
         the feature is for. If a finding would not break the system and could not realistically be exploited to
         hurt someone, do not post it.
+
+    - path: "supabase/**/*.sql"
+      instructions: |-
+        Postgres schema, row-level security, Storage policies and security-definer functions applied by hand to the
+        Supabase project. Any signed-in account can call the public RPCs and query the tables through the Data API.
+        Flag: a policy or function that lets one member read or change another member's loans, notes, private contact
+        details or photos; signup metadata that can grant the staff role or another account's profile; a
+        security-definer function without a fixed search_path or that trusts a caller-supplied id instead of
+        auth.uid(); loan status changes that skip the request, approval, collection, return-reported, returned order.
+        A borrower seeing listings and lender names is intended.
+
+    - path: "lib/supabase.ts"
+      instructions: |-
+        The only network code in the app. It sends the publishable key and the signed-in user's access token to the
+        Supabase Auth, Data API and Storage endpoints. Flag: user text reaching a PostgREST filter or URL without
+        escaping (catalog search builds or(...imatch...) filters from typed words), Storage paths built from
+        unchecked input, the access token sent to any host other than the configured project, or service-role keys
+        and secrets in client code. The publishable key is meant to ship in the app.
+
+    - path: ".github/workflows/**"
+      instructions: |-
+        CI for pull requests: install, type-check, test, check links and bundle the app. It holds no secrets and
+        deploys nothing. Flag: write permissions or secrets added to a workflow that runs on pull_request, untrusted
+        pull request text interpolated into a run step, or pull_request_target.
+
+    - path: "{design,scripts}/**"
+      instructions: |-
+        Build-time scripts run by the maintainer or CI on files in this repository: artwork drawing and a Markdown
+        link checker. They read no untrusted input. Flag only bugs that would crash them or write outside the
+        repository.
 
     - path: "**/*.mmd"
       instructions: |-
