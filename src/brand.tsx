@@ -46,19 +46,24 @@ const at = (curve: readonly { x: number; y: number }[], t: number) => {
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const path = (curve: readonly { x: number; y: number }[]) => `M${curve[0].x} ${curve[0].y}Q${curve[1].x} ${curve[1].y} ${curve[2].x} ${curve[2].y}`;
 
-// The item's route over one loop: waits with the lender, travels out, waits with the borrower, travels back.
+// The item's route over one loop: it rests on the lender's node, travels out, rests on the borrower's node and
+// travels home, so the loop closes where it began.
 const STEPS = 14;
 const route = (() => {
-  const input: number[] = [0], xs: number[] = [outCurve[0].x], ys: number[] = [outCurve[0].y];
+  const input: number[] = [], xs: number[] = [], ys: number[] = [];
+  const stop = (at: number, node: { x: number; y: number }) => { input.push(at); xs.push(node.x); ys.push(node.y); };
   const leg = (curve: typeof outCurve | typeof backCurve, from: number, to: number) => {
     for (let i = 0; i <= STEPS; i++) {
       const p = at(curve, smooth(i / STEPS));
       input.push(from + ((to - from) * i) / STEPS); xs.push(p.x); ys.push(p.y);
     }
   };
-  leg(outCurve, 0.08, 0.4);
-  leg(backCurve, 0.58, 0.9);
-  input.push(1); xs.push(backCurve[2].x); ys.push(backCurve[2].y);
+  stop(0, L);
+  leg(outCurve, 0.06, 0.38);
+  stop(0.42, R);
+  leg(backCurve, 0.56, 0.88);
+  stop(0.92, L);
+  stop(1, L);
   return { input, xs, ys };
 })();
 
@@ -115,7 +120,7 @@ export function HandoffMap() {
       </Svg>
       {width > 0 && (
         <>
-          {[{ node: L, peak: 0.9 }, { node: R, peak: 0.4 }].map(({ node, peak }) => !reduced && (
+          {[{ node: L, peak: 0.91 }, { node: R, peak: 0.41 }].map(({ node, peak }) => !reduced && (
             <Animated.View key={node.x} pointerEvents="none" style={[map.flash, {
               left: node.x * k - 17 * k, top: node.y * k - 17 * k, width: 34 * k, height: 34 * k, borderRadius: 17 * k,
               opacity: flash(peak), transform: [{ scale: flash(peak).interpolate({ inputRange: [0, 0.9], outputRange: [1.8, 1.2] }) }],
@@ -135,7 +140,7 @@ export function HandoffMap() {
           </Animated.View>
           <Text style={[map.label, { left: L.x * k - 50, top: (L.y + 34) * k }]}>Lender</Text>
           <Text style={[map.label, { left: R.x * k - 50, top: (R.y + 34) * k }]}>Borrower</Text>
-          <Text style={[map.tiny, { left: 170 * k - 40, top: 26 * k }]}>Out</Text>
+          <Text style={[map.tiny, { left: 170 * k - 40, top: 34 * k - 22 }]}>Out</Text>
           <Text style={[map.tiny, { left: 170 * k - 40, top: 128 * k - 4 }]}>Back</Text>
         </>
       )}

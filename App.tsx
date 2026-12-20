@@ -5,7 +5,7 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import { ActivityScreen, EquipmentScreen, RequestScreen } from './src/borrower';
-import { backRoute, type Route } from './src/demo';
+import { backRoute, type Route, type Status } from './src/demo';
 import { DeskScreen, ReviewScreen } from './src/lending';
 import { LoanDetails } from './src/loan-details';
 import { ListingScreen } from './src/equipment-listing';
@@ -174,6 +174,12 @@ function HandoffApp() {
   const topLevel = route.page === 'home' || route.page === 'equipment' || route.page === 'activity'
     || route.page === 'desk' || route.page === 'account';
   const open = (next: Route) => dispatch({ type: 'navigate', route: next });
+  // Each loan's status as last shown, updated after every render, so the loan screen can tell that a loan has just
+  // stepped forward (an approval, a collection) and draw the step.
+  const shownStatus = useRef(new Map<string, Status>());
+  useEffect(() => {
+    for (const loan of loans) shownStatus.current.set(loan.id, loan.status);
+  }, [loans]);
 
   useEffect(() => {
     if (Platform.OS !== 'android') return;
@@ -222,7 +228,8 @@ function HandoffApp() {
         if (loan && item) return route.page === 'review'
           ? <ReviewScreen item={item} loan={loan} dispatch={dispatch} busy={busy} />
           // A fresh form after every saved step, so a note written for one action is not sent again with the next.
-          : <LoanDetails key={`${loan.id}-${loan.status}-${loan.usageNote ?? ''}`} item={item} loan={loan} role={route.role} busy={busy} dispatch={dispatch} />;
+          : <LoanDetails key={`${loan.id}-${loan.status}-${loan.usageNote ?? ''}`} item={item} loan={loan} role={route.role} busy={busy}
+            dispatch={dispatch} previousStatus={shownStatus.current.get(loan.id)} />;
         break;
       }
       case 'listing': {

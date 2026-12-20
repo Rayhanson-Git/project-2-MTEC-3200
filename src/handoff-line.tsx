@@ -9,19 +9,9 @@ import { loanStages, stageIndex, stageReadout } from './loan-stages';
 import { Halo, easeHop, easeInOut, haptic, nativeDriver, useLoop, useReducedMotion } from './motion';
 import { color, motion, radius, space, stroke, type } from './tokens';
 
-const ROW = 46;
+const ROW = 40;
 const COLUMN = 28;
 const LAST = loanStages.length - 1;
-
-// The status each loan was last drawn at, so the line can grow from there when the loan steps forward.
-const seen = new Map<string, Status>();
-
-/** Remembers a loan's status for the next visit and returns the status it was last drawn at, if any. */
-export function usePreviousStatus(loanId: string, status: Status) {
-  const previous = useRef(seen.get(loanId)).current;
-  useEffect(() => { seen.set(loanId, status); }, [loanId, status]);
-  return previous;
-}
 
 /** The full line, top to bottom, with every stage named. */
 export function HandoffTrack({ status, from }: { status: Status; from?: Status }) {

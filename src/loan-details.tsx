@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type Dispatch } from 'react';
 import { Animated, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { allowedLoanActions, statusDetail, statusText, type DemoEvent, type Equipment, type Loan, type Role } from './demo';
 import { ItemThumbnail } from './listing-photo';
-import { HandoffMini, HandoffTrack, Perforation, usePreviousStatus } from './handoff-line';
+import { HandoffMini, HandoffTrack, Perforation } from './handoff-line';
 import { custody, passCode, recipientLabel, statusTone } from './loan-stages';
 import { Reveal, easeInOut, nativeDriver, useReducedMotion } from './motion';
 import { Action, Card, Field, InfoRow, Kicker, SectionHeading, StatusTag, styles } from './ui';
@@ -50,15 +50,18 @@ function CustodyLine({ lender, recipient, holder, from }: {
   );
 }
 
-export function LoanDetails({ item, loan, role, busy, dispatch }: {
+export function LoanDetails({ item, loan, role, busy, dispatch, previousStatus }: {
   item: Equipment;
   loan: Loan;
   role: Role;
   busy: boolean;
   dispatch: Dispatch<DemoEvent>;
+  /** The status this loan had in the records shown before this screen opened, so a step forward can animate. */
+  previousStatus?: Loan['status'];
 }) {
   const [note, setNote] = useState('');
-  const previous = usePreviousStatus(loan.id, loan.status);
+  // Read once: later renders of the same step must not restart the animation.
+  const previous = useRef(previousStatus).current;
   const actions = allowedLoanActions(role, loan.status);
   const declined = loan.status === 'declined';
   // Pickup details matter until the item is back; after that they are history.
@@ -88,6 +91,15 @@ export function LoanDetails({ item, loan, role, busy, dispatch }: {
             {declined && loan.expectedReturn
               ? <InfoRow icon="return" label="Proposed return" value={formatSchedule(loan.expectedReturn)} /> : null}
           </View>
+          <Perforation />
+          {declined ? (
+            <View style={pass.declinedLine}><HandoffMini status="declined" /></View>
+          ) : (
+            <View style={pass.trackBlock}>
+              <Text style={styles.kicker}>Loan progress</Text>
+              <HandoffTrack status={loan.status} from={previous} />
+            </View>
+          )}
           {facts ? (
             <>
               <Perforation />
@@ -102,15 +114,6 @@ export function LoanDetails({ item, loan, role, busy, dispatch }: {
               </View>
             </>
           ) : null}
-          <Perforation />
-          {declined ? (
-            <View style={pass.declinedLine}><HandoffMini status="declined" /></View>
-          ) : (
-            <View style={pass.trackBlock}>
-              <Text style={styles.kicker}>Loan progress</Text>
-              <HandoffTrack status={loan.status} from={previous} />
-            </View>
-          )}
         </View>
       </Reveal>
       {loan.usageNote || loan.returnNote ? (

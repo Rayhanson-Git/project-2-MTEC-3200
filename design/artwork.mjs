@@ -262,21 +262,9 @@ function phone(x, y, w = 280, h = 600, animated = true) {
   };
   b += perf(iy);
   iy += 24;
-  b += label('Your pickup', { x: px + 13, y: iy, size: 9, fill: C.ink, tracking: 0.14 });
-  const rows = [['pin', 'Where', 'Photography Lab desk', true], ['clock', 'When', 'Dec 21, 11:00 AM', true], ['note', 'Directions', 'Ask at the front counter', false]];
-  rows.forEach(([name, caption, value, strong], i) => {
-    const ry = iy + 14 + i * 44;
-    b += `<circle cx="${px + 27}" cy="${ry + 16}" r="13" stroke="${strong ? C.ink2 : C.rule}" fill="${strong ? C.raised : 'none'}"/>`;
-    b += icon[name](px + 16, ry + 5, strong ? C.ink : C.ice);
-    b += label(caption, { x: px + 50, y: ry + 10, size: 8, fill: C.muted });
-    b += text(value, { font: strong ? F.displayMedium : F.body, size: strong ? 13.5 : 11.5, x: px + 50, y: ry + 27, fill: strong ? C.ink : C.ink2 });
-  });
-  iy += 14 + rows.length * 44 + 8;
-  b += perf(iy);
-  iy += 24;
   b += label('Loan progress', { x: px + 13, y: iy, size: 9 });
   const steps = ['Requested', 'Approved for pickup', 'Collected', 'Return reported', 'Receipt confirmed'];
-  const top = iy + 22, gap = 34, nx = px + 26;
+  const top = iy + 22, gap = 30, nx = px + 26;
   b += `<path d="M${nx} ${top}V${top + gap * 4}" stroke="${C.hairline}" stroke-width="1.5"/><path d="M${nx} ${top}V${top + gap}" stroke="${C.ice}" stroke-width="1.5"/>`;
   if (animated) b += `<path d="M${nx} ${top}V${top + gap}" stroke="${C.signal}" stroke-width="2.4" stroke-linecap="round" pathLength="100" class="hf-flow"/>`;
   steps.forEach((step, i) => {
@@ -287,6 +275,18 @@ function phone(x, y, w = 280, h = 600, animated = true) {
     b += text(step, { font: i === 1 ? F.medium : F.body, size: 11.5, x: nx + 20, y: sy + 4, fill: i === 1 ? C.ink : i === 0 ? C.ink2 : C.muted });
     if (i === 1) b += label('Now', { x: px + cw - 38, y: sy + 3.5, size: 8.5, fill: C.signal, anchor: 'end' });
     b += label(String(i + 1).padStart(2, '0'), { x: px + cw - 13, y: sy + 3.5, size: 8.5, fill: i === 1 ? C.ink : C.muted, anchor: 'end' });
+  });
+  iy = top + gap * 4 + 22;
+  b += perf(iy);
+  iy += 24;
+  b += label('Your pickup', { x: px + 13, y: iy, size: 9, fill: C.ink, tracking: 0.14 });
+  const rows = [['pin', 'Where', 'Photography Lab desk', true], ['clock', 'When', 'Dec 21, 11:00 AM', true], ['note', 'Directions', 'Ask at the front counter', false]];
+  rows.forEach(([name, caption, value, strong], i) => {
+    const ry = iy + 14 + i * 44;
+    b += `<circle cx="${px + 27}" cy="${ry + 16}" r="13" stroke="${strong ? C.ink2 : C.rule}" fill="${strong ? C.raised : 'none'}"/>`;
+    b += icon[name](px + 16, ry + 5, strong ? C.ink : C.ice);
+    b += label(caption, { x: px + 50, y: ry + 10, size: 8, fill: C.muted });
+    b += text(value, { font: strong ? F.displayMedium : F.body, size: strong ? 13.5 : 11.5, x: px + 50, y: ry + 27, fill: strong ? C.ink : C.ink2 });
   });
   return b;
 }

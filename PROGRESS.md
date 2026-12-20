@@ -124,3 +124,10 @@ Borrower Home now opens available equipment directly from a photo card. Back fro
 - Rewrote the README around the problem, the research and the finished app, with a banner, feature list and four screens, while keeping the demo links, run instructions, research table and document index.
 - Added tests for the loan rules, the pickup schedule and the class demo records, a Markdown link checker, CI that runs them and bundles the app for iOS, Android and the web, a changelog and an MIT licence.
 - TypeScript, the 20 tests, the link check and the three exports passed locally.
+
+## December 20, 2026 · Redesign (1.2.0)
+
+- Redesigned the app around a handoff pass and a five-stage handoff line, with a tokens module for colour, type, spacing, shape and motion, three open-licensed font families loaded with `expo-font`, a monoline icon set drawn with `react-native-svg`, and haptics through `expo-haptics`. No change to the Supabase schema, the SQL files or the records the app reads and writes.
+- Redrew the category drawings, mark, app icon, logo, README banner and social preview with `design/artwork.mjs`, and replaced the README screenshots with captures of the new class demo build.
+- Checks: `npm run typecheck`, `npm test` (74 tests, including new ones for the loan stages and colour contrast), the link check, and the iOS, Android and web bundle export passed. Every screen was captured in the web build at phone size, in class demo mode and against a stubbed sign-in service for the sign-in, account and profile screens with their loading and error states. Short recordings confirmed the approval and collection animations, and with reduced motion emulated each checked screen stayed identical from one second to the next.
+- Not yet checked on a phone in Expo Go: font loading, haptics and the native date and time picker in the new style.

@@ -53,7 +53,7 @@ export function CatalogCard({ item, availability, compact, list, open }: {
         <Animated.View style={[styles.card, list && styles.listCard, pressed && styles.cardPressed, ring.focused && ui.focusRing,
           { transform: [{ scale }] }]}>
           <View style={list ? styles.listImage : styles.cover}>
-            <PhotoPanel source={item.photos?.[0]?.source} height={list ? 92 : compact ? 132 : 172} crop edgeToEdge={!list} frame={!list}
+            <PhotoPanel source={item.photos?.[0]?.source} height={list ? 92 : compact ? 132 : 172} crop edgeToEdge={!list} frame={!list && !compact}
               art={listingArt(item.category)} backdrop={item.category === 'audio' ? color.mediaAlt : color.media} />
             {!list && <View style={styles.coverBadge}><StatusTag label={availability} tone={tone} /></View>}
           </View>
