@@ -6,7 +6,7 @@ import { ItemThumbnail } from './listing-photo';
 import { HandoffMini, HandoffTrack, Perforation } from './handoff-line';
 import { custody, passCode, recipientLabel, statusTone } from './loan-stages';
 import { Reveal, easeInOut, nativeDriver, useReducedMotion } from './motion';
-import { Action, Card, Field, InfoRow, Kicker, SectionHeading, StatusTag, styles } from './ui';
+import { Action, Card, Field, InfoRow, Kicker, StatusTag, styles } from './ui';
 import { color, motion, radius, space, stroke, type } from './tokens';
 
 /** Lender on the left, borrower on the right, and the item between them on whichever side holds it now. */
@@ -91,6 +91,17 @@ export function LoanDetails({ item, loan, role, busy, dispatch, previousStatus }
             {declined && loan.expectedReturn
               ? <InfoRow icon="return" label="Proposed return" value={formatSchedule(loan.expectedReturn)} /> : null}
           </View>
+          {actions.length > 0 && (
+            <View style={pass.actions}>
+              <Text accessibilityRole="header" style={[styles.kicker, pass.actionsLabel]}>Next action</Text>
+              {/* Locked while saving: the form starts fresh once the step is saved, so nothing typed meanwhile is lost. */}
+              {role === 'borrower' && <Field label="Update or return note (optional)" value={note} change={setNote} multiline disabled={busy} />}
+              {[...actions].reverse().map(({ action, label }) => (
+                <Action key={action} label={label} icon={action === 'stillUsing' ? 'activity' : 'check'} secondary={action === 'stillUsing'}
+                  disabled={busy} run={() => dispatch({ type: 'updateLoan', action, note })} />
+              ))}
+            </View>
+          )}
           <Perforation />
           {declined ? (
             <View style={pass.declinedLine}><HandoffMini status="declined" /></View>
@@ -122,17 +133,6 @@ export function LoanDetails({ item, loan, role, busy, dispatch, previousStatus }
           {loan.returnNote ? <InfoRow icon="return" label="Return note" value={loan.returnNote} /> : null}
         </Card>
       ) : null}
-      {actions.length > 0 && (
-        <>
-          <SectionHeading index="→">Next action</SectionHeading>
-          {/* Locked while saving: the form starts fresh once the step is saved, so nothing typed meanwhile is lost. */}
-          {role === 'borrower' && <Field label="Update or return note (optional)" value={note} change={setNote} multiline disabled={busy} />}
-          {[...actions].reverse().map(({ action, label }) => (
-            <Action key={action} label={label} icon={action === 'stillUsing' ? 'activity' : 'check'} secondary={action === 'stillUsing'}
-              disabled={busy} run={() => dispatch({ type: 'updateLoan', action, note })} />
-          ))}
-        </>
-      )}
     </>
   );
 }
@@ -150,6 +150,8 @@ const pass = StyleSheet.create({
   factsLive: { color: color.ink },
   trackBlock: { gap: space.xs },
   declinedLine: { paddingVertical: space.xs },
+  actions: { gap: space.md },
+  actionsLabel: { color: color.ink },
   custody: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   party: { maxWidth: '34%', gap: 2 },
   partyEnd: { alignItems: 'flex-end' },

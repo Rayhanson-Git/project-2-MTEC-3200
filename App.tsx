@@ -24,11 +24,12 @@ import { AccountScreen } from './src/account';
 
 const classDemo = __DEV__ && process.env.EXPO_PUBLIC_HANDOFF_CLASS_DEMO === '1';
 
-// In the browser, text fields draw their own focus edge (see Field in src/ui.tsx), so the default outline goes.
+// In the browser, every control draws its own focus ring (useFocusRing and Field in src/ui.tsx), so the browser's
+// default outline would only double it.
 if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getElementById('handoff-focus')) {
   const style = document.createElement('style');
   style.id = 'handoff-focus';
-  style.textContent = 'input:focus,textarea:focus{outline:none}';
+  style.textContent = 'input:focus,textarea:focus,[tabindex]:focus-visible{outline:none}';
   document.head.appendChild(style);
 }
 
@@ -252,9 +253,9 @@ function HandoffApp() {
         <ScrollView ref={scrollRef} key={JSON.stringify(route)} keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag" style={styles.scroll}>
           <Reveal style={styles.page}>
-            {(classDemo || showTools) && (
+            {classDemo && (
               <View style={chrome.bar}>
-                {classDemo && <Kicker live tint={color.ink2}>Class demo · sample records</Kicker>}
+                <Kicker live tint={color.ink2}>Class demo · sample records</Kicker>
                 {showRoles && <DemoRoles role={profile?.role} switchRole={switchPreviewRole} />}
               </View>
             )}

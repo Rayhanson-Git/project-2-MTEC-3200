@@ -69,12 +69,7 @@ export function EquipmentScreen({ equipment, loans, initialFilters, focusSearch,
           returnKeyType="search" maxLength={100} placeholder="Search gear, labs or lenders" placeholderTextColor={color.muted}
           onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} selectionColor={color.signal}
           style={market.searchInput} value={query} onChangeText={value => setFilters(current => ({ ...current, query: value }))} />
-        {query.length > 0 && (
-          <Pressable accessibilityRole="button" accessibilityLabel="Clear search" style={market.clear}
-            onPress={() => { haptic.tap(); setFilters(current => ({ ...current, query: '' })); }}>
-            <Icon name="close" color={color.ice} size={18} />
-          </Pressable>
-        )}
+        {query.length > 0 && <ClearSearch run={() => setFilters(current => ({ ...current, query: '' }))} />}
       </View>
       {categories.length > 1 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
@@ -225,6 +220,16 @@ function ActivityGroup({ title, index, equipment, loans, open }: Pick<DemoState,
   );
 }
 
+function ClearSearch({ run }: { run: () => void }) {
+  const ring = useFocusRing();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onFocus={ring.onFocus} onBlur={ring.onBlur}
+      style={[market.clear, ring.focused && styles.focusRing]} onPress={() => { haptic.tap(); run(); }}>
+      <Icon name="close" color={color.ice} size={18} />
+    </Pressable>
+  );
+}
+
 /** Grid or list, as two small icon toggles. */
 function LayoutOption({ view, selected, run }: { view: 'grid' | 'list'; selected: boolean; run: () => void }) {
   const ring = useFocusRing();
@@ -265,7 +270,8 @@ const market = StyleSheet.create({
     backgroundColor: color.sunken, borderColor: color.rule, borderWidth: stroke.hair, borderRadius: radius.md },
   searchFocused: { borderColor: color.ink, backgroundColor: color.night },
   searchInput: { ...type.body, fontSize: 16, flex: 1, minWidth: 0, color: color.ink, paddingVertical: space.sm, minHeight: 48, ...webInput },
-  clear: { width: touch, minHeight: touch, alignItems: 'center', justifyContent: 'center' },
+  clear: { width: touch, minHeight: touch, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm,
+    borderWidth: stroke.bold, borderColor: 'transparent' },
   chips: { flexDirection: 'row', gap: space.sm },
   filter: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
   departmentFilters: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, padding: space.md, backgroundColor: color.surface,

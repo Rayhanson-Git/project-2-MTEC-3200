@@ -166,7 +166,7 @@ Use Node.js 22.13 or newer. Run `npm install`. Put your Supabase project URL and
 
 For a phone on another network, start Expo with `npm start -- --tunnel` and use the Expo Go URL or QR code shown in the terminal. The Expo Go links require a running development server. For the browser version on the Mac, run `npm start -- --web` with the same Supabase configuration. The browser uses the same account and loan records as Expo Go.
 
-**Class demo without Supabase.** Start Expo with `EXPO_PUBLIC_HANDOFF_CLASS_DEMO=1 npm start` (add `-- --web` for the browser). The development build then opens signed in with fictional records: six listings and three sample loans. **Use borrower** and **Use lender** switch between the two views of the same in-memory records, and reloading the app resets them. Release builds ignore the setting.
+**Class demo without Supabase.** Start Expo with `EXPO_PUBLIC_HANDOFF_CLASS_DEMO=1 npm start` (add `-- --web` for the browser). The development build then opens signed in with fictional records: six listings and three sample loans. The **Borrower** and **Lender** switch at the top of Home moves between the two views of the same in-memory records, and reloading the app resets them. Release builds ignore the setting.
 
 For a new project, apply [the schema](supabase/schema.sql) once in the Supabase SQL Editor. Create four fictional demo users in Supabase Authentication, replace the four demo Auth UUIDs in [the seed script](supabase/seed.sql), then run it once. The [database schema](DATABASE-SCHEMA.md) describes the roles, stored records, and restart check.
 
@@ -176,7 +176,7 @@ Apply [the catalog metadata migration](supabase/catalog-metadata.sql) after the 
 
 To enable self-service signup, apply [the account signup migration](supabase/account-signup.sql) to the project. In Supabase Auth, enable email signup and turn off **Confirm email** for immediate access. In Expo Go, tap **Create an account** and select **Borrow equipment** or **Lend equipment**. Enter an email and password. Lenders also enter the name shown on their listings. Staff access is assigned separately.
 
-1. Sign in as a borrower. Open a photo listing from Home, or use **Search campus equipment** and switch between grid and list.
+1. Sign in as a borrower. Open a photo listing from Home, or tap the search field on Home and switch between grid and list.
 2. Tap **Request to borrow**, choose a future return date and time, and send the request. Open **My activity** to see the pending loan.
 3. As the listing’s lender, open the lending desk. Approve with a location, pickup appointment, and optional directions, or decline. Refresh the borrower’s records to read the decision.
 4. At pickup, the lender or authorized staff records collection. The borrower reports the return. The lender or authorized staff confirms receipt.
