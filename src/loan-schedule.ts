@@ -35,3 +35,11 @@ export function formatSchedule(value: string) {
     month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
   }).format(time);
 }
+
+/** A shorter, friendlier form for headlines: "Tue, Dec 22, 11:00 AM". */
+export function formatShort(value: string) {
+  const time = timestamp(value);
+  return time === undefined ? value : new Intl.DateTimeFormat(undefined, {
+    weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+  }).format(time);
+}

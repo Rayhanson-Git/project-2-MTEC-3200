@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="Handoff mark: two rings for a lender and a borrower, joined by a cream arc carrying the item out and a teal arc bringing it back, with the item as a crimson square at the top" width="112">
+  <img src="assets/logo.svg" alt="Handoff mark: on a persimmon tile, one hand passes a yellow parcel to another hand reaching in from the other side" width="112">
 </p>
 
 <h1 align="center">Handoff</h1>
@@ -8,13 +8,13 @@
 
 <p align="center">
   <a href="https://github.com/Rayhanson-Git/project-2-MTEC-3200/actions/workflows/ci.yml"><img src="https://github.com/Rayhanson-Git/project-2-MTEC-3200/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/version-1.2.0-F25856" alt="Version 1.2.0">
-  <img src="https://img.shields.io/badge/Expo-SDK%2058-163B43" alt="Expo SDK 58">
-  <img src="https://img.shields.io/badge/runs%20in-Expo%20Go-163B43" alt="Runs in Expo Go">
-  <img src="https://img.shields.io/badge/Supabase-Auth%20%7C%20Postgres%20%7C%20Storage-163B43" alt="Supabase Auth, Postgres and Storage">
-  <img src="https://img.shields.io/badge/tests-74-163B43" alt="74 tests">
-  <img src="https://img.shields.io/badge/MTEC3200-Project%202-10262F" alt="MTEC3200 Project 2">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-09131B" alt="MIT licence"></a>
+  <img src="https://img.shields.io/badge/version-1.3.0-C8461F" alt="Version 1.3.0">
+  <img src="https://img.shields.io/badge/Expo-SDK%2058-574A42" alt="Expo SDK 58">
+  <img src="https://img.shields.io/badge/runs%20in-Expo%20Go-574A42" alt="Runs in Expo Go">
+  <img src="https://img.shields.io/badge/Supabase-Auth%20%7C%20Postgres%20%7C%20Storage-574A42" alt="Supabase Auth, Postgres and Storage">
+  <img src="https://img.shields.io/badge/tests-159-574A42" alt="159 tests">
+  <img src="https://img.shields.io/badge/MTEC3200-Project%202-2A201B" alt="MTEC3200 Project 2">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2A201B" alt="MIT licence"></a>
 </p>
 
 <p align="center">
@@ -29,7 +29,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/hero.svg" alt="Handoff banner: the mark, the line 'Ask for campus equipment before you make the trip, see exactly where to pick it up, and keep every loan visible until it is back with its lender', seven campus interviews, three roles and five stages from request to return, a map of the item travelling from lender to borrower and back, and a phone showing the handoff pass for an approved camera loan" width="100%">
+  <img src="assets/hero.svg" alt="Handoff banner: the mark, the line 'Borrow campus gear, the easy way', a short description, seven campus interviews, three roles and five steps from request to return, drawings of a camera, an audio recorder and a light panel, and a phone showing the handoff pass for an approved camera loan, ready to pick up" width="100%">
 </p>
 
 ## About
@@ -53,13 +53,13 @@ Handoff is the selected product name. Earlier research and sketches use **Campus
 | **Authorized staff** | See the lender's pending handoffs, record the physical handover and confirm receipt when the lender has authorized them. |
 | **Everyone** | Create an account as a borrower or a lender, edit a profile with a photo, campus affiliation and bio, and keep contact details private. |
 
-Every loan opens as a **handoff pass**: who it is from and to, which side holds the item (or that a return is waiting to be checked in), and its five stages drawn as nodes on one line, with the current stage marked. The line moves when a loan steps forward, and every animation stays still when the phone is set to reduce motion. Listings without a photo show a line drawing for their category. The screens show loading, empty, unavailable, declined and failed-save states, and the database refuses any step taken out of order or by the wrong person.
+Every loan opens as a **handoff pass**: a plain headline for where it stands ("Ready to pick up", with the time and place under it), who it is from and to with a parcel that travels to whoever holds the item, a warm pickup card with where, when and directions, and a five-step progress stepper. The stepper grows when a loan steps forward, an approval or a confirmed return gets a small burst of confetti, and every animation stays still when the phone is set to reduce motion. The app follows the phone's light or dark appearance. Listings without a photo show a drawing for their category. The screens show loading, empty, unavailable, declined and failed-save states, and the database refuses any step taken out of order or by the wrong person.
 
 <p align="center">
-  <img src="assets/screens/home.webp" alt="Borrower home: search, counts of available listings and active loans, the next handoff ready for pickup with where, when and its progress line, and the listings available now" width="24%">
-  <img src="assets/screens/browse.webp" alt="Browse equipment: search field, category and availability filters, a grid and list switch, and a grid of six listings with category line drawings" width="24%">
-  <img src="assets/screens/pickup.webp" alt="An approved camera loan as a handoff pass: from Photography Lab to you, the loan progress line at step 2 of 5, and the pickup place and time below" width="24%">
-  <img src="assets/screens/desk.webp" alt="Lending desk: counts of requests, pickups, loans out and returns, then the request and handoff queue with each loan's progress line" width="24%">
+  <img src="assets/screens/home.webp" alt="Borrower home: a search field, counts of gear ready to borrow and active loans, and the next handoff, ready to pick up, with its time, place and progress" width="24%">
+  <img src="assets/screens/browse.webp" alt="Browse equipment: search field, category and availability filters, a grid and list switch, and listings with category drawings and availability tags" width="24%">
+  <img src="assets/screens/pickup.webp" alt="An approved camera loan as a handoff pass: Ready to pick up on Tuesday at 11:00 at the Photography Lab desk, from Photography Lab to you, and the pickup card with where, when, directions and the proposed return" width="24%">
+  <img src="assets/screens/desk.webp" alt="Lending desk: tiles counting requests, pickups, loans out and returns, then the request and handoff queue with each loan's status and progress" width="24%">
 </p>
 
 <p align="center"><sub>Borrower home, the catalog, an approved pickup and the lending desk. Captured from the web build in class demo mode, which uses fictional records.</sub></p>
@@ -158,7 +158,7 @@ This diagram shows the running app. The [Snipe-IT analysis](docs/research/compar
 - `src/demo.ts` holds the loan rules: which role can take which step from which status, request and pickup validation, and the listing checks. The same rules run before every save, and the Postgres function `handoff_loan_action` in `supabase/schema.sql` enforces them again on the server.
 - `lib/supabase.ts` is the only network code. It signs in through Supabase Auth, reads and writes through the Data API with the signed-in user's token, and uploads resized JPEGs to private Storage.
 - `src/use-handoff.ts` connects the screens to either Supabase or the class demo's in-memory records.
-- `src/tokens.ts` holds the design system: colours, type, spacing, shapes and motion. `src/handoff-line.tsx` draws the handoff line and the pass's perforations, and `src/motion.tsx` holds the animations, each of which checks the reduce-motion setting.
+- `src/tokens.ts` holds the design system: a light and a dark palette, type, spacing, shapes and motion. `src/theme.tsx` picks the palette that matches the phone's appearance. `src/handoff-line.tsx` draws the pass's progress stepper and the small progress bars, and `src/motion.tsx` holds the animations, each of which checks the reduce-motion setting.
 
 ## Run locally
 
@@ -182,9 +182,9 @@ To enable self-service signup, apply [the account signup migration](supabase/acc
 4. At pickup, the lender or authorized staff records collection. The borrower reports the return. The lender or authorized staff confirms receipt.
 5. Lenders can add and edit equipment with a title, description, department, category, pickup location, and up to four photos. The first photo appears in the catalog and inventory. Members can edit their profile from **Account**. Contact email and phone are private.
 
-**Checks.** `npm run typecheck`, `npm test` (the loan rules, pickup schedule, handoff line stages and colour contrast) and `npm run check:links` (every relative link in the documents) run in CI on every push and pull request, followed by an iOS, Android and web bundle export.
+**Checks.** `npm run typecheck`, `npm test` (the loan rules, pickup schedule, loan stages and colour contrast in both palettes) and `npm run check:links` (every relative link in the documents) run in CI on every push and pull request, followed by an iOS, Android and web bundle export.
 
-**Artwork.** The category line drawings, app icon, logo and README art are drawn by `design/artwork.mjs` in the app's palette and type: `cd design && npm install && npm run build`.
+**Artwork.** The category drawings, app icon, logo and README art are drawn by `design/artwork.mjs` in the app's palette and type: `cd design && npm install && npm run build`.
 
 [Product requirements](PRD.md) · [Project instructions](AGENTS.md) · [Build progress](PROGRESS.md) · [Changelog](CHANGELOG.md)
 

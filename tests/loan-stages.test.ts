@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { custody, isAdvance, loanStages, passCode, recipientLabel, stageIndex, stageReadout, statusTone } from '../src/loan-stages';
+import {
+  celebrates, custody, isAdvance, loanStages, passCode, passHeadline, recipientLabel, stageIndex, stageReadout, statusTone,
+} from '../src/loan-stages';
 import type { Status } from '../src/demo';
 
-describe('the handoff line', () => {
+describe('the loan stages', () => {
   it('puts the five stages in the order a loan moves through them', () => {
     expect(loanStages.map(stage => stage.status)).toEqual(['pending', 'approved', 'onLoan', 'returnReported', 'returned']);
     expect(stageIndex('pending')).toBe(0);
@@ -15,8 +17,8 @@ describe('the handoff line', () => {
   });
 
   it('reads out the current stage', () => {
-    expect(stageReadout('approved')).toBe('Step 2 of 5 · Approved for pickup');
-    expect(stageReadout('returned')).toBe('Step 5 of 5 · Receipt confirmed');
+    expect(stageReadout('approved')).toBe('Step 2 of 5: Approved for pickup');
+    expect(stageReadout('returned')).toBe('Step 5 of 5: Checked back in');
   });
 
   it('animates only a step forward', () => {
@@ -50,7 +52,27 @@ describe('the handoff pass', () => {
     expect(statusTone('approved')).toBe('positive');
     expect(statusTone('pending')).toBe('waiting');
     expect(statusTone('returnReported')).toBe('waiting');
+    expect(statusTone('onLoan')).toBe('out');
     expect(statusTone('returned')).toBe('closed');
     expect(statusTone('declined')).toBe('declined');
+  });
+
+  it('opens with a plain sentence written for the reader', () => {
+    expect(passHeadline('approved', 'borrower')).toBe('Ready to pick up');
+    expect(passHeadline('approved', 'lender')).toBe('Pickup booked');
+    expect(passHeadline('returnReported', 'staff')).toBe('Ready to check in');
+    const statuses: Status[] = ['pending', 'approved', 'onLoan', 'returnReported', 'returned', 'declined'];
+    for (const role of ['borrower', 'lender', 'staff'] as const) {
+      for (const status of statuses) expect(passHeadline(status, role)).toMatch(/^[A-Z][^.!]+$/);
+    }
+  });
+
+  it('celebrates only an approval or a confirmed return, and only as it happens', () => {
+    expect(celebrates('pending', 'approved')).toBe(true);
+    expect(celebrates('returnReported', 'returned')).toBe(true);
+    expect(celebrates('approved', 'onLoan')).toBe(false);
+    expect(celebrates(undefined, 'approved')).toBe(false);
+    expect(celebrates('approved', 'approved')).toBe(false);
+    expect(celebrates('pending', 'declined')).toBe(false);
   });
 });

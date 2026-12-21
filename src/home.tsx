@@ -1,41 +1,33 @@
 import type { ReactNode } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, Text, View } from 'react-native';
 import type { Profile } from '../lib/supabase';
 import { deskLoans, equipmentAvailability, statusDetail, statusText, type DemoState, type Loan, type Route } from './demo';
-import { BrandMark, HandoffMap } from './brand';
+import { BrandMark, WelcomeArt } from './brand';
 import { Icon } from './icons';
 import { CatalogCard, FilterChip } from './catalog-ui';
 import { ItemThumbnail } from './listing-photo';
-import { HandoffMini } from './handoff-line';
-import { formatSchedule } from './loan-schedule';
-import { statusTone } from './loan-stages';
+import { HandoffProgress } from './handoff-line';
+import { formatShort } from './loan-schedule';
+import { passHeadline, statusTone } from './loan-stages';
 import { Reveal, stagger, usePressMotion } from './motion';
-import { Action, Card, EmptyState, Heading, Kicker, Readout, RecordRow, SectionHeading, StatusTag, styles as ui, useFocusRing } from './ui';
-import { color, radius, space, stroke, type } from './tokens';
+import { makeStyles, useTheme } from './theme';
+import { Action, EmptyState, Heading, RecordRow, SectionHeading, Stat, StatusTag, statusIcons, toneColors, useFocusRing, useUi } from './ui';
+import { radius, space, stroke, type } from './tokens';
 
 export function WelcomePanel() {
+  const s = useStyles();
+  const ui = useUi();
   return (
-    <View style={styles.welcome}>
-      <Reveal style={styles.brandRow}>
-        <BrandMark size={36} />
-        <Kicker>Campus equipment checkout</Kicker>
+    <View style={s.welcome}>
+      <Reveal style={s.brandRow}>
+        <BrandMark size={40} />
+        <Text style={s.brandName}>Handoff</Text>
       </Reveal>
-      <Reveal delay={80}>
-        <Text accessibilityRole="header" style={styles.wordmark}>Handoff</Text>
-        <View style={styles.steps}>
-          {['Request', 'Pickup', 'Return'].map((step, index) => (
-            <View key={step} style={styles.step}>
-              {index > 0 && <View style={styles.stepRule} />}
-              <View style={[styles.stepNode, index === 1 && styles.stepNodeLive]} />
-              <Text style={ui.kicker}>{step}</Text>
-            </View>
-          ))}
-        </View>
-      </Reveal>
-      <Reveal delay={160}><HandoffMap /></Reveal>
-      <Reveal delay={240}>
-        <Text style={ui.bodyInk}>
-          Ask for gear before you make the trip, see exactly where to pick it up, and keep every loan visible until it is back with its lender.
+      <Reveal delay={80}><WelcomeArt /></Reveal>
+      <Reveal delay={160} style={s.welcomeCopy}>
+        <Text accessibilityRole="header" style={s.welcomeTitle}>Borrow campus gear, the easy way</Text>
+        <Text style={ui.body}>
+          Ask before you make the trip, see exactly where to pick it up, and know where every loan stands until it is back with its lender.
         </Text>
       </Reveal>
     </View>
@@ -47,6 +39,7 @@ export function HomeScreen({ profile, equipment, loans, busy, open }: Pick<DemoS
   busy: boolean;
   open: (route: Route) => void;
 }) {
+  const s = useStyles();
   const { role } = profile;
   const borrowing = role === 'borrower';
   const available = equipment.filter(item => equipmentAvailability(item, loans) === 'Available');
@@ -62,31 +55,30 @@ export function HomeScreen({ profile, equipment, loans, busy, open }: Pick<DemoS
   if (!borrowing) {
     return (
       <>
-        <Heading kicker={role === 'lender' ? 'Lender' : 'Staff'} title={role === 'lender' ? 'Your lending desk' : 'Staff handoffs'}
-          detail={profile.display_name} />
-        <Reveal delay={60}>
-          <Card style={styles.readouts}>
-            <Kicker live={queue.length > 0}>{queue.length === 1 ? '1 loan needs you' : `${queue.length} loans need you`}</Kicker>
-            <View style={styles.readoutRow}>
-              {role === 'lender' && <Readout value={count('pending')} label="Requests" live />}
-              <Readout value={count('approved')} label="Pickups" />
-              <Readout value={count('onLoan')} label="Out" />
-              <Readout value={count('returnReported')} label="Returns" live />
-            </View>
-          </Card>
+        <Heading eyebrow={role === 'lender' ? `Hi, ${profile.display_name}` : 'Staff'} title={role === 'lender' ? 'Your lending desk' : 'Staff handoffs'}
+          detail={queue.length === 0 ? 'Nothing needs you right now.' : queue.length === 1 ? 'One loan needs you today.' : `${queue.length} loans need you today.`} />
+        <Reveal delay={60} style={s.stats}>
+          <View style={s.statRow}>
+            {role === 'lender' && <Stat value={count('pending')} label="Requests" tone="waiting" icon="note" />}
+            <Stat value={count('approved')} label="Pickups" tone="positive" icon="calendar" />
+          </View>
+          <View style={s.statRow}>
+            <Stat value={count('onLoan')} label="Out on loan" tone="out" />
+            <Stat value={count('returnReported')} label="Returns" tone="waiting" icon="return" />
+          </View>
         </Reveal>
         <Action label={role === 'lender' ? 'Open lending desk' : 'View handoffs'} icon="arrow" disabled={busy} run={openDesk} />
         {role === 'lender' && <Action label="Add equipment" secondary icon="plus" disabled={busy} run={() => open({ page: 'listing' })} />}
         {queue.length > 0 && (
           <>
-            <SectionHeading index="01">Next up</SectionHeading>
+            <SectionHeading>Next up</SectionHeading>
             {queue.slice(0, 2).map((loan, index) => {
               const item = equipment.find(record => record.id === loan.equipmentId);
               if (!item) return null;
               return (
                 <Reveal key={loan.id} delay={stagger(index + 2)}>
                   <RecordRow title={item.name} badge={statusText[loan.status].title} tone={statusTone(loan.status)} icon="activity"
-                    thumbnail={<ItemThumbnail item={item} size={52} />} meta={<HandoffMini status={loan.status} />}
+                    thumbnail={<ItemThumbnail item={item} size={56} />} meta={<HandoffProgress status={loan.status} />}
                     action={loan.status === 'pending' ? 'Review request' : 'Open handoff'}
                     run={() => open(loan.status === 'pending' ? { page: 'review', loanId: loan.id } : { page: 'loan', loanId: loan.id, role })} />
                 </Reveal>
@@ -100,28 +92,25 @@ export function HomeScreen({ profile, equipment, loans, busy, open }: Pick<DemoS
 
   return (
     <>
-      <Heading kicker="Borrower" title="Campus equipment" />
+      <Heading eyebrow="Campus equipment" title="What do you need today?" />
       <SearchLauncher disabled={busy} run={() => open({ page: 'equipment', focusSearch: true })} />
-      <Reveal delay={60}>
-        <View style={styles.readoutStrip}>
-          <Readout value={available.length} label="Available" />
-          <Readout value={equipment.length} label="Listed" />
-          <Readout value={active.length} label="Active loans" live />
-        </View>
+      <Reveal delay={60} style={s.statRow}>
+        <Stat value={available.length} label="Ready to borrow" tone="positive" icon="sparkle" />
+        <Stat value={active.length} label={active.length === 1 ? 'Active loan' : 'Active loans'} tone="out" />
       </Reveal>
-      <SectionHeading index="01">Your next handoff</SectionHeading>
+      <SectionHeading>Your next handoff</SectionHeading>
       {latest && latestItem ? (
         <Reveal delay={120}>
           <NextHandoff loan={latest} name={latestItem.name} lender={latestItem.lender}
-            thumbnail={<ItemThumbnail item={latestItem} size={56} />}
+            thumbnail={<ItemThumbnail item={latestItem} size={60} />}
             run={() => open({ page: 'loan', loanId: latest.id, role })} />
         </Reveal>
       ) : (
-        <EmptyState title="No active requests" detail="Your next request will appear here." />
+        <EmptyState title="Nothing borrowed yet" detail="When you request something, its pickup and progress show up here." />
       )}
       {available.length > 0 && (
         <>
-          <SectionHeading index="02">Available now</SectionHeading>
+          <SectionHeading count={available.length}>Available now</SectionHeading>
           {available.slice(0, 2).map((item, index) => (
             <Reveal key={item.id} delay={stagger(index + 3)}>
               <CatalogCard item={item} availability="Available" compact list
@@ -132,8 +121,8 @@ export function HomeScreen({ profile, equipment, loans, busy, open }: Pick<DemoS
       )}
       {departments.length > 0 && (
         <>
-          <SectionHeading index="03">Campus lenders</SectionHeading>
-          <View style={styles.departments}>
+          <SectionHeading>Browse by lender</SectionHeading>
+          <View style={s.departments}>
             {departments.map(department => (
               <FilterChip key={department} label={department} icon="building" disabled={busy}
                 run={() => open({ page: 'equipment', filters: { department } })} />
@@ -147,23 +136,26 @@ export function HomeScreen({ profile, equipment, loans, busy, open }: Pick<DemoS
 
 /** Looks like the search field and opens the catalog with the keyboard up. */
 function SearchLauncher({ run, disabled }: { run: () => void; disabled: boolean }) {
-  const { scale, pressIn, pressOut } = usePressMotion(0.985);
+  const s = useStyles();
+  const ui = useUi();
+  const { color } = useTheme();
+  const { scale, pressIn, pressOut } = usePressMotion(0.98);
   const ring = useFocusRing();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel="Search campus equipment" accessibilityState={{ disabled }}
       disabled={disabled} onPress={run} onPressIn={pressIn} onPressOut={pressOut} onFocus={ring.onFocus} onBlur={ring.onBlur}>
       {({ pressed }) => (
-        <Animated.View style={[styles.search, pressed && styles.searchPressed, ring.focused && ui.focusRing, { transform: [{ scale }] }]}>
-          <Icon name="search" color={color.ink} size={20} />
-          <Text style={styles.searchText} numberOfLines={1}>Search gear, labs or lenders</Text>
-          <View style={styles.searchKey}><Icon name="arrow" color={color.ice} size={16} /></View>
+        <Animated.View style={[s.search, pressed && s.searchPressed, ring.focused && ui.focusRing, { transform: [{ scale }] }]}>
+          <Icon name="search" color={color.brandInk} size={22} />
+          <Text style={s.searchText} numberOfLines={1}>Cameras, mics, laptops…</Text>
+          <View style={s.searchKey}><Icon name="arrow" color={color.onBrand} size={18} weight={2.4} /></View>
         </Animated.View>
       )}
     </Pressable>
   );
 }
 
-/** The borrower's live loan as a small pass: the item, where it stands and what happens next. */
+/** The borrower's live loan as a small pass: what is happening, where and when, and how far along it is. */
 function NextHandoff({ loan, name, lender, thumbnail, run }: {
   loan: Loan;
   name: string;
@@ -171,75 +163,78 @@ function NextHandoff({ loan, name, lender, thumbnail, run }: {
   thumbnail: ReactNode;
   run: () => void;
 }) {
-  const { scale, pressIn, pressOut } = usePressMotion(0.985);
+  const s = useStyles();
+  const ui = useUi();
+  const { color } = useTheme();
+  const { scale, pressIn, pressOut } = usePressMotion(0.98);
   const ring = useFocusRing();
+  const tone = toneColors(color, statusTone(loan.status));
   const approved = loan.status === 'approved';
   const where = loan.pickupLocation;
-  const when = loan.pickupAt ? formatSchedule(loan.pickupAt) : undefined;
+  const when = loan.pickupAt ? formatShort(loan.pickupAt) : undefined;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`View loan, ${name}, ${statusText[loan.status].title}`}
       onPress={run} onPressIn={pressIn} onPressOut={pressOut} onFocus={ring.onFocus} onBlur={ring.onBlur}>
-      {({ pressed }) => (
-        <Animated.View style={[styles.pass, approved && styles.passLive, pressed && styles.passPressed, ring.focused && ui.focusRing,
-          { transform: [{ scale }] }]}>
-          <View style={styles.passTop}>
-            <Kicker live={approved} tint={approved ? color.ink2 : color.ice}>{approved ? 'Ready for pickup' : 'In progress'}</Kicker>
-            <StatusTag label={statusText[loan.status].title} tone={statusTone(loan.status)} />
+      <Animated.View style={[s.pass, ring.focused && ui.focusRing, { transform: [{ scale }] }]}>
+        <View style={[s.passTop, { backgroundColor: tone.surface }]}>
+          <View style={[s.passIcon, { backgroundColor: tone.ink }]}>
+            <Icon name={statusIcons[loan.status]} color={tone.surface} size={22} />
           </View>
-          <View style={styles.passItem}>
+          <View style={ui.rowCopy}>
+            <Text style={[s.passHeadline, { color: tone.ink }]}>{passHeadline(loan.status, 'borrower')}</Text>
+            {approved && when ? <Text style={[s.passWhen, { color: tone.ink }]}>{when}</Text> : null}
+          </View>
+          <View style={s.passChevron}><Icon name="forward" color={tone.ink} size={18} /></View>
+        </View>
+        <View style={s.passBody}>
+          <View style={s.passItem}>
             {thumbnail}
             <View style={ui.rowCopy}>
               <Text style={ui.section} numberOfLines={2}>{name}</Text>
               <Text style={ui.caption}>{lender}</Text>
             </View>
-            <Icon name="forward" color={color.muted} size={18} />
           </View>
-          {approved && (where || when) ? (
-            <View style={styles.passFacts}>
-              {where ? <Fact label="Where" value={where} /> : null}
-              {when ? <Fact label="When" value={when} /> : null}
+          {approved && where ? (
+            <View style={s.where}>
+              <Icon name="pin" color={color.brandInk} size={18} />
+              <Text style={s.whereText}>{where}</Text>
             </View>
           ) : <Text style={ui.caption}>{statusDetail(loan.status, 'borrower')}</Text>}
-          <HandoffMini status={loan.status} />
-        </Animated.View>
-      )}
+          <View style={s.progressRow}>
+            <StatusTag label={statusText[loan.status].title} tone={statusTone(loan.status)} />
+            <View style={ui.flex}><HandoffProgress status={loan.status} /></View>
+          </View>
+        </View>
+      </Animated.View>
     </Pressable>
   );
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.fact}>
-      <Text style={ui.infoLabel}>{label}</Text>
-      <Text style={styles.factValue}>{value}</Text>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
+const useStyles = makeStyles((color, { shadow }) => ({
   welcome: { gap: space.lg },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  wordmark: { ...type.hero, fontSize: 56, lineHeight: 58, letterSpacing: -1.8, color: color.ink },
-  steps: { flexDirection: 'row', alignItems: 'center', marginTop: space.sm, flexWrap: 'wrap' },
-  step: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  stepRule: { width: 18, height: 1, backgroundColor: color.rule, marginHorizontal: space.sm },
-  stepNode: { width: 7, height: 7, borderRadius: 4, borderWidth: 1, borderColor: color.ice },
-  stepNodeLive: { backgroundColor: color.signal, borderColor: color.signal },
-  search: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingLeft: space.lg, paddingRight: space.sm,
-    backgroundColor: color.sunken, borderWidth: stroke.hair, borderColor: color.rule, borderRadius: radius.md },
-  searchPressed: { backgroundColor: color.night, borderColor: color.ink2 },
-  searchText: { ...type.body, color: color.ice, flex: 1 },
-  searchKey: { width: 40, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: color.raised },
-  readoutStrip: { flexDirection: 'row', borderTopWidth: stroke.hair, borderBottomWidth: stroke.hair, borderColor: color.hairline },
-  readouts: { gap: space.xs, paddingBottom: space.sm },
-  readoutRow: { flexDirection: 'row', marginHorizontal: -space.md },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  brandName: { ...type.heading, color: color.ink },
+  welcomeCopy: { gap: space.sm },
+  welcomeTitle: { ...type.title, color: color.ink },
+  search: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 60, paddingLeft: space.lg, paddingRight: 6,
+    backgroundColor: color.surface, borderRadius: radius.pill, boxShadow: shadow.card, borderWidth: stroke.bold, borderColor: 'transparent' },
+  searchPressed: { backgroundColor: color.sunken },
+  searchText: { ...type.body, color: color.muted, flex: 1 },
+  searchKey: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: color.brand },
+  stats: { gap: space.sm },
+  statRow: { flexDirection: 'row', gap: space.sm },
   departments: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  pass: { gap: space.md, padding: space.lg, borderRadius: radius.lg, borderWidth: stroke.hair, borderColor: color.hairline, backgroundColor: color.surface },
-  passLive: { borderColor: color.ink2, backgroundColor: color.raised },
-  passPressed: { borderColor: color.ink },
-  passTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, flexWrap: 'wrap' },
+  pass: { borderRadius: radius.lg, backgroundColor: color.surface, overflow: 'hidden', boxShadow: shadow.float,
+    borderWidth: stroke.bold, borderColor: 'transparent' },
+  passTop: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg },
+  passIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  passHeadline: { ...type.heading, fontSize: 20, lineHeight: 25 },
+  passWhen: { ...type.bodyStrong, fontSize: 15 },
+  passChevron: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surface },
+  passBody: { padding: space.lg, gap: space.md },
   passItem: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  passFacts: { flexDirection: 'row', gap: space.lg, flexWrap: 'wrap', paddingTop: space.md, borderTopWidth: stroke.hair, borderTopColor: color.hairline },
-  fact: { gap: 3, flexGrow: 1, flexBasis: 120 },
-  factValue: { ...type.bodyStrong, color: color.ink },
-});
+  where: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm, paddingHorizontal: space.md,
+    borderRadius: radius.md, backgroundColor: color.sunSoft },
+  whereText: { ...type.bodyStrong, color: color.ink, flexShrink: 1 },
+  progressRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, flexWrap: 'wrap' },
+}));

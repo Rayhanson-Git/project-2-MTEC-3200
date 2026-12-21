@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Animated, Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 import type { Role, Route } from './demo';
 import { Icon, type IconName } from './icons';
-import { easeOut, haptic, nativeDriver, useReducedMotion } from './motion';
-import { styles as ui, useFocusRing } from './ui';
-import { color, motion, radius, space, stroke, type } from './tokens';
+import { haptic, spring, useReducedMotion } from './motion';
+import { makeStyles, useTheme } from './theme';
+import { useFocusRing, useUi } from './ui';
+import { radius, space, stroke, type } from './tokens';
 
 type Destination = { label: string; icon: IconName; route: Route };
 const PAD = 4;
@@ -26,6 +27,7 @@ export function Navigation({ role, page, disabled, open }: {
   }
   destinations.push({ label: 'Account', icon: 'account', route: { page: 'account' } });
 
+  const styles = useStyles();
   const reduced = useReducedMotion();
   const [width, setWidth] = useState(0);
   const selected = Math.max(0, destinations.findIndex(destination => destination.route.page === page));
@@ -37,7 +39,7 @@ export function Navigation({ role, page, disabled, open }: {
       position.setValue(selected);
       return;
     }
-    const animation = Animated.timing(position, { toValue: selected, duration: motion.medium, easing: easeOut, useNativeDriver: nativeDriver });
+    const animation = spring(position, selected, 'gentle');
     animation.start();
     return () => animation.stop();
   }, [selected, reduced, position]);
@@ -51,7 +53,6 @@ export function Navigation({ role, page, disabled, open }: {
         {slot > 0 && (
           <Animated.View pointerEvents="none" style={[styles.indicator, { width: slot, transform: [{ translateX }] }]}>
             <View style={styles.indicatorPlate} />
-            <View style={styles.indicatorMark} />
           </Animated.View>
         )}
         {destinations.map((destination, index) => (
@@ -64,29 +65,31 @@ export function Navigation({ role, page, disabled, open }: {
 }
 
 function Tab({ destination, selected, disabled, open }: { destination: Destination; selected: boolean; disabled: boolean; open: () => void }) {
+  const styles = useStyles();
+  const ui = useUi();
+  const { color } = useTheme();
   const ring = useFocusRing();
   return (
     <Pressable accessibilityRole="tab" accessibilityState={{ selected, disabled }} disabled={disabled}
       onPress={open} onFocus={ring.onFocus} onBlur={ring.onBlur}
       style={({ pressed }) => [styles.tab, pressed && styles.pressed, ring.focused && ui.focusRing]}>
-      <Icon name={destination.icon} color={selected ? color.ink : color.muted} size={21} />
+      <Icon name={destination.icon} color={selected ? color.brandInk : color.muted} size={22} weight={selected ? 2.4 : 2} />
       <Text style={[styles.label, selected && styles.selectedLabel]} numberOfLines={1}>{destination.label}</Text>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((color, { shadow }) => ({
   dock: { paddingHorizontal: space.md, paddingTop: space.xs, paddingBottom: space.sm },
   bar: {
     width: '100%', alignSelf: 'center', maxWidth: 562, flexDirection: 'row', padding: PAD,
-    borderWidth: stroke.hair, borderRadius: radius.xl, borderColor: color.rule, backgroundColor: color.night,
+    borderRadius: radius.xl, backgroundColor: color.surface, boxShadow: shadow.float,
   },
   indicator: { position: 'absolute', left: PAD, top: PAD, bottom: PAD, alignItems: 'center' },
-  indicatorPlate: { ...StyleSheet.absoluteFill, borderRadius: radius.xl - PAD, backgroundColor: color.raised },
-  indicatorMark: { width: 18, height: 2, borderRadius: 1, marginTop: 3, backgroundColor: color.signal },
-  tab: { flex: 1, minWidth: 0, minHeight: 56, paddingHorizontal: 2, paddingVertical: 7, alignItems: 'center', justifyContent: 'center',
-    gap: 4, borderRadius: radius.xl - PAD, borderWidth: stroke.bold, borderColor: 'transparent' },
+  indicatorPlate: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.xl - PAD, backgroundColor: color.tint },
+  tab: { flex: 1, minWidth: 0, minHeight: 58, paddingHorizontal: 2, paddingVertical: 7, alignItems: 'center', justifyContent: 'center',
+    gap: 3, borderRadius: radius.xl - PAD, borderWidth: stroke.bold, borderColor: 'transparent' },
   pressed: { opacity: 0.7 },
-  label: { ...type.caption, fontFamily: type.label.fontFamily, fontSize: 12, lineHeight: 15, textAlign: 'center', color: color.muted },
-  selectedLabel: { color: color.ink },
-});
+  label: { ...type.small, fontSize: 12, lineHeight: 15, textAlign: 'center', color: color.muted },
+  selectedLabel: { color: color.brandInk },
+}));

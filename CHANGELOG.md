@@ -2,6 +2,18 @@
 
 Each release's notes. A release raises `version` in `package.json` and `app.json`.
 
+## 1.3.0 · December 2026
+
+A friendlier look of Handoff's own, for the students and campus staff who use it. How the app works is unchanged: the same flows, approval and loan stages, motion and accessibility work as 1.2.0.
+
+- **Light first, with dark mode.** The app opens on a warm white ground and follows the phone's light or dark setting (`userInterfaceStyle` is now `automatic`). `src/tokens.ts` holds two palettes with the same names, and `src/theme.tsx` picks one. There is no separate in-app switch, as Apple's guidelines advise.
+- **Its own colours.** Persimmon for actions, sunflower yellow for good moments and the pickup card, and status colours taken from the Okabe-Ito colour-blind-safe set: amber for waiting, green for ready to pick up, blue for out on loan, plum for declined and a neutral for done. Every status also has its own icon and word. Tests check every text pairing in both palettes, most well above the 4.5:1 minimum.
+- **Softer type and shapes.** Nunito for headings and numbers, Figtree for reading, both open-licensed and loaded with `expo-font`. Pill-shaped buttons and chips, cards with 24-point corners and soft shadows, tinted containers instead of hairlines, and no monospace or capitals.
+- **A friendlier handoff pass.** Each loan opens with a plain headline for where it stands ("Ready to pick up", "Return on its way") and, once approved, the pickup time and place under it. A parcel travels between the lender and the borrower, a sunny pickup card holds where, when and directions, and a vertical stepper with round, ticked badges shows the five steps. Lists and home show the same steps as a five-part progress bar.
+- **Motion.** Presses, the tab indicator, the stepper and lists move on gentle springs. An approval or a confirmed return sets off a small burst of confetti, the welcome drawing drifts, and loading shows three hopping dots. With reduce motion on, every screen renders still and complete.
+- **New artwork.** A new mark: one hand passing a parcel to another. Sticker-style drawings for each equipment category that sit on light and dark tiles alike, a welcome illustration, and a new app icon, logo, README banner and social preview, all drawn by `design/artwork.mjs`.
+- **Warmer words.** "What do you need today?", "You’re all caught up", "6 things to borrow", while the labels people act on stay plain.
+
 ## 1.2.0 · December 2026
 
 A redesign of the whole app around the handoff itself.

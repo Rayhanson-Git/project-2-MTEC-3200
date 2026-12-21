@@ -23,7 +23,7 @@ Handoff is an Expo prototype for campus equipment requests, pickup, and return. 
 - `src/demo.ts` handles screen rules and loan transitions. `lib/supabase.ts` handles network reads and writes. `supabase/` contains the database setup and fictional seed data.
 - `docs/` holds course deliverables. Supporting materials are grouped in `docs/research/`, `docs/design/`, `docs/testing/`, `docs/process/`, and `docs/presentation/`. Use the index in `docs/README.md` to find them.
 - `tests/` holds the tests for the loan rules, pickup schedule, loan stages and colour contrast. `design/artwork.mjs` draws the images in `assets/illustrations/`, `assets/app-icon/`, and the README art.
-- `src/tokens.ts` defines every colour, type size, spacing step, radius and motion timing. Use the tokens and the controls in `src/ui.tsx` instead of new literals, and keep every animation behind the reduce-motion check in `src/motion.tsx`.
+- `src/tokens.ts` defines every colour (a light and a dark palette with the same names), type size, spacing step, radius and motion timing. Read colours through `useTheme()` and build styles with `makeStyles()` from `src/theme.tsx`, so both appearances work. Use the tokens and the controls in `src/ui.tsx` instead of new literals, and keep every animation behind the reduce-motion check in `src/motion.tsx`.
 - `.github/skills/build-screen/` describes how to build an individual screen from the wireframes.
 
 ## Working rules
