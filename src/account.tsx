@@ -1,42 +1,28 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import { Text, View } from 'react-native';
 import { launchImageLibraryAsync, UIImagePickerPreferredAssetRepresentationMode } from 'expo-image-picker';
 import type { Profile } from '../lib/supabase';
 import type { DraftPhoto, ListingPhoto } from './listing-data';
 import type { ProfileContact, ProfileDraft } from './member-profile';
 import { PhotoPanel } from './listing-photo';
 import { preparePhoto } from './prepare-photo';
-import { Action, Card, Field, FieldError, Heading, Kicker, StatusTag, TextAction, styles } from './ui';
+import { Action, Card, Eyebrow, Field, FieldError, Heading, StatusTag, TextAction, useUi } from './ui';
 import { Skeleton } from './motion';
-import { color, font, space, stroke, type } from './tokens';
+import { makeStyles } from './theme';
+import { font, space, type } from './tokens';
 
-/** A ring of tick marks around a large avatar, like the bezel of a dial. */
-function Bezel({ size }: { size: number }) {
-  const r = size / 2, c = r + 7;
-  let d = '';
-  for (let i = 0; i < 60; i++) {
-    const a = (i / 60) * Math.PI * 2, long = i % 5 === 0 ? 4 : 2;
-    d += `M${(c + Math.cos(a) * (r + 3)).toFixed(2)} ${(c + Math.sin(a) * (r + 3)).toFixed(2)}L${(c + Math.cos(a) * (r + 3 + long)).toFixed(2)} ${(c + Math.sin(a) * (r + 3 + long)).toFixed(2)}`;
-  }
-  return (
-    <Svg width={size + 14} height={size + 14} style={account.bezel} pointerEvents="none">
-      <Path d={d} stroke={color.rule} strokeWidth={1} />
-      <Circle cx={c} cy={3} r={2.5} fill={color.signal} />
-    </Svg>
-  );
-}
-
+/** A round avatar: the member's photo, or their initials on a warm disc. Large avatars get a soft ring. */
 export function MemberAvatar({ name, source, size }: { name: string; source?: ListingPhoto['source'] | { uri: string }; size: number }) {
+  const account = useStyles();
   const initials = name.trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]).join('').toLocaleUpperCase();
   const disc = (
     <View style={[account.avatar, { width: size, height: size, borderRadius: size / 2 }]}>
       {source ? <PhotoPanel source={source} height={size} crop edgeToEdge fallbackIcon="account" />
-        : <Text allowFontScaling={false} style={[account.initials, { fontSize: Math.round(size * 0.32) }]}>{initials}</Text>}
+        : <Text allowFontScaling={false} style={[account.initials, { fontSize: Math.round(size * 0.36) }]}>{initials}</Text>}
     </View>
   );
   if (size < 64) return disc;
-  return <View style={{ width: size + 14, height: size + 14, alignItems: 'center', justifyContent: 'center' }}><Bezel size={size} />{disc}</View>;
+  return <View style={[account.ring, { width: size + 12, height: size + 12, borderRadius: (size + 12) / 2 }]}>{disc}</View>;
 }
 
 export function AccountScreen({ profile, busy, loadContact, save, signOut }: {
@@ -46,13 +32,15 @@ export function AccountScreen({ profile, busy, loadContact, save, signOut }: {
   save: (draft: ProfileDraft, onSaved: () => void) => void;
   signOut: () => void;
 }) {
+  const account = useStyles();
+  const styles = useUi();
   const [editing, setEditing] = useState(false);
   if (editing) return <EditProfile profile={profile} busy={busy} loadContact={loadContact} save={save}
     close={() => setEditing(false)} />;
   return (
     <>
-      <Heading kicker="Member" title="Account" />
-      <Card tone="raised">
+      <Heading eyebrow="You" title="Account" />
+      <Card>
         <View style={account.header}>
           <MemberAvatar name={profile.display_name} source={profile.avatar?.source} size={72} />
           <View style={styles.rowCopy}>
@@ -65,8 +53,8 @@ export function AccountScreen({ profile, busy, loadContact, save, signOut }: {
         <Action label="Edit profile" icon="edit" disabled={busy} run={() => setEditing(true)} />
       </Card>
       <Card tone="outline">
-        <Kicker>Session</Kicker>
-        <Text style={styles.caption}>Signing out keeps your loans and listings. Sign in again on any device to pick them up.</Text>
+        <Text style={styles.labelStrong}>Signing out</Text>
+        <Text style={styles.caption}>Your loans and listings stay safe. Sign in again on any device to pick up where you left off.</Text>
         <Action label="Sign out" icon="logout" secondary disabled={busy} run={signOut} />
       </Card>
     </>
@@ -77,6 +65,8 @@ function EditProfile({ profile, busy, loadContact, save, close }: {
   profile: Profile; busy: boolean; loadContact: () => Promise<ProfileContact>;
   save: (draft: ProfileDraft, onSaved: () => void) => void; close: () => void;
 }) {
+  const account = useStyles();
+  const styles = useUi();
   const [name, setName] = useState(profile.display_name);
   const [affiliation, setAffiliation] = useState(profile.affiliation ?? '');
   const [bio, setBio] = useState(profile.bio ?? '');
@@ -119,7 +109,7 @@ function EditProfile({ profile, busy, loadContact, save, close }: {
 
   return (
     <>
-      <Heading kicker="Account" title="Edit profile" />
+      <Heading eyebrow="Account" title="Edit profile" />
       <Card>
         <View style={account.header}>
           <MemberAvatar name={name} source={source} size={70} />
@@ -134,8 +124,8 @@ function EditProfile({ profile, busy, loadContact, save, close }: {
         <Field label="About you" value={bio} change={setBio} multiline maxLength={280} />
       </Card>
       <Card>
-        <Kicker>Contact details · private</Kicker>
-        <Text style={styles.caption}>Only you can see these details.</Text>
+        <Eyebrow icon="account">Contact details</Eyebrow>
+        <Text style={styles.caption}>Private. Only you can see these.</Text>
         {contact ? (
           <>
             <Field label="Contact email" value={contact.contact_email}
@@ -167,12 +157,11 @@ function EditProfile({ profile, busy, loadContact, save, close }: {
   );
 }
 
-const account = StyleSheet.create({
-  avatar: { justifyContent: 'center', alignItems: 'stretch', overflow: 'hidden', backgroundColor: color.sunken,
-    borderWidth: stroke.hair, borderColor: color.rule },
-  initials: { fontFamily: font.mono, color: color.ink, textAlign: 'center', letterSpacing: 1 },
-  bezel: { position: 'absolute', left: 0, top: 0 },
+const useStyles = makeStyles(color => ({
+  avatar: { justifyContent: 'center', alignItems: 'stretch', overflow: 'hidden', backgroundColor: color.tint },
+  ring: { alignItems: 'center', justifyContent: 'center', backgroundColor: color.sunSoft },
+  initials: { fontFamily: font.display, color: color.brandInk, textAlign: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minWidth: 0 },
   name: { ...type.heading, color: color.ink },
   loading: { gap: space.md },
-});
+}));

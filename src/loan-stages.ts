@@ -1,4 +1,5 @@
-// The five stages a loan passes through, as the handoff line draws them, and the small facts the pass shows.
+// The five stages a loan passes through, as the pass's stepper draws them, and the small facts and sentences the
+// pass shows.
 // Plain functions, no React Native, so the tests can cover them.
 import type { Role, Status } from './demo';
 
@@ -15,14 +16,44 @@ export function stageIndex(status: Status) {
   return loanStages.findIndex(stage => stage.status === status);
 }
 
-export type Tone = 'neutral' | 'positive' | 'waiting' | 'closed' | 'declined';
+export type Tone = 'neutral' | 'positive' | 'waiting' | 'out' | 'closed' | 'declined';
 
-/** How a status reads at a glance: waiting on someone, ready to act on, or finished. */
+/** How a status reads at a glance: waiting on someone, ready to pick up, out on loan, or finished. */
 export function statusTone(status: Status): Tone {
   if (status === 'approved') return 'positive';
+  if (status === 'onLoan') return 'out';
   if (status === 'returned') return 'closed';
   if (status === 'declined') return 'declined';
   return 'waiting';
+}
+
+/**
+ * The sentence at the top of the pass: what is true now, in plain words, for whoever is reading.
+ * The time and place under it come from the loan's pickup details.
+ */
+export function passHeadline(status: Status, role: Role) {
+  const borrower: Record<Status, string> = {
+    pending: 'Request sent',
+    approved: 'Ready to pick up',
+    declined: 'Not this time',
+    onLoan: 'It’s with you',
+    returnReported: 'Return on its way',
+    returned: 'All returned, thank you',
+  };
+  const desk: Record<Status, string> = {
+    pending: 'New request',
+    approved: 'Pickup booked',
+    declined: 'Request declined',
+    onLoan: 'Out on loan',
+    returnReported: 'Ready to check in',
+    returned: 'Back on the shelf',
+  };
+  return (role === 'borrower' ? borrower : desk)[status];
+}
+
+/** Whether a step forward is worth a small celebration: an approval, or the item safely back. */
+export function celebrates(from: Status | undefined, to: Status) {
+  return isAdvance(from, to) && (to === 'approved' || to === 'returned');
 }
 
 export type Custody = 'lender' | 'borrower' | 'checkIn';
@@ -46,18 +77,18 @@ export function passCode(id: string) {
   return (hash >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
 }
 
-/** Whether moving from one status to another is a step forward along the line, which the pass animates. */
+/** Whether moving from one status to another is a step forward, which the pass animates. */
 export function isAdvance(from: Status | undefined, to: Status) {
   if (!from || from === to) return false;
   const start = stageIndex(from), end = stageIndex(to);
   return start >= 0 && end > start;
 }
 
-/** The one-line readout under the line, for example "Step 2 of 5 · Approved for pickup". */
+/** The progress as a screen reader says it, for example "Step 2 of 5: Approved for pickup". */
 export function stageReadout(status: Status) {
   const index = stageIndex(status);
   if (index < 0) return 'Request declined';
-  return `Step ${index + 1} of ${loanStages.length} · ${loanStages[index].label}`;
+  return `Step ${index + 1} of ${loanStages.length}: ${loanStages[index].label}`;
 }
 
 /** Who the pass says the item is going to. The loan records carry no borrower name, so the desk sees a role. */

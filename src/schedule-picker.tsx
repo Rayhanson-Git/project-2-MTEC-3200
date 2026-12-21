@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { TextAction, styles, useFocusRing } from './ui';
+import { TextAction, useFocusRing, useUi } from './ui';
 import { Icon } from './icons';
-import { color, font, radius, space, stroke } from './tokens';
+import { makeStyles, useTheme } from './theme';
+import { radius, space, stroke, type } from './tokens';
 
 export function SchedulePicker({ label, value, change, disabled = false, invalid = false }: {
   label: string;
@@ -12,6 +13,9 @@ export function SchedulePicker({ label, value, change, disabled = false, invalid
   disabled?: boolean;
   invalid?: boolean;
 }) {
+  const picker = usePicker();
+  const styles = useUi();
+  const { color, scheme } = useTheme();
   const ring = useFocusRing();
   const [draft, setDraft] = useState<Date>();
   const [minimum, setMinimum] = useState<Date>();
@@ -62,14 +66,14 @@ export function SchedulePicker({ label, value, change, disabled = false, invalid
           disabled={disabled} accessibilityState={{ disabled }} onPress={open} onFocus={ring.onFocus} onBlur={ring.onBlur}
           style={({ pressed }) => [picker.row, invalid && picker.invalid, pressed && picker.pressed, ring.focused && styles.focusRing,
             disabled && styles.disabled]}>
-          <Icon name="clock" color={value ? color.ink : color.ice} size={18} />
+          <Icon name="calendar" color={color.brandInk} size={20} />
           <Text style={[picker.value, !value && picker.placeholder]}>{selection}</Text>
           <Icon name="forward" color={color.muted} size={16} />
         </Pressable>
       ) : (
         <View style={picker.panel}>
           <DateTimePicker value={draft} minimumDate={minimum} mode="datetime" display="spinner"
-            themeVariant="dark" onValueChange={(_, date) => setDraft(date)} style={picker.wheels} />
+            themeVariant={scheme} accentColor={color.brand} onValueChange={(_, date) => setDraft(date)} style={picker.wheels} />
           <View style={picker.actions}>
             <TextAction label="Cancel" disabled={disabled} run={() => setDraft(undefined)} />
             <TextAction label="Done" disabled={disabled} run={() => {
@@ -85,15 +89,15 @@ export function SchedulePicker({ label, value, change, disabled = false, invalid
   );
 }
 
-const picker = StyleSheet.create({
+const usePicker = makeStyles(color => ({
   group: { gap: space.sm, minWidth: 0 },
-  row: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: space.md,
-    backgroundColor: color.sunken, borderColor: color.rule, borderWidth: stroke.hair, borderRadius: radius.sm, paddingHorizontal: space.md, paddingVertical: space.sm },
-  pressed: { backgroundColor: color.night, borderColor: color.ink },
+  row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.md,
+    backgroundColor: color.field, borderColor: color.edge, borderWidth: stroke.line, borderRadius: radius.md, paddingHorizontal: space.lg, paddingVertical: space.sm },
+  pressed: { backgroundColor: color.sunken, borderColor: color.brand },
   invalid: { borderColor: color.danger },
-  value: { fontFamily: font.mono, fontSize: 15, letterSpacing: 0.3, color: color.ink, flex: 1 },
-  placeholder: { color: color.ice },
-  panel: { backgroundColor: color.sunken, borderRadius: radius.sm, borderColor: color.rule, borderWidth: stroke.hair, overflow: 'hidden' },
+  value: { ...type.bodyStrong, color: color.ink, flex: 1 },
+  placeholder: { fontFamily: type.body.fontFamily, color: color.muted },
+  panel: { backgroundColor: color.field, borderRadius: radius.md, borderColor: color.edge, borderWidth: stroke.line, overflow: 'hidden' },
   wheels: { height: 216, width: '100%' },
   actions: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.md },
-});
+}));

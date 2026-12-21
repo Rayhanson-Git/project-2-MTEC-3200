@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
-  BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View,
+  Animated, BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, Text, TextInput, View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
@@ -10,13 +10,14 @@ import { DeskScreen, ReviewScreen } from './src/lending';
 import { LoanDetails } from './src/loan-details';
 import { ListingScreen } from './src/equipment-listing';
 import {
-  Action, Banner, Card, FieldError, Heading, Kicker, RoleOption, TextAction, color, styles, useFocusRing,
+  Action, Banner, Card, Eyebrow, FieldError, Heading, RoleOption, TextAction, useFocusRing, useUi,
 } from './src/ui';
 import { HomeScreen, WelcomePanel } from './src/home';
 import { Navigation } from './src/navigation';
-import { MotionProvider, Reveal, ScanLine, haptic } from './src/motion';
+import { LoadingDots, MotionProvider, Reveal, haptic, usePressMotion } from './src/motion';
 import { Backdrop } from './src/brand';
 import { fontAssets } from './src/fonts';
+import { ThemeProvider, makeStyles, useTheme } from './src/theme';
 import { radius, space, stroke, type } from './src/tokens';
 import { supabaseConfigured, type SignupAccount } from './lib/supabase';
 import { useHandoff } from './src/use-handoff';
@@ -45,6 +46,9 @@ function SignIn({ logIn, createAccount, busy }: {
   createAccount: (email: string, password: string, signup: SignupAccount, showSignIn: () => void) => void;
   busy: boolean;
 }) {
+  const styles = useUi();
+  const chrome = useChrome();
+  const { color } = useTheme();
   const [registering, setRegistering] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -80,24 +84,24 @@ function SignIn({ logIn, createAccount, busy }: {
   return (
     <>
       {registering
-        ? <Reveal><Heading kicker="New account" title="Create an account" detail="Choose how you’ll use Handoff." /></Reveal>
+        ? <Reveal><Heading eyebrow="Welcome" title="Create your account" detail="First, how will you use Handoff?" /></Reveal>
         : <WelcomePanel />}
       {registering && (
         <View accessibilityRole="radiogroup" accessibilityLabel="Account type" style={styles.roleGroup}>
-          <RoleOption icon="equipment" label="Borrow equipment" detail="Request gear and track your loans."
+          <RoleOption icon="equipment" label="Borrow equipment" detail="Find gear, ask to borrow it and track your loans."
             selected={role === 'borrower'} disabled={busy} run={() => { setRole('borrower'); setError(''); }} />
-          <RoleOption icon="desk" label="Lend equipment" detail="List gear and manage incoming requests."
+          <RoleOption icon="desk" label="Lend equipment" detail="List your gear and say yes to requests."
             selected={role === 'lender'} disabled={busy} run={() => { setRole('lender'); setError(''); }} />
         </View>
       )}
       <Card>
-        <Kicker>{registering ? 'Your details' : 'Sign in'}</Kicker>
+        <Text accessibilityRole="header" style={chrome.cardTitle}>{registering ? 'Your details' : 'Sign in'}</Text>
         {registering && role === 'lender' && (
           <Reveal style={styles.field} distance={4}>
             <Text style={styles.fieldLabel}>Lending name</Text>
             <TextInput accessibilityLabel="Lending name" accessibilityHint="This name appears on your listings."
               autoCapitalize="words" maxLength={80} editable={!busy} style={input('name', missing && !lenderName.trim())}
-              onFocus={() => setFocus('name')} onBlur={() => setFocus(undefined)} selectionColor={color.signal}
+              onFocus={() => setFocus('name')} onBlur={() => setFocus(undefined)} selectionColor={color.brand}
               placeholder="Campus Photo Lab" placeholderTextColor={color.muted} value={lenderName} onChangeText={setLenderName} />
           </Reveal>
         )}
@@ -105,13 +109,13 @@ function SignIn({ logIn, createAccount, busy }: {
           <Text style={styles.fieldLabel}>Email</Text>
           <TextInput accessibilityLabel="Email" autoCapitalize="none" autoCorrect={false}
             keyboardType="email-address" autoComplete="email" maxLength={254} editable={!busy} style={input('email', missing && !email.trim())}
-            onFocus={() => setFocus('email')} onBlur={() => setFocus(undefined)} selectionColor={color.signal}
+            onFocus={() => setFocus('email')} onBlur={() => setFocus(undefined)} selectionColor={color.brand}
             value={email} onChangeText={setEmail} />
         </View>
         <View style={styles.field}>
           <Text style={styles.fieldLabel}>Password</Text>
           <TextInput accessibilityLabel="Password" secureTextEntry autoCapitalize="none"
-            autoComplete={registering ? 'new-password' : 'current-password'} selectionColor={color.signal}
+            autoComplete={registering ? 'new-password' : 'current-password'} selectionColor={color.brand}
             onFocus={() => setFocus('password')} onBlur={() => setFocus(undefined)}
             editable={!busy} style={input('password', missing && (!password || (registering && password.length < 8)))}
             value={password} onChangeText={setPassword} onSubmitEditing={submit} />
@@ -124,7 +128,7 @@ function SignIn({ logIn, createAccount, busy }: {
       </Card>
       {!registering && (
         <View style={chrome.signupRow}>
-          <Text style={styles.caption}>New to Handoff?</Text>
+          <Text style={styles.body}>New to Handoff?</Text>
           <TextAction label="Create an account" icon="plus" disabled={busy} run={() => switchMode(true)} />
         </View>
       )}
@@ -136,16 +140,24 @@ export default function App() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
   return (
     <SafeAreaProvider>
-      <MotionProvider>
-        {/* If the fonts cannot load, the app still opens with the system fonts. */}
-        {fontsLoaded || fontError ? <HandoffApp /> : <View style={styles.safe} />}
-      </MotionProvider>
+      <ThemeProvider>
+        <MotionProvider>
+          {/* If the fonts cannot load, the app still opens with the system fonts. */}
+          {fontsLoaded || fontError ? <HandoffApp /> : <Loading />}
+        </MotionProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
 
+function Loading() {
+  const styles = useUi();
+  return <View style={styles.safe} />;
+}
+
 /** Borrower and lender views of the class demo, as a two-part switch. */
 function DemoRoles({ role, switchRole }: { role?: string; switchRole: (role: 'borrower' | 'lender') => void }) {
+  const chrome = useChrome();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel="Demo view" style={chrome.segment}>
       {(['borrower', 'lender'] as const).map(option => (
@@ -157,17 +169,25 @@ function DemoRoles({ role, switchRole }: { role?: string; switchRole: (role: 'bo
 }
 
 function Segment({ label, spoken, selected, run }: { label: string; spoken: string; selected: boolean; run: () => void }) {
+  const styles = useUi();
+  const chrome = useChrome();
   const ring = useFocusRing();
+  const { scale, pressIn, pressOut } = usePressMotion(0.94);
   return (
     <Pressable accessibilityRole="radio" accessibilityLabel={spoken} accessibilityState={{ checked: selected, disabled: selected }}
-      disabled={selected} onPress={() => { haptic.tap(); run(); }} onFocus={ring.onFocus} onBlur={ring.onBlur}
-      hitSlop={{ top: 4, bottom: 4 }} style={[chrome.segmentOption, selected && chrome.segmentSelected, ring.focused && styles.focusRing]}>
-      <Text style={[chrome.segmentLabel, selected && chrome.segmentLabelSelected]}>{label}</Text>
+      disabled={selected} onPress={() => { haptic.tap(); run(); }} onPressIn={pressIn} onPressOut={pressOut} onFocus={ring.onFocus} onBlur={ring.onBlur}
+      hitSlop={{ top: 4, bottom: 4 }}>
+      <Animated.View style={[chrome.segmentOption, selected && chrome.segmentSelected, ring.focused && styles.focusRing, { transform: [{ scale }] }]}>
+        <Text style={[chrome.segmentLabel, selected && chrome.segmentLabelSelected]}>{label}</Text>
+      </Animated.View>
     </Pressable>
   );
 }
 
 function HandoffApp() {
+  const styles = useUi();
+  const chrome = useChrome();
+  const { color, scheme } = useTheme();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const { state, profile, busy, dispatch, logIn, createAccount, refresh, signOut, search, openItem, loadContact, saveProfile, switchPreviewRole } = useHandoff(classDemo);
   const { route, equipment, loans, feedback } = state;
@@ -199,7 +219,7 @@ function HandoffApp() {
   }, [feedback]);
 
   function renderPage() {
-    if (!classDemo && !supabaseConfigured) return <Heading kicker="Setup" title="Handoff" detail="Add the Supabase project configuration and restart Expo." />;
+    if (!classDemo && !supabaseConfigured) return <Heading eyebrow="Setup" title="Handoff" detail="Add the Supabase project configuration and restart Expo." />;
     if (!profile) return <SignIn logIn={logIn} createAccount={createAccount} busy={busy} />;
     const role = profile.role;
 
@@ -207,7 +227,7 @@ function HandoffApp() {
       case 'home':
         return <HomeScreen profile={profile} equipment={equipment} loans={loans} busy={busy} open={open} />;
       case 'account':
-        if (classDemo) return <Heading kicker="Class demo" title="Demo account" detail="Choose a role above to continue the walkthrough." />;
+        if (classDemo) return <Heading eyebrow="Class demo" title="Demo account" detail="Switch between borrower and lender above to follow a loan from both sides." />;
         return <AccountScreen profile={profile} busy={busy} loadContact={loadContact} save={saveProfile}
           signOut={() => signOut()} />;
       case 'equipment':
@@ -239,7 +259,7 @@ function HandoffApp() {
         break;
       }
     }
-    return <Heading kicker="Not found" title="Record unavailable" detail="Go back and choose another record." />;
+    return <Heading eyebrow="Not found" title="We couldn’t find that" detail="It may have been removed. Go back and choose another one." />;
   }
 
   const showRoles = classDemo && (route.page === 'home' || route.page === 'account');
@@ -248,14 +268,14 @@ function HandoffApp() {
   return (
     <SafeAreaView style={styles.safe}>
       <Backdrop />
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'}/>
       <KeyboardAvoidingView style={styles.scroll} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView ref={scrollRef} key={JSON.stringify(route)} keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag" style={styles.scroll}>
           <Reveal style={styles.page}>
             {classDemo && (
               <View style={chrome.bar}>
-                <Kicker live tint={color.ink2}>Class demo · sample records</Kicker>
+                <Eyebrow icon="sparkle" tint={color.ink2}>Class demo with sample records</Eyebrow>
                 {showRoles && <DemoRoles role={profile?.role} switchRole={switchPreviewRole} />}
               </View>
             )}
@@ -266,8 +286,8 @@ function HandoffApp() {
                   : <View />}
                 {busy ? (
                   <View accessibilityRole="progressbar" accessibilityLabel="Updating records" style={styles.loading}>
-                    <ScanLine width={44} />
-                    <Text style={styles.mono}>Updating</Text>
+                    <LoadingDots tint={color.brand} />
+                    <Text style={styles.loadingText}>Updating</Text>
                   </View>
                 ) : <TextAction label="Refresh" spokenLabel="Refresh records" icon="refresh" run={refresh} />}
               </View>
@@ -286,14 +306,14 @@ function HandoffApp() {
   );
 }
 
-const chrome = StyleSheet.create({
+const useChrome = makeStyles(color => ({
   bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, minHeight: 32 },
-  segment: { flexDirection: 'row', padding: 3, gap: 2, borderRadius: radius.pill, borderWidth: stroke.hair, borderColor: color.rule,
-    backgroundColor: color.sunken },
-  segmentOption: { minHeight: 40, minWidth: 44, paddingHorizontal: space.md, justifyContent: 'center', borderRadius: radius.pill,
+  segment: { flexDirection: 'row', padding: 4, gap: 2, borderRadius: radius.pill, backgroundColor: color.sunken },
+  segmentOption: { minHeight: 40, minWidth: 44, paddingHorizontal: space.lg, justifyContent: 'center', borderRadius: radius.pill,
     borderWidth: stroke.bold, borderColor: 'transparent' },
-  segmentSelected: { backgroundColor: color.raised },
-  segmentLabel: { ...type.mono, color: color.muted, textTransform: 'uppercase' },
-  segmentLabelSelected: { color: color.ink },
+  segmentSelected: { backgroundColor: color.brand },
+  segmentLabel: { ...type.small, fontSize: 14, color: color.ink2 },
+  segmentLabelSelected: { color: color.onBrand },
   signupRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, flexWrap: 'wrap' },
-});
+  cardTitle: { ...type.heading, color: color.ink },
+}));

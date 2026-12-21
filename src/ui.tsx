@@ -1,15 +1,16 @@
-// Shared controls and text styles. Every value comes from src/tokens.ts.
+// Shared controls and text styles. Every value comes from src/tokens.ts, through the current appearance.
 import { useState, type ReactNode } from 'react';
 import {
-  Animated, Platform, Pressable, StyleSheet, Text, TextInput, View,
+  Animated, Platform, Pressable, Text, TextInput, View,
   type KeyboardTypeOptions, type NativeSyntheticEvent, type StyleProp, type TargetedEvent, type ViewStyle,
 } from 'react-native';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Icon, type IconName } from './icons';
 import { Reveal, haptic, usePressMotion } from './motion';
-import { color, font, radius, space, stroke, touch, type } from './tokens';
+import { makeStyles, useTheme } from './theme';
+import { radius, space, stroke, touch, type, type Palette } from './tokens';
 import type { Tone } from './loan-stages';
-
-export { color };
+import type { Status } from './demo';
 
 /**
  * Keyboard focus, shown as a ring. On the web it follows :focus-visible, so a mouse click does not light it.
@@ -26,38 +27,43 @@ export function useFocusRing() {
   };
 }
 
-/** A short mono label in capitals, the way an instrument names a reading. */
-export function Kicker({ children, tint = color.ice, live = false, style }: {
+/** A short line over a title that says where you are, in plain sentence case. */
+export function Eyebrow({ children, icon, tint, style }: {
   children: ReactNode;
+  icon?: IconName;
   tint?: string;
-  live?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
+  const ui = useUi();
+  const { color } = useTheme();
+  const ink = tint ?? color.brandInk;
   return (
-    <View style={[styles.kickerRow, style]}>
-      {live && <View style={styles.liveDot} />}
-      <Text style={[styles.kicker, { color: tint }]}>{children}</Text>
+    <View style={[ui.eyebrowRow, style]}>
+      {icon && <Icon name={icon} color={ink} size={16} weight={2.2} />}
+      <Text style={[ui.eyebrow, { color: ink }]}>{children}</Text>
     </View>
   );
 }
 
-export function Heading({ title, detail, kicker }: { title: string; detail?: string; kicker?: string }) {
+export function Heading({ title, detail, eyebrow }: { title: string; detail?: string; eyebrow?: string }) {
+  const ui = useUi();
   return (
-    <View style={styles.heading}>
-      {kicker ? <Kicker>{kicker}</Kicker> : null}
-      <Text accessibilityRole="header" style={styles.title}>{title}</Text>
-      {detail ? <Text style={styles.body}>{detail}</Text> : null}
+    <View style={ui.heading}>
+      {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
+      <Text accessibilityRole="header" style={ui.title}>{title}</Text>
+      {detail ? <Text style={ui.body}>{detail}</Text> : null}
     </View>
   );
 }
 
-/** A section title with a mono index and a hairline that runs to the edge, like a ruled chart. */
-export function SectionHeading({ children, index, trailing }: { children: ReactNode; index?: string; trailing?: ReactNode }) {
+/** A section title, with an optional count in a small bubble or another control at the end. */
+export function SectionHeading({ children, count, trailing }: { children: ReactNode; count?: number; trailing?: ReactNode }) {
+  const ui = useUi();
   return (
-    <View style={styles.sectionRow}>
-      {index ? <Text style={styles.sectionIndex}>{index}</Text> : null}
-      <Text accessibilityRole="header" style={styles.sectionHeading}>{children}</Text>
-      <View style={styles.sectionRule} />
+    <View style={ui.sectionRow}>
+      <Text accessibilityRole="header" style={ui.sectionHeading}>{children}</Text>
+      {count !== undefined ? <View style={ui.countBubble}><Text style={ui.countText}>{count}</Text></View> : null}
+      <View style={ui.flex} />
       {trailing}
     </View>
   );
@@ -65,45 +71,53 @@ export function SectionHeading({ children, index, trailing }: { children: ReactN
 
 export function Card({ children, tone = 'plain', style }: {
   children: ReactNode;
-  tone?: 'plain' | 'raised' | 'outline';
+  tone?: 'plain' | 'tint' | 'sunny' | 'outline';
   style?: StyleProp<ViewStyle>;
 }) {
-  return <View style={[styles.card, tone === 'raised' && styles.cardRaised, tone === 'outline' && styles.cardOutline, style]}>{children}</View>;
+  const ui = useUi();
+  return (
+    <View style={[ui.card, tone === 'tint' && ui.cardTint, tone === 'sunny' && ui.cardSunny, tone === 'outline' && ui.cardOutline, style]}>
+      {children}
+    </View>
+  );
 }
 
 export function Action({ label, spokenLabel, icon, run, secondary = false, quiet = false, disabled = false, feedback = 'tap' }: {
   label: string;
   run: () => void;
   icon?: IconName;
+  /** A softer, tinted button for the second choice. */
   secondary?: boolean;
-  /** A borderless action for the less important choice in a pair. */
+  /** A borderless action for the least important choice. */
   quiet?: boolean;
   spokenLabel?: string;
   disabled?: boolean;
   feedback?: 'tap' | 'none';
 }) {
+  const ui = useUi();
+  const { color } = useTheme();
   const { scale, pressIn, pressOut } = usePressMotion();
   const ring = useFocusRing();
   const plain = secondary || quiet;
-  const ink = plain ? color.ink : color.onInk;
+  const ink = plain ? color.brandInk : color.onBrand;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={spokenLabel} accessibilityState={{ disabled }}
       disabled={disabled} onPress={() => { if (feedback === 'tap') haptic.tap(); run(); }} onPressIn={pressIn} onPressOut={pressOut}
-      onFocus={ring.onFocus} onBlur={ring.onBlur} style={[styles.button, disabled && styles.disabled]}>
+      onFocus={ring.onFocus} onBlur={ring.onBlur} style={[ui.button, disabled && ui.disabled]}>
       {({ pressed }) => (
         <>
-          <Animated.View pointerEvents="none" style={[styles.buttonPlate, secondary && styles.secondary, quiet && styles.quiet,
-            pressed && (plain ? styles.secondaryPressed : styles.buttonPressed), ring.focused && styles.focusRing,
+          <Animated.View pointerEvents="none" style={[ui.buttonPlate, secondary && ui.secondary, quiet && ui.quiet,
+            pressed && (secondary ? ui.secondaryPressed : quiet ? ui.quietPressed : ui.buttonPressed), ring.focused && ui.focusRing,
             { transform: [{ scale }] }]} />
-          {icon && <Icon name={icon} color={plain ? color.ice : color.onInk} size={19} />}
-          <Text style={[styles.buttonLabel, { color: ink }]}>{label}</Text>
+          {icon && <Icon name={icon} color={ink} size={20} weight={2.2} />}
+          <Text style={[ui.buttonLabel, { color: ink }]}>{label}</Text>
         </>
       )}
     </Pressable>
   );
 }
 
-export function TextAction({ label, spokenLabel, icon, run, disabled = false, tint = color.ice }: {
+export function TextAction({ label, spokenLabel, icon, run, disabled = false, tint }: {
   label: string;
   spokenLabel?: string;
   icon?: IconName;
@@ -111,13 +125,16 @@ export function TextAction({ label, spokenLabel, icon, run, disabled = false, ti
   disabled?: boolean;
   tint?: string;
 }) {
+  const ui = useUi();
+  const { color } = useTheme();
+  const ink = tint ?? color.brandInk;
   const ring = useFocusRing();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={spokenLabel} accessibilityState={{ disabled }} disabled={disabled}
       onPress={run} onFocus={ring.onFocus} onBlur={ring.onBlur}
-      style={({ pressed }) => [styles.textButton, ring.focused && styles.focusRing, (pressed || disabled) && styles.disabled]}>
-      {icon && <Icon name={icon} color={tint} size={17} />}
-      <Text style={[styles.textButtonLabel, { color: tint }]}>{label}</Text>
+      style={({ pressed }) => [ui.textButton, pressed && ui.textButtonPressed, ring.focused && ui.focusRing, disabled && ui.disabled]}>
+      {icon && <Icon name={icon} color={ink} size={18} weight={2.2} />}
+      <Text style={[ui.textButtonLabel, { color: ink }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -130,41 +147,56 @@ export function RoleOption({ label, detail, icon, selected, disabled, run }: {
   disabled: boolean;
   run: () => void;
 }) {
+  const ui = useUi();
+  const { color } = useTheme();
   const ring = useFocusRing();
+  const { scale, pressIn, pressOut } = usePressMotion(0.98);
   return (
     <Pressable accessibilityRole="radio" accessibilityLabel={label} accessibilityHint={detail}
       accessibilityState={{ checked: selected, disabled }} disabled={disabled}
-      onPress={() => { haptic.tap(); run(); }} onFocus={ring.onFocus} onBlur={ring.onBlur}
-      style={({ pressed }) => [styles.roleOption, selected && styles.roleSelected, pressed && styles.secondaryPressed,
-        ring.focused && styles.focusRing]}>
-      <View style={[styles.roleIcon, selected && styles.roleIconSelected]}>
-        <Icon name={icon} color={selected ? color.ink : color.ice} size={20} />
-      </View>
-      <View style={styles.rowCopy}>
-        <Text style={styles.label}>{label}</Text>
-        <Text style={styles.caption}>{detail}</Text>
-      </View>
-      <View style={[styles.radio, selected && styles.radioSelected]}>
-        {selected && <Reveal distance={0} duration={160}><View style={styles.radioDot} /></Reveal>}
-      </View>
+      onPress={() => { haptic.tap(); run(); }} onPressIn={pressIn} onPressOut={pressOut} onFocus={ring.onFocus} onBlur={ring.onBlur}>
+      <Animated.View style={[ui.roleOption, selected && ui.roleSelected, ring.focused && ui.focusRing, { transform: [{ scale }] }]}>
+        <View style={[ui.roleIcon, selected && ui.roleIconSelected]}>
+          <Icon name={icon} color={selected ? color.onBrand : color.brandInk} size={22} />
+        </View>
+        <View style={ui.rowCopy}>
+          <Text style={ui.labelStrong}>{label}</Text>
+          <Text style={ui.caption}>{detail}</Text>
+        </View>
+        <View style={[ui.radio, selected && ui.radioSelected]}>
+          {selected && <Reveal distance={0} duration={160}><Icon name="check" color={color.onBrand} size={14} weight={3} /></Reveal>}
+        </View>
+      </Animated.View>
     </Pressable>
   );
 }
 
-const toneInk: Record<Tone, string> = {
-  neutral: color.ice, positive: color.go, waiting: color.wait, closed: color.muted, declined: color.danger,
-};
-const toneSurface: Record<Tone, string> = {
-  neutral: color.raised, positive: color.goSurface, waiting: color.waitSurface, closed: color.surface, declined: color.dangerSurface,
+export function toneColors(color: Palette, tone: Tone) {
+  const map: Record<Tone, { ink: string; surface: string; icon: IconName }> = {
+    neutral: { ink: color.ink2, surface: color.sunken, icon: 'account' },
+    positive: { ink: color.goInk, surface: color.goSurface, icon: 'check' },
+    waiting: { ink: color.waitInk, surface: color.waitSurface, icon: 'hourglass' },
+    out: { ink: color.outInk, surface: color.outSurface, icon: 'box' },
+    closed: { ink: color.doneInk, surface: color.doneSurface, icon: 'checkCircle' },
+    declined: { ink: color.declinedInk, surface: color.declinedSurface, icon: 'close' },
+  };
+  return map[tone];
+}
+
+/** The icon that leads a loan's headline: what the borrower or the desk is waiting for at this stage. */
+export const statusIcons: Record<Status, IconName> = {
+  pending: 'hourglass', approved: 'calendar', onLoan: 'box', returnReported: 'return', returned: 'checkCircle', declined: 'close',
 };
 
-export function StatusTag({ label, tone = 'neutral' }: { label: string; tone?: Tone }) {
-  const ink = toneInk[tone];
+/** A status in a soft pill: its own colour, an icon and a word, so colour is never the only signal. */
+export function StatusTag({ label, tone = 'neutral', icon }: { label: string; tone?: Tone; icon?: IconName }) {
+  const ui = useUi();
+  const { color } = useTheme();
+  const colors = toneColors(color, tone);
   return (
-    <View style={[styles.statusTag, { backgroundColor: toneSurface[tone] }]}>
-      <View style={[styles.tagDot, tone === 'closed' || tone === 'declined'
-        ? { borderColor: ink, borderWidth: 1 } : { backgroundColor: ink }]} />
-      <Text style={[styles.tagLabel, { color: ink }]}>{label}</Text>
+    <View style={[ui.statusTag, { backgroundColor: colors.surface }, (tone === 'closed' || tone === 'neutral') && { borderColor: color.line, borderWidth: stroke.hair }]}>
+      <Icon name={icon ?? colors.icon} color={colors.ink} size={14} weight={2.4} />
+      <Text style={[ui.tagLabel, { color: colors.ink }]}>{label}</Text>
     </View>
   );
 }
@@ -177,76 +209,95 @@ export function RecordRow({ title, detail, badge, tone, icon, thumbnail, action,
   icon: IconName;
   thumbnail?: ReactNode;
   action: string;
-  /** Extra content under the text, such as the loan's mini handoff line. */
+  /** Extra content under the text, such as the loan's progress bar. */
   meta?: ReactNode;
   run: () => void;
 }) {
-  const { scale, pressIn, pressOut } = usePressMotion(0.985);
+  const ui = useUi();
+  const { color } = useTheme();
+  const { scale, pressIn, pressOut } = usePressMotion(0.98);
   const ring = useFocusRing();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={[action, title, detail, badge].filter(Boolean).join(', ')}
       onPress={run} onPressIn={pressIn} onPressOut={pressOut} onFocus={ring.onFocus} onBlur={ring.onBlur}>
       {({ pressed }) => (
-        <Animated.View style={[styles.record, pressed && styles.recordPressed, ring.focused && styles.focusRing, { transform: [{ scale }] }]}>
-          {thumbnail ?? <View style={styles.recordIcon}><Icon name={icon} color={color.ice} size={22} /></View>}
-          <View style={styles.rowCopy}>
-            <Text style={styles.recordTitle} numberOfLines={2}>{title}</Text>
-            {detail ? <Text style={styles.caption} numberOfLines={2}>{detail}</Text> : null}
+        <Animated.View style={[ui.record, pressed && ui.recordPressed, ring.focused && ui.focusRing, { transform: [{ scale }] }]}>
+          {thumbnail ?? <View style={ui.recordIcon}><Icon name={icon} color={color.brandInk} size={22} /></View>}
+          <View style={ui.rowCopy}>
+            <Text style={ui.recordTitle} numberOfLines={2}>{title}</Text>
+            {detail ? <Text style={ui.caption} numberOfLines={2}>{detail}</Text> : null}
             {badge ? <StatusTag label={badge} tone={tone} /> : null}
             {meta}
           </View>
-          <Icon name="forward" color={color.muted} size={18} />
+          <View style={ui.chevron}><Icon name="forward" color={color.muted} size={18} /></View>
         </Animated.View>
       )}
     </Pressable>
   );
 }
 
-/** A labelled reading: a mono caption over its value, with an icon in a small ring. */
-export function InfoRow({ icon, label, value, emphasis = false }: {
+/** A labelled fact: an icon in a soft circle, a small label and its value. */
+export function InfoRow({ icon, label, value, emphasis = false, tint }: {
   icon: IconName;
   label: string;
   value: string;
   emphasis?: boolean;
+  /** The circle behind the icon, when the row sits on a coloured card. */
+  tint?: string;
 }) {
+  const ui = useUi();
+  const { color } = useTheme();
   return (
-    <View style={styles.infoRow}>
-      <View style={[styles.infoIcon, emphasis && styles.infoIconEmphasis]}>
-        <Icon name={icon} color={emphasis ? color.ink : color.ice} size={17} />
+    <View style={ui.infoRow}>
+      <View style={[ui.infoIcon, tint ? { backgroundColor: tint } : null]}>
+        <Icon name={icon} color={emphasis ? color.ink : color.brandInk} size={18} />
       </View>
-      <View style={styles.rowCopy}>
-        <Text style={styles.infoLabel}>{label}</Text>
-        <Text style={emphasis ? styles.infoValueStrong : styles.infoValue}>{value}</Text>
+      <View style={ui.rowCopy}>
+        <Text style={ui.infoLabel}>{label}</Text>
+        <Text style={emphasis ? ui.infoValueStrong : ui.infoValue}>{value}</Text>
       </View>
     </View>
   );
 }
 
-/** An empty state: a hollow node on a dashed line, waiting for something to arrive. */
-export function EmptyState({ title, detail }: { title: string; detail: string }) {
+/** An empty state: a small open box with a sparkle, waiting for something to arrive. */
+export function EmptyState({ title, detail, children }: { title: string; detail: string; children?: ReactNode }) {
+  const ui = useUi();
+  const { color } = useTheme();
   return (
-    <View style={styles.empty}>
-      <View style={styles.emptyMark}>
-        <View style={styles.emptyLine} />
-        <View style={styles.emptyNode} />
+    <View style={ui.empty}>
+      <Svg width={88} height={72} viewBox="0 0 88 72">
+        <Rect x={6} y={58} width={76} height={8} rx={4} fill={color.tint} />
+        <Path d="M20 30 44 22l24 8v26l-24 8-24-8Z" fill={color.tintStrong} />
+        <Path d="M44 38v26l24-8V30Z" fill={color.tint} />
+        <Path d="M20 30 44 38l24-8" stroke={color.brandInk} strokeWidth={2.5} strokeLinejoin="round" fill="none" />
+        <Path d="M20 30 10 21l24-8 10 9M68 30l10-9-24-8-10 9" fill={color.surface} stroke={color.brandInk} strokeWidth={2.5} strokeLinejoin="round" />
+        <Path d="M66 4c.6 3.6 2 5 5.6 5.6-3.6.6-5 2-5.6 5.6-.6-3.6-2-5-5.6-5.6C64 9 65.4 7.6 66 4Z" fill={color.sun} />
+        <Circle cx={18} cy={12} r={3} fill={color.sun} />
+      </Svg>
+      <View style={ui.emptyCopy}>
+        <Text style={ui.emptyTitle}>{title}</Text>
+        <Text style={ui.emptyDetail}>{detail}</Text>
       </View>
-      <View style={styles.rowCopy}>
-        <Text style={styles.label}>{title}</Text>
-        <Text style={styles.body}>{detail}</Text>
-      </View>
+      {children}
     </View>
   );
 }
 
-/** A large number with a mono caption, for the counts on the desk and at home. */
-export function Readout({ value, label, live = false }: { value: number; label: string; live?: boolean }) {
+/** A count in a soft tile, for the desk and home: a large rounded number over a short label. */
+export function Stat({ value, label, tone = 'neutral', icon }: { value: number; label: string; tone?: Tone; icon?: IconName }) {
+  const ui = useUi();
+  const { color } = useTheme();
+  const colors = toneColors(color, tone);
+  const quiet = value === 0;
   return (
-    <View accessible accessibilityLabel={`${value} ${label}`} style={styles.readout}>
-      <View style={styles.readoutTop}>
-        <Text style={[styles.readoutValue, value === 0 && styles.readoutZero]}>{String(value).padStart(2, '0')}</Text>
-        {live && value > 0 ? <View style={styles.liveDot} /> : null}
+    <View accessible accessibilityLabel={`${value} ${label}`}
+      style={[ui.stat, { backgroundColor: quiet ? color.sunken : colors.surface }]}>
+      <View style={ui.statTop}>
+        <Text style={[ui.statValue, { color: quiet ? color.muted : colors.ink }]}>{value}</Text>
+        <Icon name={icon ?? colors.icon} color={quiet ? color.muted : colors.ink} size={18} weight={2.2} />
       </View>
-      <Text style={styles.readoutLabel}>{label}</Text>
+      <Text style={[ui.statLabel, { color: quiet ? color.muted : colors.ink }]}>{label}</Text>
     </View>
   );
 }
@@ -263,15 +314,17 @@ export function Field({ label, value, change, hint, multiline = false, maxLength
   /** Shown under the field, and the field's edge turns to the error colour. */
   error?: string;
 }) {
+  const ui = useUi();
+  const { color } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
-    <View style={styles.field}>
-      <Text style={styles.fieldLabel}>{label}</Text>
+    <View style={ui.field}>
+      <Text style={ui.fieldLabel}>{label}</Text>
       <TextInput accessibilityLabel={label} accessibilityHint={error} placeholder={hint} placeholderTextColor={color.muted}
-        style={[styles.input, multiline && styles.multiline, focused && styles.inputFocused, error ? styles.inputError : null,
-          disabled && styles.disabled]}
+        style={[ui.input, multiline && ui.multiline, focused && ui.inputFocused, error ? ui.inputError : null,
+          disabled && ui.disabled]}
         value={value} onChangeText={change} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-        editable={!disabled} accessibilityState={{ disabled }} selectionColor={color.signal} cursorColor={color.ink}
+        editable={!disabled} accessibilityState={{ disabled }} selectionColor={color.brand} cursorColor={color.brand}
         multiline={multiline} maxLength={maxLength} keyboardType={keyboardType}
         autoCapitalize={keyboardType === 'email-address' ? 'none' : undefined}
         autoCorrect={keyboardType === 'email-address' ? false : undefined} />
@@ -281,120 +334,121 @@ export function Field({ label, value, change, hint, multiline = false, maxLength
 }
 
 export function FieldError({ text }: { text: string }) {
+  const ui = useUi();
+  const { color } = useTheme();
   return (
-    <View style={styles.fieldError}>
-      <Icon name="alert" color={color.danger} size={15} />
-      <Text accessibilityRole="alert" style={styles.fieldErrorText}>{text}</Text>
+    <View style={ui.fieldError}>
+      <Icon name="alert" color={color.danger} size={16} />
+      <Text accessibilityRole="alert" style={ui.fieldErrorText}>{text}</Text>
     </View>
   );
 }
 
-/** The message after a save or a failure, pinned to the top of the page. */
+/** The message after a save or a failure, at the top of the page. */
 export function Banner({ text, error = false }: { text: string; error?: boolean }) {
+  const ui = useUi();
+  const { color } = useTheme();
   return (
-    <View style={[styles.banner, error && styles.errorBanner]}>
-      <View style={[styles.bannerIcon, error && styles.bannerIconError]}>
-        <Icon name={error ? 'alert' : 'check'} color={error ? color.danger : color.go} size={16} weight={1.9} />
+    <View style={[ui.banner, error && ui.errorBanner]}>
+      <View style={[ui.bannerIcon, { backgroundColor: error ? color.danger : color.goInk }]}>
+        <Icon name={error ? 'alert' : 'check'} color={error ? color.dangerSurface : color.goSurface} size={16} weight={2.6} />
       </View>
       <Text accessibilityLiveRegion="polite" accessibilityRole={error ? 'alert' : 'text'}
-        style={[styles.bannerText, error && styles.bannerTextError]}>{text}</Text>
+        style={[ui.bannerText, error && ui.bannerTextError]}>{text}</Text>
     </View>
   );
 }
 
 const webInput = Platform.OS === 'web' ? { outlineWidth: 0 } : null;
 
-export const styles = StyleSheet.create({
+export const useUi = makeStyles((color, { shadow }) => ({
   safe: { flex: 1, backgroundColor: color.ground },
   scroll: { flex: 1 },
-  page: { width: '100%', maxWidth: 590, alignSelf: 'center', minWidth: 0, paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xxxl, gap: space.lg },
-  heading: { gap: space.sm, paddingTop: space.xs },
+  flex: { flex: 1 },
+  page: { width: '100%', maxWidth: 590, alignSelf: 'center', minWidth: 0, paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.xxxl, gap: space.lg },
+  heading: { gap: space.xs, paddingTop: space.xs },
   title: { ...type.title, color: color.ink },
   section: { ...type.subheading, color: color.ink, flexShrink: 1 },
-  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.md, minHeight: 28 },
-  sectionIndex: { ...type.mono, color: color.signal },
-  sectionHeading: { ...type.heading, color: color.ink, flexShrink: 1 },
-  sectionRule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: color.rule, opacity: 0.7, minWidth: space.md },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm, minHeight: 28 },
+  sectionHeading: { ...type.heading, fontSize: 20, lineHeight: 26, color: color.ink, flexShrink: 1 },
+  countBubble: { minWidth: 26, height: 26, paddingHorizontal: space.sm, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: color.tint },
+  countText: { ...type.small, color: color.brandInk },
   label: { ...type.label, color: color.ink },
-  body: { ...type.body, color: color.ice, flexShrink: 1 },
-  bodyInk: { ...type.body, color: color.ink2, flexShrink: 1 },
-  caption: { ...type.caption, color: color.ice, flexShrink: 1 },
-  kickerRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1 },
-  kicker: { ...type.mono, color: color.ice, textTransform: 'uppercase', flexShrink: 1 },
-  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.signal },
-  statusTag: { maxWidth: '100%', alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7,
-    paddingHorizontal: space.sm, paddingVertical: 4, borderRadius: radius.xs },
-  tagDot: { width: 6, height: 6, borderRadius: 3 },
-  tagLabel: { ...type.mono, textTransform: 'uppercase', flexShrink: 1 },
-  card: { backgroundColor: color.surface, borderColor: color.hairline, borderWidth: stroke.hair, borderRadius: radius.lg, padding: space.lg, gap: space.md },
-  cardRaised: { backgroundColor: color.raised, borderColor: color.rule },
-  cardOutline: { backgroundColor: 'transparent', borderColor: color.rule },
-  record: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 72, padding: space.md, borderRadius: radius.md,
-    backgroundColor: color.surface, borderWidth: stroke.hair, borderColor: color.hairline },
-  recordPressed: { backgroundColor: color.raised, borderColor: color.rule },
+  labelStrong: { ...type.bodyStrong, color: color.ink },
+  body: { ...type.body, color: color.ink2, flexShrink: 1 },
+  bodyInk: { ...type.body, color: color.ink, flexShrink: 1 },
+  caption: { ...type.caption, color: color.ink2, flexShrink: 1 },
+  small: { ...type.small, color: color.muted },
+  eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
+  eyebrow: { ...type.small, fontSize: 14, color: color.brandInk, flexShrink: 1 },
+  statusTag: { maxWidth: '100%', alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5,
+    paddingLeft: 8, paddingRight: 10, paddingVertical: 4, borderRadius: radius.pill },
+  tagLabel: { ...type.small, flexShrink: 1 },
+  card: { backgroundColor: color.surface, borderRadius: radius.lg, padding: space.lg, gap: space.md, boxShadow: shadow.card },
+  cardTint: { backgroundColor: color.tint, boxShadow: [] },
+  cardSunny: { backgroundColor: color.sunSoft, boxShadow: [] },
+  cardOutline: { backgroundColor: 'transparent', borderWidth: stroke.line, borderColor: color.line, boxShadow: [] },
+  record: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 76, padding: space.md - stroke.bold, borderRadius: radius.lg - 4,
+    backgroundColor: color.surface, boxShadow: shadow.card, borderWidth: stroke.bold, borderColor: 'transparent' },
+  recordPressed: { backgroundColor: color.sunken },
   recordTitle: { ...type.bodyStrong, color: color.ink, flexShrink: 1 },
-  recordIcon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: color.raised, borderRadius: radius.sm },
+  recordIcon: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', backgroundColor: color.tint, borderRadius: radius.md },
+  chevron: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: color.sunken },
   rowCopy: { flex: 1, minWidth: 0, gap: 5 },
-  infoRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, minWidth: 0 },
-  infoIcon: { width: 32, height: 32, marginTop: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 16,
-    borderWidth: stroke.hair, borderColor: color.rule },
-  infoIconEmphasis: { borderColor: color.ink2, backgroundColor: color.raised },
-  infoLabel: { ...type.mono, color: color.muted, textTransform: 'uppercase' },
-  infoValue: { ...type.label, color: color.ink2 },
+  infoRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minWidth: 0 },
+  infoIcon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: color.tint },
+  infoLabel: { ...type.small, color: color.muted },
+  infoValue: { ...type.label, color: color.ink },
   infoValueStrong: { ...type.subheading, color: color.ink },
-  empty: { flexDirection: 'row', alignItems: 'center', borderColor: color.rule, borderWidth: stroke.hair, borderStyle: 'dashed',
-    borderRadius: radius.md, padding: space.lg, gap: space.lg },
-  emptyMark: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  emptyLine: { position: 'absolute', left: 0, right: 0, top: 19.5, height: 1, backgroundColor: color.rule },
-  emptyNode: { width: 14, height: 14, borderRadius: 7, borderWidth: stroke.line, borderColor: color.ice, backgroundColor: color.ground },
-  readout: { flex: 1, minWidth: 0, gap: space.xs, paddingVertical: space.md, paddingHorizontal: space.md,
-    borderLeftWidth: stroke.hair, borderLeftColor: color.rule },
-  readoutTop: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xs },
-  readoutValue: { ...type.readout, color: color.ink },
-  readoutZero: { color: color.muted },
-  readoutLabel: { ...type.mono, letterSpacing: 0.6, color: color.ice, textTransform: 'uppercase' },
+  empty: { alignItems: 'center', gap: space.md, paddingVertical: space.xl, paddingHorizontal: space.lg, borderRadius: radius.lg,
+    backgroundColor: color.sunken },
+  emptyCopy: { alignItems: 'center', gap: space.xs, maxWidth: 320 },
+  emptyTitle: { ...type.subheading, color: color.ink, textAlign: 'center' },
+  emptyDetail: { ...type.caption, color: color.ink2, textAlign: 'center' },
+  stat: { flex: 1, minWidth: 0, gap: 2, paddingVertical: space.md, paddingHorizontal: space.md, borderRadius: radius.md + 2 },
+  statTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.xs },
+  statValue: { ...type.stat },
+  statLabel: { ...type.small },
   button: { minHeight: 52, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.sm,
-    paddingHorizontal: space.lg, paddingVertical: space.md },
-  buttonPlate: { ...StyleSheet.absoluteFill, borderRadius: radius.md, backgroundColor: color.ink },
-  buttonPressed: { backgroundColor: color.inkPressed },
+    paddingHorizontal: space.xl, paddingVertical: space.md },
+  buttonPlate: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.pill, backgroundColor: color.brand,
+    borderWidth: stroke.bold, borderColor: 'transparent', boxShadow: shadow.button },
+  buttonPressed: { backgroundColor: color.brandPressed },
   buttonLabel: { ...type.button, textAlign: 'center', flexShrink: 1 },
-  secondary: { backgroundColor: 'transparent', borderColor: color.rule, borderWidth: stroke.hair },
-  quiet: { backgroundColor: 'transparent' },
-  secondaryPressed: { backgroundColor: color.raised },
+  secondary: { backgroundColor: color.tint, boxShadow: [] },
+  secondaryPressed: { backgroundColor: color.tintStrong },
+  quiet: { backgroundColor: 'transparent', boxShadow: [] },
+  quietPressed: { backgroundColor: color.tint },
   disabled: { opacity: 0.45 },
-  focusRing: { borderColor: color.ink, borderWidth: stroke.bold },
+  focusRing: { borderColor: color.focus, borderWidth: stroke.bold },
   field: { gap: space.sm, minWidth: 0 },
-  fieldLabel: { ...type.mono, color: color.ice, textTransform: 'uppercase' },
-  input: { ...type.body, color: color.ink, backgroundColor: color.sunken, borderWidth: stroke.hair, borderColor: color.rule,
-    borderRadius: radius.sm, minHeight: 50, paddingHorizontal: space.md, paddingVertical: space.md, ...webInput },
-  inputFocused: { borderColor: color.ink, backgroundColor: color.night },
+  fieldLabel: { ...type.small, fontSize: 14, color: color.ink2 },
+  input: { ...type.body, color: color.ink, backgroundColor: color.field, borderWidth: stroke.line, borderColor: color.edge,
+    borderRadius: radius.md, minHeight: 52, paddingHorizontal: space.lg, paddingVertical: space.md, ...webInput },
+  inputFocused: { borderColor: color.brand, borderWidth: stroke.bold, paddingHorizontal: space.lg - 0.5 },
   inputError: { borderColor: color.danger },
-  multiline: { minHeight: 92, textAlignVertical: 'top', paddingTop: space.md },
+  multiline: { minHeight: 100, textAlignVertical: 'top', paddingTop: space.md },
   fieldError: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  fieldErrorText: { ...type.caption, color: color.danger, flexShrink: 1 },
-  loading: { flexDirection: 'row', alignItems: 'center', minHeight: touch, gap: space.sm, flexShrink: 1 },
+  fieldErrorText: { ...type.caption, fontFamily: type.small.fontFamily, color: color.danger, flexShrink: 1 },
+  loading: { flexDirection: 'row', alignItems: 'center', minHeight: touch, gap: space.sm, flexShrink: 1, paddingHorizontal: space.xs },
+  loadingText: { ...type.small, color: color.ink2 },
   toolbar: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
   textButton: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: touch, maxWidth: '100%',
-    paddingVertical: space.sm, paddingHorizontal: space.xs, borderRadius: radius.sm, borderWidth: stroke.bold, borderColor: 'transparent' },
-  textButtonLabel: { ...type.bodyStrong, fontSize: 14 },
+    paddingVertical: space.sm, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.bold, borderColor: 'transparent' },
+  textButtonPressed: { backgroundColor: color.tint },
+  textButtonLabel: { ...type.bodyStrong, fontSize: 15 },
   roleGroup: { gap: space.sm },
-  roleOption: { flexDirection: 'row', alignItems: 'center', minHeight: 64, gap: space.md, padding: space.md,
-    borderWidth: stroke.hair, borderColor: color.hairline, borderRadius: radius.md, backgroundColor: color.surface },
-  roleSelected: { backgroundColor: color.raised, borderColor: color.ink2 },
-  roleIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: stroke.hair, borderColor: color.rule },
-  roleIconSelected: { borderColor: color.ink2 },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: stroke.line, borderColor: color.muted, alignItems: 'center', justifyContent: 'center' },
-  radioSelected: { borderColor: color.signal },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: color.signal },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: color.goSurface, borderColor: color.goLine,
-    borderWidth: stroke.hair, paddingVertical: space.md, paddingHorizontal: space.md, borderRadius: radius.md },
-  errorBanner: { backgroundColor: color.dangerSurface, borderColor: color.dangerLine },
-  bannerIcon: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: stroke.hair, borderColor: color.go },
-  bannerIconError: { borderColor: color.danger },
-  bannerText: { ...type.bodyStrong, color: color.go, flexShrink: 1 },
+  roleOption: { flexDirection: 'row', alignItems: 'center', minHeight: 72, gap: space.md, padding: space.md,
+    borderWidth: stroke.bold, borderColor: 'transparent', borderRadius: radius.lg - 4, backgroundColor: color.surface, boxShadow: shadow.card },
+  roleSelected: { borderColor: color.brand, backgroundColor: color.tint, boxShadow: [] },
+  roleIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: color.tint },
+  roleIconSelected: { backgroundColor: color.brand },
+  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: stroke.bold, borderColor: color.edge, alignItems: 'center', justifyContent: 'center' },
+  radioSelected: { borderColor: color.brand, backgroundColor: color.brand },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: color.goSurface,
+    paddingVertical: space.md, paddingHorizontal: space.md, borderRadius: radius.md + 2 },
+  errorBanner: { backgroundColor: color.dangerSurface },
+  bannerIcon: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  bannerText: { ...type.bodyStrong, color: color.goInk, flexShrink: 1 },
   bannerTextError: { color: color.danger },
-  feedback: { ...type.bodyStrong, color: color.go },
-  notice: { color: color.danger },
-  mono: { ...type.mono, color: color.ice, textTransform: 'uppercase' },
-  fontMono: { fontFamily: font.mono },
-});
+}));

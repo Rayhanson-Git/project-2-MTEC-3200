@@ -1,182 +1,141 @@
-// Handoff's mark, the welcome map and the glow behind every screen.
-// The mark's geometry matches design/artwork.mjs, which draws the app icon and README art from the same numbers.
-import { useState } from 'react';
-import { Animated, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
-import Svg, { Circle, Defs, G, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { useLoop, useReducedMotion } from './motion';
-import { color, type } from './tokens';
+// Handoff's mark, the welcome illustration and the soft wash behind every screen.
+// The mark's geometry matches design/artwork.mjs, which draws the app icon and README art from the same numbers:
+// a parcel handed from one person to another, each with their own sleeve colour.
+import { useId } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { Float } from './motion';
+import { useTheme } from './theme';
 
-// Two people, an item going out along the top arc and coming back along the bottom one.
-export const markPaths = {
-  lender: { cx: 130, cy: 280, r: 44 },
-  borrower: { cx: 382, cy: 280, r: 44 },
-  out: 'M184 246Q256 92 328 246',
-  back: 'M328 314Q256 468 184 314',
-  item: { x: 234, y: 147, size: 44 },
+export const markArt = {
+  tileRadius: 120,
+  giverSleeve: 'M-20 520 L196 330',
+  giverHand: 'M120 398 L214 318',
+  takerSleeve: 'M560 214 L382 256',
+  takerHand: 'M440 242 L356 262',
+  giverThumb: 'M236 330 L262 300',
+  takerThumb: 'M336 236 L322 206',
+  parcel: { x: 166, y: 156, width: 184, height: 156, rx: 30, band: 48, lid: 206, turn: -8 },
+  colors: { brand: '#C8461F', hand: '#FFFFFF', giver: '#BDEBD6', taker: '#E6E1FF', parcel: '#FFC53D', band: '#F2A516' },
 };
 
+/** The parcel passing between two hands, without the tile. Drawn on the 512-unit grid. */
+function Handover() {
+  const { giverSleeve, giverHand, takerSleeve, takerHand, giverThumb, takerThumb, parcel: p, colors: c } = markArt;
+  const arm = (d: string, width: number, stroke: string) => (
+    <Path d={d} stroke={stroke} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+  );
+  return (
+    <>
+      {arm(giverSleeve, 104, c.giver)}
+      {arm(giverHand, 92, c.hand)}
+      {arm(takerSleeve, 104, c.taker)}
+      {arm(takerHand, 92, c.hand)}
+      <G transform={`rotate(${p.turn} 256 236)`}>
+        <Rect x={p.x} y={p.y} width={p.width} height={p.height} rx={p.rx} fill={c.parcel} />
+        <Rect x={p.x + (p.width - p.band) / 2} y={p.y} width={p.band} height={p.height} fill={c.band} />
+        <Path d={`M${p.x} ${p.lid}H${p.x + p.width}`} stroke={c.band} strokeWidth={14} />
+      </G>
+      {arm(giverThumb, 40, c.hand)}
+      {arm(takerThumb, 40, c.hand)}
+    </>
+  );
+}
+
+// At small sizes the mark zooms in on the parcel and hands, so it still reads at 40 points.
+const SMALL_ZOOM = 'scale(1.3763) translate(-70 -60)';
+
 export function BrandMark({ size = 40 }: { size?: number }) {
-  const { lender, borrower, item } = markPaths;
+  const id = useId().replace(/[^A-Za-z0-9_-]/g, '');
   return (
     <Svg width={size} height={size} viewBox="0 0 512 512">
-      <Rect width={512} height={512} rx={116} fill={color.raised} stroke={color.rule} strokeWidth={6} />
-      <G fill="none" strokeWidth={24} strokeLinecap="round" strokeLinejoin="round">
-        <Circle {...lender} stroke={color.ink} />
-        <Circle {...borrower} stroke={color.ink} />
-        <Path d={markPaths.out} stroke={color.ink} />
-        <Path d={markPaths.back} stroke={color.ice} />
+      <Defs>
+        <ClipPath id={`tile${id}`}><Rect width={512} height={512} rx={markArt.tileRadius} /></ClipPath>
+      </Defs>
+      <G clipPath={`url(#tile${id})`}>
+        <Rect width={512} height={512} fill={markArt.colors.brand} />
+        <G transform={size <= 64 ? SMALL_ZOOM : undefined}><Handover /></G>
       </G>
-      <Rect x={item.x - 8} y={item.y - 8} width={item.size + 16} height={item.size + 16} rx={15} fill={color.raised} />
-      <Rect x={item.x} y={item.y} width={item.size} height={item.size} rx={10} fill={color.signal} />
     </Svg>
   );
 }
 
-// ------------------------------------------------------------------ the welcome map
-// Drawn on a 340 x 150 grid. A lender and a borrower, the item travelling out along the top arc and home along
-// the bottom one, with tick rings around each person like the dials on an instrument.
-const VW = 340, VH = 150;
-const L = { x: 64, y: 78 }, R = { x: 276, y: 78 };
-const outCurve = [{ x: 90, y: 66 }, { x: 170, y: 2 }, { x: 250, y: 66 }] as const;
-const backCurve = [{ x: 250, y: 90 }, { x: 170, y: 154 }, { x: 90, y: 90 }] as const;
-const at = (curve: readonly { x: number; y: number }[], t: number) => {
-  const [a, b, c] = curve, u = 1 - t;
-  return { x: u * u * a.x + 2 * u * t * b.x + t * t * c.x, y: u * u * a.y + 2 * u * t * b.y + t * t * c.y };
-};
-const smooth = (t: number) => t * t * (3 - 2 * t);
-const path = (curve: readonly { x: number; y: number }[]) => `M${curve[0].x} ${curve[0].y}Q${curve[1].x} ${curve[1].y} ${curve[2].x} ${curve[2].y}`;
-
-// The item's route over one loop: it rests on the lender's node, travels out, rests on the borrower's node and
-// travels home, so the loop closes where it began.
-const STEPS = 14;
-const route = (() => {
-  const input: number[] = [], xs: number[] = [], ys: number[] = [];
-  const stop = (at: number, node: { x: number; y: number }) => { input.push(at); xs.push(node.x); ys.push(node.y); };
-  const leg = (curve: typeof outCurve | typeof backCurve, from: number, to: number) => {
-    for (let i = 0; i <= STEPS; i++) {
-      const p = at(curve, smooth(i / STEPS));
-      input.push(from + ((to - from) * i) / STEPS); xs.push(p.x); ys.push(p.y);
-    }
-  };
-  stop(0, L);
-  leg(outCurve, 0.06, 0.38);
-  stop(0.42, R);
-  leg(backCurve, 0.56, 0.88);
-  stop(0.92, L);
-  stop(1, L);
-  return { input, xs, ys };
-})();
-
-function tickRing(cx: number, cy: number, r: number, count: number) {
-  let d = '';
-  for (let i = 0; i < count; i++) {
-    const a = (i / count) * Math.PI * 2, long = i % 6 === 0 ? 5 : 2.5;
-    d += `M${(cx + Math.cos(a) * r).toFixed(2)} ${(cy + Math.sin(a) * r).toFixed(2)}L${(cx + Math.cos(a) * (r + long)).toFixed(2)} ${(cy + Math.sin(a) * (r + long)).toFixed(2)}`;
-  }
-  return d;
-}
-
-export function HandoffMap() {
-  const reduced = useReducedMotion();
-  const [width, setWidth] = useState(0);
-  const loop = useLoop(6400, { active: width > 0 });
-  const k = width / VW;
-  const rest = at(outCurve, 0.5);
-  const flash = (peak: number) => loop.interpolate({ inputRange: [peak - 0.02, peak + 0.01, peak + 0.14], outputRange: [0, 0.9, 0], extrapolate: 'clamp' });
-  const ITEM = 12;
-
+/**
+ * The welcome illustration: the handover on a warm sun, with a few things people borrow drifting around it.
+ * Decorative; the drifting stops when motion is reduced.
+ */
+export function WelcomeArt() {
+  const { color } = useTheme();
+  const id = useId().replace(/[^A-Za-z0-9_-]/g, '');
   return (
-    <View accessible={false} style={map.frame} onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}>
-      <Svg width="100%" height="100%" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMid meet">
+    <View accessible={false} style={art.frame}>
+      <Svg width="100%" height="100%" viewBox="0 0 340 220" preserveAspectRatio="xMidYMid meet">
         <Defs>
-          <Pattern id="dots" width={10} height={10} patternUnits="userSpaceOnUse">
-            <Circle cx={1} cy={1} r={0.7} fill={color.ice} opacity={0.16} />
-          </Pattern>
-          <RadialGradient id="glow" cx="50%" cy="50%" r="55%">
-            <Stop offset="0" stopColor={color.rule} stopOpacity={0.35} />
-            <Stop offset="1" stopColor={color.rule} stopOpacity={0} />
-          </RadialGradient>
+          <ClipPath id={`scene${id}`}><Rect width={340} height={220} rx={28} /></ClipPath>
         </Defs>
-        <Rect width={VW} height={VH} fill="url(#dots)" />
-        <Rect width={VW} height={VH} fill="url(#glow)" />
-        {/* viewfinder corners */}
-        <Path d="M4 16V4h12M324 4h12v12M336 134v12h-12M16 146H4v-12" stroke={color.rule} strokeWidth={1} fill="none" />
-        {/* crosshair rulers */}
-        <Path d={`M4 ${L.y}H${L.x - 30}M${R.x + 30} ${L.y}H336`} stroke={color.hairline} strokeWidth={1} />
-        <G stroke={color.rule} strokeWidth={1} fill="none">
-          <Path d={tickRing(L.x, L.y, 26, 36)} />
-          <Path d={tickRing(R.x, R.y, 26, 36)} />
-        </G>
-        <Path d={path(outCurve)} stroke={color.ink2} strokeWidth={1.4} fill="none" />
-        <Path d={path(backCurve)} stroke={color.ice} strokeWidth={1.4} strokeDasharray="3 5" fill="none" />
-        <Path d="M241 55L250 66L237 69" stroke={color.ink2} strokeWidth={1.4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <Path d="M99 101L90 90L103 87" stroke={color.ice} strokeWidth={1.4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        {[L, R].map(node => (
-          <G key={node.x}>
-            <Circle cx={node.x} cy={node.y} r={17} fill={color.ground} stroke={color.ink} strokeWidth={1.5} />
-            <Circle cx={node.x} cy={node.y} r={4} fill={color.ink} />
+        <G clipPath={`url(#scene${id})`}>
+          <Rect width={340} height={220} fill={color.tint} />
+          <Circle cx={170} cy={128} r={92} fill={color.sunSoft} />
+          <Circle cx={170} cy={128} r={64} fill={color.sun} opacity={0.35} />
+          <Ellipse cx={170} cy={214} rx={150} ry={22} fill={color.tintStrong} />
+          <G transform="translate(78 40) scale(0.36)">
+            <Handover />
           </G>
-        ))}
+        </G>
       </Svg>
-      {width > 0 && (
-        <>
-          {[{ node: L, peak: 0.91 }, { node: R, peak: 0.41 }].map(({ node, peak }) => !reduced && (
-            <Animated.View key={node.x} pointerEvents="none" style={[map.flash, {
-              left: node.x * k - 17 * k, top: node.y * k - 17 * k, width: 34 * k, height: 34 * k, borderRadius: 17 * k,
-              opacity: flash(peak), transform: [{ scale: flash(peak).interpolate({ inputRange: [0, 0.9], outputRange: [1.8, 1.2] }) }],
-            }]} />
-          ))}
-          <Animated.View pointerEvents="none" style={[map.item, {
-            width: ITEM, height: ITEM, marginLeft: -ITEM / 2, marginTop: -ITEM / 2,
-            transform: reduced
-              ? [{ translateX: rest.x * k }, { translateY: rest.y * k }]
-              : [
-                { translateX: loop.interpolate({ inputRange: route.input, outputRange: route.xs.map(x => x * k) }) },
-                { translateY: loop.interpolate({ inputRange: route.input, outputRange: route.ys.map(y => y * k) }) },
-              ],
-          }]}>
-            <View style={map.itemGlow} />
-            <View style={map.itemCore} />
-          </Animated.View>
-          <Text style={[map.label, { left: L.x * k - 50, top: (L.y + 34) * k }]}>Lender</Text>
-          <Text style={[map.label, { left: R.x * k - 50, top: (R.y + 34) * k }]}>Borrower</Text>
-          <Text style={[map.tiny, { left: 170 * k - 40, top: 34 * k - 22 }]}>Out</Text>
-          <Text style={[map.tiny, { left: 170 * k - 40, top: 128 * k - 4 }]}>Back</Text>
-        </>
-      )}
+      <Float style={[art.bit, { left: '9%', top: '14%' }]} distance={6}>
+        <Svg width={46} height={46} viewBox="0 0 46 46">
+          <Rect x={4} y={10} width={38} height={28} rx={8} fill={color.surface} />
+          <Rect x={14} y={5} width={14} height={8} rx={3} fill={color.surface} />
+          <Circle cx={23} cy={24} r={8.5} fill={color.outInk} />
+          <Circle cx={23} cy={24} r={4} fill={color.outSurface} />
+        </Svg>
+      </Float>
+      <Float style={[art.bit, { left: '7%', top: '56%' }]} distance={7} delay={900}>
+        <Svg width={40} height={48} viewBox="0 0 40 48">
+          <Rect x={11} y={3} width={18} height={28} rx={9} fill={color.surface} />
+          <Path d="M5 22a15 15 0 0 0 30 0M20 37v7M12 45h16" stroke={color.surface} strokeWidth={4.5} strokeLinecap="round" fill="none" />
+          <Path d="M15 12h10M15 18h10" stroke={color.goInk} strokeWidth={3} strokeLinecap="round" />
+        </Svg>
+      </Float>
+      <Float style={[art.bit, { right: '14%', top: '10%' }]} distance={4} delay={1600}>
+        <Svg width={28} height={28} viewBox="0 0 24 24">
+          <Path d="M12 2c.7 4.8 2.5 6.6 7.3 7.3-4.8.7-6.6 2.5-7.3 7.3-.7-4.8-2.5-6.6-7.3-7.3C9.5 8.6 11.3 6.8 12 2Z" fill={color.sun} />
+        </Svg>
+      </Float>
+      <Float style={[art.bit, { right: '12%', bottom: '18%' }]} distance={5} delay={500}>
+        <Svg width={18} height={18} viewBox="0 0 18 18"><Circle cx={9} cy={9} r={7} fill={color.declinedInk} opacity={0.55} /></Svg>
+      </Float>
     </View>
   );
 }
 
-/** The navy ground with a teal glow at the top and a faint crimson ember low on the left. */
+/** The warm ground with a soft peach glow at the top right and a little sunshine at the top left. */
 export function Backdrop() {
+  const { color } = useTheme();
+  const id = useId().replace(/[^A-Za-z0-9_-]/g, '');
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
         <Defs>
-          <RadialGradient id="teal" cx="88" cy="-6" r="70" gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={color.glow} stopOpacity={0.55} />
-            <Stop offset="1" stopColor={color.glow} stopOpacity={0} />
+          <RadialGradient id={`peach${id}`} cx="96" cy="-4" r="62" gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor={color.tintStrong} stopOpacity={0.7} />
+            <Stop offset="1" stopColor={color.tintStrong} stopOpacity={0} />
           </RadialGradient>
-          <RadialGradient id="ember" cx="-10" cy="108" r="46" gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={color.signalDeep} stopOpacity={0.12} />
-            <Stop offset="1" stopColor={color.signalDeep} stopOpacity={0} />
+          <RadialGradient id={`sun${id}`} cx="-6" cy="4" r="44" gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor={color.sunSoft} stopOpacity={0.9} />
+            <Stop offset="1" stopColor={color.sunSoft} stopOpacity={0} />
           </RadialGradient>
         </Defs>
         <Rect width={100} height={100} fill={color.ground} />
-        <Rect width={100} height={100} fill="url(#teal)" />
-        <Rect width={100} height={100} fill="url(#ember)" />
+        <Rect width={100} height={100} fill={`url(#peach${id})`} />
+        <Rect width={100} height={100} fill={`url(#sun${id})`} />
       </Svg>
     </View>
   );
 }
 
-const map = StyleSheet.create({
-  frame: { width: '100%', aspectRatio: VW / VH },
-  flash: { position: 'absolute', borderWidth: 1.5, borderColor: color.signal },
-  item: { position: 'absolute', left: 0, top: 0, alignItems: 'center', justifyContent: 'center' },
-  itemGlow: { position: 'absolute', width: 26, height: 26, borderRadius: 13, backgroundColor: color.signalDeep, opacity: 0.25 },
-  itemCore: { width: 12, height: 12, borderRadius: 3, backgroundColor: color.signal },
-  label: { position: 'absolute', width: 100, textAlign: 'center', ...type.mono, color: color.ice, textTransform: 'uppercase' },
-  tiny: { position: 'absolute', width: 80, textAlign: 'center', ...type.mono, color: color.muted, textTransform: 'uppercase' },
+const art = StyleSheet.create({
+  frame: { width: '100%', aspectRatio: 340 / 220 },
+  bit: { position: 'absolute' },
 });
