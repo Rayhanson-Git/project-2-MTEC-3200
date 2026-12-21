@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Expo-SDK%2058-574A42" alt="Expo SDK 58">
   <img src="https://img.shields.io/badge/runs%20in-Expo%20Go-574A42" alt="Runs in Expo Go">
   <img src="https://img.shields.io/badge/Supabase-Auth%20%7C%20Postgres%20%7C%20Storage-574A42" alt="Supabase Auth, Postgres and Storage">
-  <img src="https://img.shields.io/badge/tests-159-574A42" alt="159 tests">
+  <img src="https://img.shields.io/badge/tests-161-574A42" alt="161 tests">
   <img src="https://img.shields.io/badge/MTEC3200-Project%202-2A201B" alt="MTEC3200 Project 2">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2A201B" alt="MIT licence"></a>
 </p>

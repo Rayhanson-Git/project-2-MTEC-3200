@@ -5,6 +5,7 @@ import { deskLoans, equipmentAvailability, statusDetail, statusText, type DemoSt
 import { BrandMark, WelcomeArt } from './brand';
 import { Icon } from './icons';
 import { CatalogCard, FilterChip } from './catalog-ui';
+import { DeskStats } from './lending';
 import { ItemThumbnail } from './listing-photo';
 import { HandoffProgress } from './handoff-line';
 import { formatShort } from './loan-schedule';
@@ -57,16 +58,7 @@ export function HomeScreen({ profile, equipment, loans, busy, open }: Pick<DemoS
       <>
         <Heading eyebrow={role === 'lender' ? `Hi, ${profile.display_name}` : 'Staff'} title={role === 'lender' ? 'Your lending desk' : 'Staff handoffs'}
           detail={queue.length === 0 ? 'Nothing needs you right now.' : queue.length === 1 ? 'One loan needs you today.' : `${queue.length} loans need you today.`} />
-        <Reveal delay={60} style={s.stats}>
-          <View style={s.statRow}>
-            {role === 'lender' && <Stat value={count('pending')} label="Requests" tone="waiting" icon="note" />}
-            <Stat value={count('approved')} label="Pickups" tone="positive" icon="calendar" />
-          </View>
-          <View style={s.statRow}>
-            <Stat value={count('onLoan')} label="Out on loan" tone="out" />
-            <Stat value={count('returnReported')} label="Returns" tone="waiting" icon="return" />
-          </View>
-        </Reveal>
+        <Reveal delay={60}><DeskStats role={role} count={count} /></Reveal>
         <Action label={role === 'lender' ? 'Open lending desk' : 'View handoffs'} icon="arrow" disabled={busy} run={openDesk} />
         {role === 'lender' && <Action label="Add equipment" secondary icon="plus" disabled={busy} run={() => open({ page: 'listing' })} />}
         {queue.length > 0 && (
@@ -221,7 +213,6 @@ const useStyles = makeStyles((color, { shadow }) => ({
   searchPressed: { backgroundColor: color.sunken },
   searchText: { ...type.body, color: color.muted, flex: 1 },
   searchKey: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: color.brand },
-  stats: { gap: space.sm },
   statRow: { flexDirection: 'row', gap: space.sm },
   departments: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   pass: { borderRadius: radius.lg, backgroundColor: color.surface, overflow: 'hidden', boxShadow: shadow.float,

@@ -18,7 +18,7 @@ describe('the loan stages', () => {
 
   it('reads out the current stage', () => {
     expect(stageReadout('approved')).toBe('Step 2 of 5: Approved for pickup');
-    expect(stageReadout('returned')).toBe('Step 5 of 5: Checked back in');
+    expect(stageReadout('returned')).toBe('Step 5 of 5: Receipt confirmed');
   });
 
   it('animates only a step forward', () => {

@@ -6,9 +6,9 @@ import type { Role, Status } from './demo';
 export const loanStages: { status: Status; label: string; short: string }[] = [
   { status: 'pending', label: 'Requested', short: 'Requested' },
   { status: 'approved', label: 'Approved for pickup', short: 'Approved' },
-  { status: 'onLoan', label: 'Picked up', short: 'Picked up' },
+  { status: 'onLoan', label: 'Collected', short: 'Collected' },
   { status: 'returnReported', label: 'Return reported', short: 'Returned' },
-  { status: 'returned', label: 'Checked back in', short: 'Checked in' },
+  { status: 'returned', label: 'Receipt confirmed', short: 'Confirmed' },
 ];
 
 /** The stage a status sits on, from 0 to 4, or -1 for a declined request, which leaves the line. */

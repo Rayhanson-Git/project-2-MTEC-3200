@@ -8,6 +8,7 @@ import { listingArt, listingTile } from './illustrations';
 import { haptic, usePressMotion } from './motion';
 import { makeStyles, useTheme } from './theme';
 import { StatusTag, useFocusRing, useUi } from './ui';
+import type { Tone } from './loan-stages';
 import { radius, space, stroke, touch, type } from './tokens';
 
 export function FilterChip({ label, icon, selected = false, expanded, disabled = false, spokenLabel, run }: {
@@ -56,7 +57,7 @@ export function CatalogCard({ item, availability, compact, list, open }: {
   const ring = useFocusRing();
   const department = item.department === item.lender ? undefined : item.department;
   const identity = department ? `${department}, ${item.lender}` : item.lender;
-  const tone = availability === 'Available' ? 'positive' : 'closed';
+  const { tone, icon } = availabilityTone(availability);
   const category = item.category ? categoryLabels[item.category] : undefined;
 
   return (
@@ -77,12 +78,19 @@ export function CatalogCard({ item, availability, compact, list, open }: {
               <Icon name="pin" color={color.muted} size={15} />
               <Text style={[s.pickup, s.wrap]} numberOfLines={2}>{item.pickupLocation}</Text>
             </View>
-            <View style={s.tag}><StatusTag label={availability === 'Reserved or on loan' ? 'On loan' : availability} tone={tone} /></View>
+            <View style={s.tag}><StatusTag label={availability} tone={tone} icon={icon} /></View>
           </View>
         </Animated.View>
       )}
     </Pressable>
   );
+}
+
+/** How a listing's availability reads: free to borrow, spoken for, or not lending right now. */
+export function availabilityTone(availability: string): { tone: Tone; icon: IconName } {
+  if (availability === 'Available') return { tone: 'positive', icon: 'check' };
+  if (availability === 'Unavailable') return { tone: 'closed', icon: 'pause' };
+  return { tone: 'out', icon: 'box' };
 }
 
 export function ListingSource({ item }: { item: Equipment }) {
@@ -119,10 +127,11 @@ const useStyles = makeStyles((color, { shadow }) => ({
   chipPressed: { backgroundColor: color.sunken },
   chipLabel: { ...type.label, fontSize: 15, flexShrink: 1 },
   cardTarget: { flex: 1, minWidth: 0 },
-  card: { flex: 1, backgroundColor: color.surface, borderRadius: radius.lg, padding: space.sm, boxShadow: shadow.card },
+  card: { flex: 1, backgroundColor: color.surface, borderRadius: radius.lg, padding: space.sm - stroke.bold, boxShadow: shadow.card,
+    borderWidth: stroke.bold, borderColor: 'transparent' },
   cardPressed: { backgroundColor: color.sunken },
   cover: { position: 'relative' },
-  listCard: { flexDirection: 'row', alignItems: 'center', padding: space.sm, gap: space.xs },
+  listCard: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   listImage: { width: 88 },
   cardBody: { flex: 1, minWidth: 0, gap: 4, paddingHorizontal: space.sm, paddingTop: space.sm, paddingBottom: space.xs },
   name: { ...type.bodyStrong, color: color.ink },
@@ -133,6 +142,6 @@ const useStyles = makeStyles((color, { shadow }) => ({
   source: { gap: space.sm },
   sourceRow: { flexDirection: 'row', gap: space.md, alignItems: 'center', padding: space.md, borderRadius: radius.lg - 4,
     backgroundColor: color.surface, boxShadow: shadow.card },
-  pickupRow: { backgroundColor: color.sunSoft, boxShadow: 'none' },
+  pickupRow: { backgroundColor: color.sunSoft, boxShadow: [] },
   pinRing: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: color.sun },
 }));

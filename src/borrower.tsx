@@ -12,7 +12,7 @@ import { categoryLabels, type CatalogFilters, type EquipmentCategory } from './l
 import { Reveal, Skeleton, haptic, stagger, usePressMotion } from './motion';
 import { HandoffProgress } from './handoff-line';
 import { statusTone } from './loan-stages';
-import { CatalogCard, FilterChip, ListingSource } from './catalog-ui';
+import { CatalogCard, FilterChip, ListingSource, availabilityTone } from './catalog-ui';
 import { Icon } from './icons';
 import { SchedulePicker } from './schedule-picker';
 import { listingArt, listingTile } from './illustrations';
@@ -158,8 +158,7 @@ export function RequestScreen({ item, loans, busy = false, dispatch }: {
         : <PhotoPanel height={240} round={radius.lg} art={listingArt(item.category)} backdrop={listingTile(item.category)} />}
       <Heading eyebrow={item.category ? categoryLabels[item.category] : 'Equipment'} title={item.name} />
       <View style={market.filter}>
-        <StatusTag label={availability === 'Reserved or on loan' ? 'On loan right now' : availability === 'Available' ? 'Available to borrow' : availability}
-          tone={availability === 'Available' ? 'positive' : 'closed'} />
+        <StatusTag label={availability === 'Available' ? 'Available to borrow' : availability} {...availabilityTone(availability)} />
       </View>
       <ListingSource item={item} />
       {!showRequest && !issue && <Action label="Request to borrow" icon="arrow" run={() => setShowRequest(true)} />}

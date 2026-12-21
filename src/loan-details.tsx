@@ -191,7 +191,7 @@ const usePassStyles = makeStyles((color, { shadow }) => ({
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minWidth: 0 },
   title: { ...type.subheading, color: color.ink },
   custody: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
-  party: { width: 84, alignItems: 'center', gap: 6 },
+  party: { width: 76, alignItems: 'center', gap: 6 },
   partyEnd: {},
   avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   avatarText: { ...type.small, fontSize: 14 },

@@ -266,7 +266,7 @@ export function EmptyState({ title, detail, children }: { title: string; detail:
   const { color } = useTheme();
   return (
     <View style={ui.empty}>
-      <Svg width={88} height={72} viewBox="0 0 88 72" accessible={false}>
+      <Svg width={88} height={72} viewBox="0 0 88 72">
         <Rect x={6} y={58} width={76} height={8} rx={4} fill={color.tint} />
         <Path d="M20 30 44 22l24 8v26l-24 8-24-8Z" fill={color.tintStrong} />
         <Path d="M44 38v26l24-8V30Z" fill={color.tint} />
@@ -385,11 +385,11 @@ export const useUi = makeStyles((color, { shadow }) => ({
     paddingLeft: 8, paddingRight: 10, paddingVertical: 4, borderRadius: radius.pill },
   tagLabel: { ...type.small, flexShrink: 1 },
   card: { backgroundColor: color.surface, borderRadius: radius.lg, padding: space.lg, gap: space.md, boxShadow: shadow.card },
-  cardTint: { backgroundColor: color.tint, boxShadow: 'none' },
-  cardSunny: { backgroundColor: color.sunSoft, boxShadow: 'none' },
-  cardOutline: { backgroundColor: 'transparent', borderWidth: stroke.line, borderColor: color.line, boxShadow: 'none' },
-  record: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 76, padding: space.md, borderRadius: radius.lg - 4,
-    backgroundColor: color.surface, boxShadow: shadow.card },
+  cardTint: { backgroundColor: color.tint, boxShadow: [] },
+  cardSunny: { backgroundColor: color.sunSoft, boxShadow: [] },
+  cardOutline: { backgroundColor: 'transparent', borderWidth: stroke.line, borderColor: color.line, boxShadow: [] },
+  record: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 76, padding: space.md - stroke.bold, borderRadius: radius.lg - 4,
+    backgroundColor: color.surface, boxShadow: shadow.card, borderWidth: stroke.bold, borderColor: 'transparent' },
   recordPressed: { backgroundColor: color.sunken },
   recordTitle: { ...type.bodyStrong, color: color.ink, flexShrink: 1 },
   recordIcon: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', backgroundColor: color.tint, borderRadius: radius.md },
@@ -415,9 +415,9 @@ export const useUi = makeStyles((color, { shadow }) => ({
     borderWidth: stroke.bold, borderColor: 'transparent', boxShadow: shadow.button },
   buttonPressed: { backgroundColor: color.brandPressed },
   buttonLabel: { ...type.button, textAlign: 'center', flexShrink: 1 },
-  secondary: { backgroundColor: color.tint, boxShadow: 'none' },
+  secondary: { backgroundColor: color.tint, boxShadow: [] },
   secondaryPressed: { backgroundColor: color.tintStrong },
-  quiet: { backgroundColor: 'transparent', boxShadow: 'none' },
+  quiet: { backgroundColor: 'transparent', boxShadow: [] },
   quietPressed: { backgroundColor: color.tint },
   disabled: { opacity: 0.45 },
   focusRing: { borderColor: color.focus, borderWidth: stroke.bold },
@@ -440,7 +440,7 @@ export const useUi = makeStyles((color, { shadow }) => ({
   roleGroup: { gap: space.sm },
   roleOption: { flexDirection: 'row', alignItems: 'center', minHeight: 72, gap: space.md, padding: space.md,
     borderWidth: stroke.bold, borderColor: 'transparent', borderRadius: radius.lg - 4, backgroundColor: color.surface, boxShadow: shadow.card },
-  roleSelected: { borderColor: color.brand, backgroundColor: color.tint, boxShadow: 'none' },
+  roleSelected: { borderColor: color.brand, backgroundColor: color.tint, boxShadow: [] },
   roleIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: color.tint },
   roleIconSelected: { backgroundColor: color.brand },
   radio: { width: 24, height: 24, borderRadius: 12, borderWidth: stroke.bold, borderColor: color.edge, alignItems: 'center', justifyContent: 'center' },

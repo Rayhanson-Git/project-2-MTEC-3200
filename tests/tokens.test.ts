@@ -6,7 +6,7 @@ const grounds: ColorName[] = ['ground', 'surface', 'raised', 'sunken', 'field'];
 const textPairs: [ColorName, ColorName[]][] = [
   ['ink', [...grounds, 'tint', 'sunSoft']],
   ['ink2', [...grounds, 'tint', 'sunSoft']],
-  ['muted', [...grounds]],
+  ['muted', [...grounds, 'sunSoft']],
   ['brandInk', [...grounds, 'tint']],
   ['onBrand', ['brand', 'brandPressed']],
   ['onSun', ['sun']],

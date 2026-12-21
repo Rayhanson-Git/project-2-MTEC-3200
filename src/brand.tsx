@@ -42,16 +42,19 @@ function Handover() {
   );
 }
 
+// At small sizes the mark zooms in on the parcel and hands, so it still reads at 40 points.
+const SMALL_ZOOM = 'scale(1.3763) translate(-70 -60)';
+
 export function BrandMark({ size = 40 }: { size?: number }) {
   const id = useId().replace(/[^A-Za-z0-9_-]/g, '');
   return (
-    <Svg width={size} height={size} viewBox="0 0 512 512" accessible={false}>
+    <Svg width={size} height={size} viewBox="0 0 512 512">
       <Defs>
         <ClipPath id={`tile${id}`}><Rect width={512} height={512} rx={markArt.tileRadius} /></ClipPath>
       </Defs>
       <G clipPath={`url(#tile${id})`}>
         <Rect width={512} height={512} fill={markArt.colors.brand} />
-        <Handover />
+        <G transform={size <= 64 ? SMALL_ZOOM : undefined}><Handover /></G>
       </G>
     </Svg>
   );

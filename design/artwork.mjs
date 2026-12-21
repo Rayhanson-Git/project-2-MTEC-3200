@@ -25,11 +25,12 @@ const M = {
   colors: { hand: '#FFFFFF', giver: '#BDEBD6', taker: '#E6E1FF' },
 };
 
-function handover() {
+// `reach` runs the sleeves further out, for the Android icon, whose round mask would otherwise cut them short.
+function handover({ reach = false } = {}) {
   const arm = (d, w, c) => `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const p = M.parcel;
-  let b = arm(M.giverSleeve, 104, M.colors.giver) + arm(M.giverHand, 92, M.colors.hand);
-  b += arm(M.takerSleeve, 104, M.colors.taker) + arm(M.takerHand, 92, M.colors.hand);
+  let b = arm(reach ? 'M-260 750 L196 330' : M.giverSleeve, 104, M.colors.giver) + arm(M.giverHand, 92, M.colors.hand);
+  b += arm(reach ? 'M820 150 L382 256' : M.takerSleeve, 104, M.colors.taker) + arm(M.takerHand, 92, M.colors.hand);
   b += `<g transform="rotate(${p.turn} 256 236)"><rect x="${p.x}" y="${p.y}" width="${p.width}" height="${p.height}" rx="${p.rx}" fill="${C.sun}"/>`;
   b += `<rect x="${p.x + (p.width - p.band) / 2}" y="${p.y}" width="${p.band}" height="${p.height}" fill="${C.band}"/>`;
   b += `<path d="M${p.x} ${p.lid}H${p.x + p.width}" stroke="${C.band}" stroke-width="14"/></g>`;
@@ -39,9 +40,13 @@ function handover() {
 
 const tileClip = (id, size = 512, rx = 120) => `<clipPath id="${id}"><rect width="${size}" height="${size}" rx="${rx}"/></clipPath>`;
 
-function mark(id = 'tile', { rounded = true } = {}) {
+// At small sizes (the favicon, the app's header) the mark zooms in on the parcel and hands so it still reads.
+const SMALL_ZOOM = 'scale(1.3763) translate(-70 -60)';
+
+function mark(id = 'tile', { rounded = true, small = false } = {}) {
   const clip = rounded ? ` clip-path="url(#${id})"` : '';
-  return `<g${clip}><rect width="512" height="512" fill="${C.brand}"/>${handover()}</g>`;
+  const drawing = small ? `<g transform="${SMALL_ZOOM}">${handover()}</g>` : handover();
+  return `<g${clip}><rect width="512" height="512" fill="${C.brand}"/>${drawing}</g>`;
 }
 
 function logo() {
@@ -56,8 +61,8 @@ function appIcons() {
   // iOS and the default icon: full bleed, no rounded corners (the system rounds them).
   png('assets/app-icon/icon.png', svg(1024, 1024, `<g transform="scale(2)">${mark('tile', { rounded: false })}</g>`), 1024);
   // Android adaptive icon: the handover alone, inside the safe zone; the persimmon background comes from app.json.
-  png('assets/app-icon/adaptive-icon.png', svg(1024, 1024, `<g transform="translate(192 192) scale(1.25)">${handover()}</g>`), 1024);
-  png('assets/app-icon/favicon.png', svg(512, 512, mark(), { defs: tileClip('tile') }), 64);
+  png('assets/app-icon/adaptive-icon.png', svg(1024, 1024, `<g transform="translate(192 192) scale(1.25)">${handover({ reach: true })}</g>`), 1024);
+  png('assets/app-icon/favicon.png', svg(512, 512, mark('tile', { small: true }), { defs: tileClip('tile') }), 64);
 }
 
 // -------------------------------------------------------- category drawings
@@ -265,7 +270,7 @@ function hero() {
   const Wd = 1280, Hd = 460;
   let b = `<g clip-path="url(#frame)"><rect width="${Wd}" height="${Hd}" fill="${C.ground}"/>`;
   b += `<rect width="${Wd}" height="${Hd}" fill="url(#peach)"/><rect width="${Wd}" height="${Hd}" fill="url(#sunwash)"/>`;
-  b += `<g transform="translate(64 52) scale(0.109375)">${mark()}</g>`;
+  b += `<g transform="translate(64 52) scale(0.109375)">${mark('tile', { small: true })}</g>`;
   b += text('Handoff', { font: F.display, size: 30, x: 136, y: 92, fill: C.ink });
   b += text('Borrow campus gear,', { font: F.display, size: 54, x: 62, y: 184, fill: C.ink });
   b += text('the easy way.', { font: F.display, size: 54, x: 62, y: 244, fill: C.brand });
@@ -286,13 +291,13 @@ function hero() {
 function social() {
   const Wd = 1280, Hd = 640;
   let b = `<rect width="${Wd}" height="${Hd}" fill="${C.ground}"/><rect width="${Wd}" height="${Hd}" fill="url(#peach)"/><rect width="${Wd}" height="${Hd}" fill="url(#sunwash)"/>`;
-  b += `<g transform="translate(80 80) scale(0.15625)">${mark()}</g>`;
+  b += `<g transform="translate(80 80) scale(0.15625)">${mark('tile', { small: true })}</g>`;
   b += text('Handoff', { font: F.display, size: 46, x: 180, y: 140, fill: C.ink });
-  b += text('Borrow campus gear,', { font: F.display, size: 70, x: 76, y: 288, fill: C.ink });
-  b += text('the easy way.', { font: F.display, size: 70, x: 76, y: 368, fill: C.brand });
+  b += text('Borrow campus gear,', { font: F.display, size: 60, x: 76, y: 290, fill: C.ink });
+  b += text('the easy way.', { font: F.display, size: 60, x: 76, y: 362, fill: C.brand });
   b += paragraph('Request campus equipment, coordinate pickup and keep every loan clear.', { x: 80, y: 436, width: 600, size: 27, lineHeight: 1.4, fill: C.ink2, maxLines: 2 }).svg;
   b += chips(80, 540, [['MTEC3200 Project 2', C.sunSoft, C.waitInk], ['Expo', C.outSurface, C.outInk], ['Supabase', C.goSurface, C.goInk]], 17);
-  b += scene(820, 330, 1.1);
+  b += scene(850, 330, 1.05);
   b += `<g filter="url(#lift)">${phone(960, 64, 270, 640)}</g>`;
   png('assets/social-preview.png', svg(Wd, Hd, b, { defs: sharedDefs(Wd, Hd) }), 1280);
 }

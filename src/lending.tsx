@@ -6,6 +6,7 @@ import {
 } from './demo';
 import { Action, Card, EmptyState, Field, FieldError, Heading, InfoRow, RecordRow, SectionHeading, Stat, StatusTag, useUi } from './ui';
 import { ItemThumbnail } from './listing-photo';
+import { availabilityTone } from './catalog-ui';
 import { SchedulePicker } from './schedule-picker';
 import { formatSchedule, timestamp } from './loan-schedule';
 import { HandoffProgress } from './handoff-line';
@@ -28,12 +29,7 @@ export function DeskScreen({ equipment, loans, role, open }: Pick<DemoState, 'eq
     <>
       <Heading eyebrow={role === 'staff' ? 'Staff' : 'Lending'} title={role === 'staff' ? 'Staff handoffs' : 'Lending desk'}
         detail={role === 'staff' ? 'Record pickups and check returns back in.' : 'Your requests, pickups and gear, all in one place.'} />
-      <View style={desk.stats}>
-        {role === 'lender' && <Stat value={count('pending')} label="Requests" tone="waiting" icon="note" />}
-        <Stat value={count('approved')} label="Pickups" tone="positive" icon="calendar" />
-        <Stat value={count('onLoan')} label="Out" tone="out" />
-        <Stat value={count('returnReported')} label="Returns" tone="waiting" icon="return" />
-      </View>
+      <DeskStats role={role} count={count} />
       {role === 'lender' && <Action label="Add equipment" icon="plus" run={() => open({ page: 'listing' })} />}
       <SectionHeading count={queue.length}>{role === 'staff' ? 'Pickups and returns' : 'Requests and handoffs'}</SectionHeading>
       {queue.length === 0 && <EmptyState title="You’re all caught up" detail="New requests and upcoming pickups will show up here." />}
@@ -60,7 +56,7 @@ export function DeskScreen({ equipment, loans, role, open }: Pick<DemoState, 'eq
             return (
               <Reveal key={item.id} delay={stagger(index + queue.length)}>
                 <RecordRow title={item.name} detail={[item.department, item.pickupLocation].filter(Boolean).join(' · ')}
-                  badge={availability} tone={availability === 'Available' ? 'positive' : availability === 'Unavailable' ? 'closed' : 'waiting'}
+                  badge={availability} tone={availabilityTone(availability).tone}
                   icon="equipment" thumbnail={<ItemThumbnail item={item} size={56} />}
                   action="Edit equipment" run={() => open({ page: 'listing', itemId: item.id })} />
               </Reveal>
@@ -84,6 +80,23 @@ export function DeskScreen({ equipment, loans, role, open }: Pick<DemoState, 'eq
         </>
       )}
     </>
+  );
+}
+
+/** The desk's counts in soft tiles: two by two for a lender, one row of three for staff, who see no requests. */
+export function DeskStats({ role, count }: { role: Exclude<Role, 'borrower'>; count: (status: Loan['status']) => number }) {
+  const desk = useDesk();
+  const tiles = [
+    ...(role === 'lender' ? [<Stat key="pending" value={count('pending')} label="Requests" tone="waiting" icon="note" />] : []),
+    <Stat key="approved" value={count('approved')} label="Pickups" tone="positive" icon="calendar" />,
+    <Stat key="onLoan" value={count('onLoan')} label={role === 'lender' ? 'Out on loan' : 'Out'} tone="out" />,
+    <Stat key="returns" value={count('returnReported')} label="Returns" tone="waiting" icon="return" />,
+  ];
+  const rows = tiles.length === 4 ? [tiles.slice(0, 2), tiles.slice(2)] : [tiles];
+  return (
+    <View style={desk.stats}>
+      {rows.map((row, index) => <View key={index} style={desk.statRow}>{row}</View>)}
+    </View>
   );
 }
 
@@ -151,7 +164,8 @@ export function ReviewScreen({ item, loan, dispatch, busy }: {
 }
 
 const useDesk = makeStyles(color => ({
-  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  stats: { gap: space.sm },
+  statRow: { flexDirection: 'row', gap: space.sm },
   incoming: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingBottom: space.md,
     borderBottomWidth: 1.5, borderBottomColor: color.line, borderRadius: radius.xs },
   itemName: { ...type.subheading, color: color.ink },
