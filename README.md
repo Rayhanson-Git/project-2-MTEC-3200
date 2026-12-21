@@ -68,7 +68,7 @@ Every loan opens as a **handoff pass**: a plain headline for where it stands ("R
 
 **Expo Go and video**
 
-[Open the app on the demo Wi-Fi](exp://192.168.0.204:8081) · [Run on another network](#run-locally) · [Class 12 phone walkthrough](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4) · [Final iPhone pickup and reload check](docs/testing/final-device-check/reload-verification.mp4)
+[Run it in Expo Go](#run-locally) · [Class 12 phone walkthrough](docs/testing/Handoff_Class12_Expo_Go_Walkthrough.mp4) · [Final iPhone pickup and reload check](docs/testing/final-device-check/reload-verification.mp4)
 
 **Project materials**
 
